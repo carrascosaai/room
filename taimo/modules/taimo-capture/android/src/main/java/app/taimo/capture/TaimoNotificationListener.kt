@@ -47,15 +47,17 @@ class TaimoNotificationListener : NotificationListenerService() {
 
   private fun handle(sbn: StatusBarNotification) {
     if (sbn.packageName == packageName) return
+    // Solo la hora: prueba de que el lector sigue vivo (Samsung, Xiaomi… lo cierran a veces).
+    PendingStore.markSeen(this, sbn.postTime)
+    // WhatsApp, Telegram, Instagram, correo… y las apps que tú ignores: ni se abre el aviso.
+    val rules = PaymentRules.get(this)
+    val ignored = PendingStore.ignoredApps(this)
+    if (rules.isPrivate(sbn.packageName, ignored)) return
     val extras = sbn.notification?.extras ?: return
     val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
     val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
       ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString() ?: ""
-    // Solo la hora: prueba de que el lector sigue vivo (Samsung, Xiaomi… lo cierran a veces).
-    PendingStore.markSeen(this, sbn.postTime)
     if (text.isEmpty() && title.isEmpty()) return
-    val rules = PaymentRules.get(this)
-    val ignored = PendingStore.ignoredApps(this)
     val item = JSONObject().apply {
       put("package", sbn.packageName)
       put("title", title)

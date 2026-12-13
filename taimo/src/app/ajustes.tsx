@@ -1,8 +1,9 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { canLock, unlock } from '@/auth/lock';
 import { BetaSetting } from '@/beta/BetaAsk';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
@@ -13,6 +14,20 @@ import { colors, radius, space } from '@/ui/theme';
 /** Ajustes sencillos: tu nombre, cómo te pagan, la detección automática y poco más. */
 export default function Ajustes() {
   const { state, dispatch } = useStore();
+  const [lockMessage, setLockMessage] = useState<string | null>(null);
+  async function toggleLock() {
+    setLockMessage(null);
+    if (state.profile.lock) {
+      // Para quitarlo, también hay que demostrar que eres tú.
+      if (await unlock(t('lock.reason'))) dispatch({ type: 'setLock', lock: false });
+      return;
+    }
+    if (!(await canLock())) {
+      setLockMessage(t('lock.unavailable'));
+      return;
+    }
+    if (await unlock(t('lock.reason'))) dispatch({ type: 'setLock', lock: true });
+  }
   const { t } = useI18n();
   const fs = useFontScale();
   const [name, setName] = useState(state.profile.name ?? '');
@@ -44,6 +59,20 @@ export default function Ajustes() {
           <ListRow icon="zap" title={t('s2.autoTitle')} subtitle={Platform.OS === 'ios' ? t('s2.autoIos') : t('s2.autoSub')} onPress={() => router.push('/automation')} />
           <ListRow icon="folder" title={t('s2.folders')} subtitle={t('s2.foldersSub')} onPress={() => router.push('/carpetas')} />
         </ListGroup>
+
+        {/* Que nadie que coja tu móvil vea tu dinero. */}
+        {Platform.OS !== 'web' ? (
+          <ListGroup>
+            <ListRow
+              icon="lock"
+              title={t('lock.title')}
+              subtitle={lockMessage ?? t('lock.text')}
+              chevron={false}
+              onPress={() => toggleLock().catch(() => {})}
+              trailing={<Switch accessibilityLabel={t('lock.title')} value={!!state.profile.lock} onValueChange={() => toggleLock().catch(() => {})} trackColor={{ true: colors.primary, false: colors.border }} />}
+            />
+          </ListGroup>
+        ) : null}
 
         <SectionLabel>{t('s2.howPaid')}</SectionLabel>
         <Text style={{ color: colors.textMuted, fontSize: fs(13.5), marginTop: -space.sm, paddingHorizontal: space.xs }}>{t('s2.howPaidText')}</Text>

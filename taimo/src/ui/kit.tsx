@@ -115,6 +115,7 @@ export function ListRow({
   onPress,
   chevron = !!onPress,
   destructive,
+  trailing,
 }: {
   icon?: IconName;
   iconColor?: string;
@@ -126,6 +127,7 @@ export function ListRow({
   onPress?: () => void;
   chevron?: boolean;
   destructive?: boolean;
+  trailing?: ReactNode;
 }) {
   const fs = useFontScale();
   const tint = destructive ? colors.danger : iconColor ?? colors.text;
@@ -142,6 +144,7 @@ export function ListRow({
         {subtitle ? <Text numberOfLines={2} style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{subtitle}</Text> : null}
       </View>
       {value ? <Text style={{ color: valueColor ?? colors.textMuted, fontSize: fs(15), fontWeight: '500' }}>{value}</Text> : null}
+      {trailing}
       {chevron ? <Icon name="chevronRight" size={18} color={colors.textFaint} /> : null}
     </View>
   );

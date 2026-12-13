@@ -34,6 +34,9 @@ class PaymentRules private constructor(json: JSONObject) {
     money = listOf(Regex("(?:$token)\\s?-?\\s?$num"), Regex("-?$num\\s?(?:$token)"))
   }
 
+  /** Mensajería, redes, correo y apps ignoradas: sus avisos no se leen nunca. */
+  fun isPrivate(pkg: String, ignored: Set<String>): Boolean = pkg in deny || pkg in ignored
+
   /** El importe tal cual aparece ("¥3,000", "12,40 €") si el aviso es un pago; si no, null. */
   fun match(pkg: String, ignored: Set<String>, title: String, text: String): String? {
     if (pkg in deny || pkg in ignored) return null
