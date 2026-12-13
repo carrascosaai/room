@@ -96,14 +96,14 @@
     },
     "extra": {
       "eas": {
-        "projectId": "5858f8c2-609b-4b9e-98b5-216c920d9d9b"
+        "projectId": "1b976485-3526-48df-910d-377172f6fe70"
       }
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/5858f8c2-609b-4b9e-98b5-216c920d9d9b"
+      "url": "https://u.expo.dev/1b976485-3526-48df-910d-377172f6fe70"
     }
   }
 }
