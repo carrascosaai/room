@@ -13,6 +13,29 @@ mkdir -p "$OUT"
 fail=0
 ok() { echo "✅ $1"; }
 ko() { echo "::error::❌ $1"; fail=1; }
+# Toca el elemento de la pantalla cuyo texto (o pista, o descripción) es exactamente $1. Devuelve 1 si no está.
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml > "$OUT/ui-tmp.xml"
+  local xy
+  xy=$(python3 - "$OUT/ui-tmp.xml" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+want = sys.argv[2]
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+for n in root.iter('node'):
+    if want in (n.get('text'), n.get('hint'), n.get('content-desc')):
+        a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+        print((a + c) // 2, (b + d) // 2)
+        break
+PY
+)
+  [ -n "$xy" ] || return 1
+  adb shell input tap $xy
+  sleep 2
+}
 
 adb install -r "$APK" || { echo "::error::No se pudo instalar el APK"; exit 1; }
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
@@ -54,15 +77,30 @@ if adb shell dumpsys notification --noredact | grep -q "8,90 EUR \(logged\|apunt
 before=$(taimo_says)
 post nopago1 "Bizum" "Has recibido 20,00 EUR de Ana"
 post nopago2 "BBVA" "Tu código de verificación es 123456"
+post nopago3 "BBVA" "Se ha anulado la compra con tarjeta ****1234 de 12,00 EUR en ZARA"
+post nopago4 "Santander" "Retirada de efectivo de 50,00 EUR en cajero con tu tarjeta *5678"
 sleep 6
 after=$(taimo_says)
-if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido y códigos"; else ko "Ha apuntado algo que no era un pago"; fi
+if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido, códigos, compras anuladas y cajero"; else ko "Ha apuntado algo que no era un pago"; fi
 
 # 6) Al volver a la app, los pagos se convierten en gastos sin cerrarse.
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 10
 adb exec-out screencap -p > "$OUT/2-con-pagos.png"
 if adb shell pidof "$PKG" >/dev/null; then ok "La app sigue abierta tras recibir los pagos"; else ko "La app se ha cerrado al procesar los pagos"; fi
+# 6b) Y salen en la lista de pagos de la app, con su comercio (antes, la bienvenida: nombre y listo).
+if tap_text "Get started"; then
+  tap_text "Your name" && adb shell input text "Fernando"
+  sleep 1
+  tap_text "Done" || ko "No se pudo terminar la bienvenida"
+  sleep 4
+fi
+adb shell am start -W -a android.intent.action.VIEW -d "taimo:///" "$PKG" >/dev/null 2>&1
+sleep 6
+adb exec-out screencap -p > "$OUT/3-lista-de-pagos.png"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/pantalla.xml"
+if grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; then ok "Los pagos aparecen en la lista de la app"; else ko "Los pagos no aparecen en la lista de la app"; fi
+if grep -qi "zara\|cajero" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
 
 # 7) Ningún cierre inesperado en todo el rato.
 adb logcat -d > "$OUT/logcat.txt"
