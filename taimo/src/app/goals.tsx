@@ -9,6 +9,7 @@ import { rolloverRows } from '@/domain/rollover';
 import { parseAmount } from '@/domain/money';
 import type { Goal } from '@/domain/types';
 import { useI18n } from '@/i18n';
+import { relativeTime } from '@/i18n/core';
 import { newId, useStore } from '@/store/store';
 import { Button, Card, Chip, H2, Input, Muted, ProgressBar, Row, Screen } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
@@ -28,7 +29,6 @@ export default function Goals() {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [months, setMonths] = useState<number | null>(6);
-  const rel = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
   function create() {
     const amount = parseAmount(target);
@@ -73,7 +73,7 @@ export default function Goals() {
         <Muted>{t('goal.deadline')}</Muted>
         <Row style={{ flexWrap: 'wrap' }}>
           {DEADLINES.map((m) => (
-            <Chip key={m} label={rel.format(m, 'month')} selected={months === m} onPress={() => setMonths(m)} />
+            <Chip key={m} label={relativeTime(locale, m, 'month') ?? `${m} m`} selected={months === m} onPress={() => setMonths(m)} />
           ))}
           <Chip label={t('goal.noDate')} selected={months === null} onPress={() => setMonths(null)} />
         </Row>

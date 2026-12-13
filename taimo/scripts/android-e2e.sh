@@ -126,6 +126,22 @@ dump_ui "$OUT/pantalla.xml"
 if grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; then ok "Los pagos aparecen en la lista de la app"; else ko "Los pagos no aparecen en la lista de la app"; fi
 if grep -qi "zara\|cajero\|amazon" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
 
+# 6c) Cada pantalla se abre sin el aviso «Something went wrong» (fallos que solo salen en Android de verdad).
+for route in gasto carpetas carpeta ajustes dividir suscripciones recap mesa-nueva automation settings language opinion add stats; do
+  adb shell am start -W -a android.intent.action.VIEW -d "taimo:///$route" "$PKG" >/dev/null 2>&1
+  sleep 4
+  dump_ui "$OUT/pantalla-$route.xml" >/dev/null
+  if grep -q "Something went wrong\|Algo ha fallado" "$OUT/pantalla-$route.xml"; then
+    ko "La pantalla /$route muestra un error"
+    adb exec-out screencap -p > "$OUT/error-$route.png"
+    adb logcat -d | grep -E "ReactNativeJS|Error" | tail -15
+    # Volver a empezar para seguir probando las demás.
+    adb shell am force-stop "$PKG"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8
+  else
+    ok "La pantalla /$route se abre bien"
+  fi
+done
+
 # 7) Ningún cierre inesperado en todo el rato.
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|AndroidRuntime: (FATAL|Process: $PKG)" "$OUT/logcat.txt" | grep -q .; then

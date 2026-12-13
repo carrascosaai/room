@@ -42,13 +42,40 @@ function interpolate(text: string, params?: Params): string {
  * Traduce una clave. Si el idioma no la tiene, usa el inglés. Los plurales
  * ({ one, other }) se eligen con `count` según las reglas del idioma.
  */
+type PluralRule = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+const pluralCache = new Map<string, Intl.PluralRules | null>();
+/** Regla de plural del idioma; si el motor del móvil no trae Intl.PluralRules, «1 = uno, resto = otros». */
+export function pluralRule(locale: string, count: number): PluralRule {
+  if (!pluralCache.has(locale)) {
+    try {
+      pluralCache.set(locale, new Intl.PluralRules(locale));
+    } catch {
+      pluralCache.set(locale, null);
+    }
+  }
+  const rules = pluralCache.get(locale);
+  return rules ? (rules.select(count) as PluralRule) : count === 1 ? 'one' : 'other';
+}
+
+/**
+ * «hoy», «ayer», «dentro de 3 meses» con Intl.RelativeTimeFormat. Algunos motores
+ * de Android no lo traen: entonces devuelve null y la pantalla usa su propio texto.
+ */
+export function relativeTime(locale: string, value: number, unit: Intl.RelativeTimeFormatUnit): string | null {
+  try {
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(value, unit);
+  } catch {
+    return null;
+  }
+}
+
 export function translate(dict: Translation, fallback: Translation, locale: string, key: TKey, params?: Params): string {
   if (key.startsWith('cat.f_')) return customLabel(key.slice(4)) ?? lookup(dict, 'cat.otros') as string ?? key;
   const value = lookup(dict, key) ?? lookup(fallback, key);
   if (value === undefined) return key;
   if (typeof value === 'string') return interpolate(value, params);
   const count = Number(params?.count ?? 0);
-  const rule = new Intl.PluralRules(locale).select(count) as 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+  const rule = pluralRule(locale, count);
   const text = rule === 'one' ? value.one : rule === 'few' || rule === 'many' ? (value[rule] ?? value.other) : value.other;
   return interpolate(text, params);
 }

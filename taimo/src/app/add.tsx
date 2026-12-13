@@ -17,6 +17,7 @@ import type { CategoryId, Cents, Expense, ReceiptItem, SplitMode } from '@/domai
 import { convert, rateBetween } from '@/fx/fx';
 import { useRates } from '@/fx/useRates';
 import { useI18n } from '@/i18n';
+import { relativeTime } from '@/i18n/core';
 import { newId, reducer, useStore } from '@/store/store';
 import { Button, Chip, Input, Muted, Row, Screen } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
@@ -91,11 +92,10 @@ export default function AddExpense() {
     return d.toDateString();
   });
   const dayOptions = useMemo(() => {
-    const rel = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
     const now = new Date();
     const list = Array.from({ length: 7 }, (_, n) => {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 12);
-      const label = n < 2 ? rel.format(-n, 'day') : i18n.date(d, { weekday: 'short', day: 'numeric' });
+      const label = n < 2 ? relativeTime(locale, -n, 'day') ?? t(n === 0 ? 's2.today' : 's2.yesterday') : i18n.date(d, { weekday: 'short', day: 'numeric' });
       return { key: d.toDateString(), label: label.charAt(0).toUpperCase() + label.slice(1) };
     });
     if (!list.some((o) => o.key === day)) list.push({ key: day, label: i18n.date(new Date(day), { day: 'numeric', month: 'short' }) });
