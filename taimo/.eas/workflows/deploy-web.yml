@@ -1,0 +1,15 @@
+# Publica la web de Taimo en Expo Hosting (sustituye a Vercel mientras esté pausado).
+# Se ejecuta en cada push a la rama de Taimo. La dirección aparece en expo.dev → taimo → Hosting.
+name: Publicar web de Taimo
+
+on:
+  push:
+    branches: ['claude/taimo-design-68o8w0']
+
+jobs:
+  deploy:
+    type: deploy
+    name: Publicar web
+    environment: production
+    params:
+      prod: true
