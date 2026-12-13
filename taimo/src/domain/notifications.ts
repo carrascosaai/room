@@ -33,6 +33,8 @@ const BALANCE = new RegExp(`(${rules.balance})[^\\d]{0,25}$`, 'iu');
 const CARD_HINT = new RegExp(rules.cardHint, 'iu');
 /** Apps que por su nombre son de un banco o cartera aunque no estén en la lista (Ibercaja, Caja Rural, Pibank…). */
 const BANK_APP = new RegExp(rules.bankApp, 'i');
+/** «12,40 € en MERCADONA», «MERCADONA · 12,40 €»: en apps de banco, un comercio con importe ya es un pago. */
+const MERCHANT_HINT = new RegExp(rules.merchantHint, 'mu');
 const AMBIGUOUS: Record<string, string[]> = rules.ambiguous;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -100,33 +102,48 @@ export function findMoney(text: string, home = 'EUR'): Money | null {
   return findAllMoney(text, home)[0] ?? null;
 }
 
-const MERCHANT_PATTERNS = [
-  // "en MERCADONA", "at Starbucks", "chez Carrefour", "bei REWE", "presso Esselunga", "em Pingo Doce", "bij Albert Heijn"…
-  /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu,
-  // "Starbucks · 4,50 €" / "MERCADONA - 12,40 €"
-  /^([^\n·|]+?)\s*[·|–-]\s*(?=\S*\d)/mu,
-  // Bizum y recibos: "… a Lucía", "… de ENDESA", "… to Pret" (con mayúscula, para no coger "de 12 €").
-  /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/gmu,
-];
+// "en MERCADONA", "at Starbucks", "chez Carrefour", "bei REWE", "presso Esselunga", "em Pingo Doce", "bij Albert Heijn"…
+const AT_MERCHANT =
+  /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu;
+// "Starbucks · 4,50 €" / "MERCADONA - 12,40 €"
+const DASH_MERCHANT = /^([^\n·|]+?)\s*[·|–-]\s*(?=\S*\d)/mu;
+// Bizum y recibos: "… a Lucía", "… de ENDESA", "… to Pret" (con mayúscula, para no coger "de 12 €").
+const TO_MERCHANT = /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/gmu;
+/** «terminada en 1234 en BAR PEPE»: si un trozo no vale, se prueba con lo que va tras el último «en». */
+const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
+
+const isName = (c: string | undefined): boolean =>
+  !!c && c.length >= 2 && /\p{L}/u.test(c) && !CARD_HINT.test(c) && !PURCHASE.test(c);
+
+function firstName(re: RegExp, s: string): string | null {
+  const matches = re.global ? [...s.matchAll(re)] : [s.match(re)];
+  for (const m of matches) {
+    const candidate = m?.[1]?.trim();
+    if (candidate && isName(candidate)) return candidate.slice(0, 48);
+    const last = candidate?.split(LAST_AT).pop()?.trim();
+    if (last && last !== candidate && isName(last)) return last.slice(0, 48);
+  }
+  return null;
+}
 
 /** Saca el comercio de frases típicas en muchos idiomas; si no, el título del aviso. */
 function extractMerchant(title: string, text: string, raw: string): string | null {
-  const full = `${title}\n${text}`.replace(raw, ' ');
-  for (const re of MERCHANT_PATTERNS) {
-    // Puede haber varios «en …» («terminada en 2222 … en BAR PEPE»): vale el primero que sea un nombre.
-    const matches = re.global ? [...full.matchAll(re)] : [full.match(re)];
-    for (const m of matches) {
-      const candidate = m?.[1]?.trim();
-      if (candidate && candidate.length >= 2 && /\p{L}/u.test(candidate) && !CARD_HINT.test(candidate) && !PURCHASE.test(candidate)) {
-        return candidate.slice(0, 48);
-      }
-    }
-  }
-  // «Compra 9,40 € BM SUPERMERCADOS»: el comercio justo detrás del importe.
   const original = `${title}\n${text}`;
+  const full = original.replace(raw, ' ');
+  const found = firstName(AT_MERCHANT, full) ?? firstName(DASH_MERCHANT, original);
+  if (found) return found;
   const at = original.indexOf(raw);
-  const after = at >= 0 ? original.slice(at + raw.length).match(/^\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1] : undefined;
-  if (after && !CARD_HINT.test(after) && !PURCHASE.test(after)) return after.trim().slice(0, 48);
+  if (at >= 0) {
+    // «Compra 9,40 € BM SUPERMERCADOS»: el comercio justo detrás del importe.
+    const after = original.slice(at + raw.length).match(/^\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1]?.trim();
+    if (after && isName(after)) return after.slice(0, 48);
+    // «Operación con tarjeta: MERCADONA 12,40 €»: el comercio justo antes del importe, tras «:».
+    const before = original.slice(0, at).match(/:\s*(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*$/u)?.[1]?.trim();
+    if (before && isName(before)) return before.slice(0, 48);
+  }
+  // «a Lucía», «de ENDESA»: solo en el texto (el título suele ser el banco, «Caja de Ingenieros»).
+  const to = firstName(TO_MERCHANT, text.replace(raw, ' '));
+  if (to) return to;
   // En Google Wallet el título suele ser el comercio y el texto el importe.
   const t = title.trim();
   if (t && !findMoney(t) && !PURCHASE.test(t) && !CARD_HINT.test(t)) return t.slice(0, 48);
@@ -157,7 +174,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
   if (!money) return null;
   const known = n.package in PAYMENT_APPS || BANK_APP.test(n.package);
   if (known) {
-    if (!WALLETS.has(n.package) && !PURCHASE.test(full)) return null;
+    if (!WALLETS.has(n.package) && !PURCHASE.test(full) && !MERCHANT_HINT.test(full)) return null;
   } else if (!PURCHASE.test(full) || !CARD_HINT.test(full)) {
     return null;
   }

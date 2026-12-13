@@ -79,9 +79,10 @@ post nopago1 "Bizum" "Has recibido 20,00 EUR de Ana"
 post nopago2 "BBVA" "Tu código de verificación es 123456"
 post nopago3 "BBVA" "Se ha anulado la compra con tarjeta ****1234 de 12,00 EUR en ZARA"
 post nopago4 "Santander" "Retirada de efectivo de 50,00 EUR en cajero con tu tarjeta *5678"
+post nopago5 "BBVA" "Código para confirmar tu compra con tarjeta ****1234 de 12,40 EUR en AMAZON: 123456"
 sleep 6
 after=$(taimo_says)
-if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido, códigos, compras anuladas y cajero"; else ko "Ha apuntado algo que no era un pago"; fi
+if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido, códigos, compras anuladas, cajero y el código de compra online"; else ko "Ha apuntado algo que no era un pago"; fi
 
 # 6) Al volver a la app, los pagos se convierten en gastos sin cerrarse.
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -100,7 +101,7 @@ sleep 6
 adb exec-out screencap -p > "$OUT/3-lista-de-pagos.png"
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/pantalla.xml"
 if grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; then ok "Los pagos aparecen en la lista de la app"; else ko "Los pagos no aparecen en la lista de la app"; fi
-if grep -qi "zara\|cajero" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
+if grep -qi "zara\|cajero\|amazon" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
 
 # 7) Ningún cierre inesperado en todo el rato.
 adb logcat -d > "$OUT/logcat.txt"
