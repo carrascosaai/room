@@ -1,0 +1,17 @@
+# Publica Taimo en Expo para abrirla en el iPhone con Expo Go (sin App Store).
+# Se ejecuta en cada push a la rama de Taimo, o a mano desde expo.dev.
+# Requiere el repositorio de GitHub conectado al proyecto en expo.dev (Base directory: taimo).
+name: Publicar Taimo para Expo Go
+
+on:
+  push:
+    branches: ['claude/taimo-design-68o8w0']
+
+jobs:
+  publish_preview_update:
+    name: Publicar actualización
+    type: update
+    environment: preview
+    params:
+      branch: beta
+      message: Versión de prueba de Taimo

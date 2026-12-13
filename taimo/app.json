@@ -93,6 +93,17 @@
     "backgroundColor": "#0A0F0D",
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5858f8c2-609b-4b9e-98b5-216c920d9d9b"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5858f8c2-609b-4b9e-98b5-216c920d9d9b"
     }
   }
 }
