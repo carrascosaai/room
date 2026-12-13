@@ -1,0 +1,18 @@
+# Crea la versión de Taimo para Google Play (AAB firmado por Expo).
+# Se lanza al cambiar release/android.txt (subir el número = nueva versión).
+# El primer AAB se sube a mano en Play Console; después se puede enviar solo con «submit».
+name: Versión Android para Google Play
+
+on:
+  push:
+    branches: ['claude/taimo-design-68o8w0']
+    paths: ['release/android.txt']
+
+jobs:
+  build_android:
+    name: Crear AAB para Google Play
+    type: build
+    environment: production
+    params:
+      platform: android
+      profile: production
