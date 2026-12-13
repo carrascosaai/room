@@ -13,10 +13,21 @@ mkdir -p "$OUT"
 fail=0
 ok() { echo "✅ $1"; }
 ko() { echo "::error::❌ $1"; fail=1; }
+# Guarda lo que hay en pantalla (reintenta: con animaciones, uiautomator a veces falla) y lo escribe en el registro.
+dump_ui() {
+  local i
+  for i in 1 2 3 4 5; do
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tail -1
+    adb exec-out cat /sdcard/ui.xml > "$1" 2>/dev/null
+    grep -q "<node" "$1" && break
+    sleep 2
+  done
+  echo "   En pantalla: $(grep -o 'text="[^"]\+"' "$1" | sed 's/text=//' | head -25 | tr '\n' ' ')"
+}
 # Toca el elemento de la pantalla cuyo texto (o pista, o descripción) es exactamente $1. Devuelve 1 si no está.
 tap_text() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb exec-out cat /sdcard/ui.xml > "$OUT/ui-tmp.xml"
+  dump_ui "$OUT/ui-tmp.xml"
   local xy
   xy=$(python3 - "$OUT/ui-tmp.xml" "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -32,7 +43,7 @@ for n in root.iter('node'):
         break
 PY
 )
-  [ -n "$xy" ] || return 1
+  [ -n "$xy" ] || { echo "   No encuentro «$1» en pantalla"; return 1; }
   adb shell input tap $xy
   sleep 2
 }
@@ -47,6 +58,8 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 25
 adb exec-out screencap -p > "$OUT/1-arranque.png"
 if adb shell pidof "$PKG" >/dev/null; then ok "La app arranca"; else ko "La app no sigue abierta tras arrancar"; fi
+echo "Arranque:"
+dump_ui "$OUT/ui-arranque.xml"
 
 # 2) El lector de avisos está conectado.
 if adb shell dumpsys notification | grep -q "app.taimo.capture.TaimoNotificationListener"; then
@@ -90,6 +103,7 @@ sleep 10
 adb exec-out screencap -p > "$OUT/2-con-pagos.png"
 if adb shell pidof "$PKG" >/dev/null; then ok "La app sigue abierta tras recibir los pagos"; else ko "La app se ha cerrado al procesar los pagos"; fi
 # 6b) Y salen en la lista de pagos de la app, con su comercio (antes, la bienvenida: nombre y listo).
+echo "Bienvenida:"
 if tap_text "Get started"; then
   tap_text "Your name" && adb shell input text "Fernando"
   sleep 1
@@ -99,7 +113,7 @@ fi
 adb shell am start -W -a android.intent.action.VIEW -d "taimo:///" "$PKG" >/dev/null 2>&1
 sleep 6
 adb exec-out screencap -p > "$OUT/3-lista-de-pagos.png"
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/pantalla.xml"
+dump_ui "$OUT/pantalla.xml"
 if grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; then ok "Los pagos aparecen en la lista de la app"; else ko "Los pagos no aparecen en la lista de la app"; fi
 if grep -qi "zara\|cajero\|amazon" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
 
