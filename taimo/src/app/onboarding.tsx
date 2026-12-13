@@ -2,7 +2,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Platform, Pressable, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { authConfigured, downloadBackup, type SignedIn } from '@/auth/auth';
 import { readBackup } from '@/domain/backup';
@@ -140,10 +141,10 @@ export default function Onboarding() {
 
   if (step === 'welcome') {
     return (
-      <Screen>
-        <LanguageChip />
-        {/* Con scroll: con letra grande el botón nunca queda fuera de la pantalla. */}
-        <View style={{ justifyContent: 'center', gap: space.xl, paddingTop: space.lg }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
+        {/* El texto se desplaza; el botón queda siempre abajo, a la vista, en cualquier móvil y tamaño de letra. */}
+        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl }}>
+          <LanguageChip />
           <Image source={require('../../assets/splash-icon.png')} style={{ width: 72, height: 72, borderRadius: 18 }} accessibilityLabel="Taimo" />
           <View style={{ gap: space.sm }}>
             <Title>{t('s2.welcomeTitle')}</Title>
@@ -155,12 +156,14 @@ export default function Onboarding() {
             <Feature icon="folder" title={t('s2.f3')} text={t('s2.f3Text')} />
             <Feature icon="lock" title={t('s2.f4')} text={t('s2.f4Text')} />
           </View>
+          {restoreMessage ? <Text style={{ color: colors.warning, fontSize: 16, textAlign: 'center' }}>{restoreMessage}</Text> : null}
+        </ScrollView>
+        <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.md, gap: space.xs, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg }}>
           <Button label={t('onboarding.start')} onPress={() => setStep(afterWelcome)} />
           {/* Para quien cambia de móvil y guardó una copia. */}
           <Button label={t('fixa.restoreCopy')} variant="ghost" onPress={() => restoreFromFile().catch(() => setRestoreMessage(t('backup.invalid')))} />
-          {restoreMessage ? <Text style={{ color: colors.warning, fontSize: 16, textAlign: 'center' }}>{restoreMessage}</Text> : null}
         </View>
-      </Screen>
+      </SafeAreaView>
     );
   }
 

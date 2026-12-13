@@ -43,6 +43,13 @@ for n in root.iter('node'):
         break
 PY
 )
+  if [ -z "$xy" ] && [ "${2:-}" != "noscroll" ]; then
+    # Puede estar más abajo: se desliza hacia arriba y se vuelve a mirar.
+    adb shell input swipe 500 1500 500 500 300
+    sleep 1
+    tap_text "$1" noscroll
+    return $?
+  fi
   [ -n "$xy" ] || { echo "   No encuentro «$1» en pantalla"; return 1; }
   adb shell input tap $xy
   sleep 2
@@ -107,6 +114,8 @@ echo "Bienvenida:"
 if tap_text "Get started"; then
   tap_text "Your name" && adb shell input text "Fernando"
   sleep 1
+  # Cerrar el teclado para que no tape el botón.
+  adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent 4 && sleep 1
   tap_text "Done" || ko "No se pudo terminar la bienvenida"
   sleep 4
 fi
