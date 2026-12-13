@@ -82,6 +82,12 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - Tiendas: `eas.json`, perfil `beta` (Google Play prueba cerrada «alpha» y TestFlight).
 - Faltan las cuentas de Fernando: Google Play, PostHog (UE), Expo y Apple.
 
+## Expo (para probar en iPhone con Expo Go)
+
+- Proyecto de Expo «taimo»: `1b976485-3526-48df-910d-377172f6fe70`. GitHub conectado: `carrascosaai/room`, carpeta `taimo`.
+- `.eas/workflows/publish-preview-update.yml` publica una actualización (rama «beta») en cada push a `claude/taimo-design-68o8w0`.
+- En Expo Go funciona todo menos la captura automática de pagos (módulo nativo propio): eso necesita TestFlight o Google Play.
+
 ## Informes (en la raíz del repo, carpeta `reports/`)
 
 - `Competencia Taimo y gancho innovador.md`: competidores y por qué Taimo.
