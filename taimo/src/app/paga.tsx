@@ -162,7 +162,7 @@ function KidCard({ kid }: { kid: Kid }) {
       <Row>
         <Text style={{ fontSize: 40 }}>{kid.emoji}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800' }}>{kid.name}</Text>
+          <Text style={{ color: colors.text, fontSize: 24, fontWeight: '700' }}>{kid.name}</Text>
           <Muted>{t('kids.next', { date: date(next, { weekday: 'long', day: 'numeric' }), amount: money(kid.amount) })}</Muted>
         </View>
       </Row>
@@ -187,7 +187,7 @@ function KidCard({ kid }: { kid: Kid }) {
           >
             <Text style={{ fontSize: 30 }}>{JAR_EMOJI[j]}</Text>
             <Text style={{ color: colors.textMuted, fontSize: 16, fontWeight: '600' }}>{t(`kids.${j}`)}</Text>
-            <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1}>
+            <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1}>
               {money(balances[j])}
             </Text>
           </View>

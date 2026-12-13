@@ -42,7 +42,7 @@ export default function Challenges() {
       {/* Racha de días apuntando, con 1 comodín por semana que salva un día olvidado. */}
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
         <Row style={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          <Text style={{ color: colors.text, fontSize: 34, fontWeight: '800' }} accessibilityRole="header">
+          <Text style={{ color: colors.text, fontSize: 34, fontWeight: '700' }} accessibilityRole="header">
             {t('streak.days', { count: activity.days })}
           </Text>
           <Text style={{ color: activity.freezes > 0 ? colors.text : colors.textMuted, fontSize: 22, fontWeight: '700' }}>
@@ -60,7 +60,7 @@ export default function Challenges() {
         )}
       </Card>
       <Card>
-        <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800' }}>{t('ch.streak', { count: streak })}</Text>
+        <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{t('ch.streak', { count: streak })}</Text>
         <Muted>{t('ch.streakHint')}</Muted>
       </Card>
 

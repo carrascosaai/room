@@ -501,7 +501,7 @@ export default function Settings() {
 /** Título de cada bloque de Ajustes, grande y con aire por encima. */
 function Section({ title }: { title: string }) {
   return (
-    <Text accessibilityRole="header" style={{ color: colors.primary, fontSize: 18, fontWeight: '800', marginTop: space.md }}>
+    <Text accessibilityRole="header" style={{ color: colors.primary, fontSize: 18, fontWeight: '700', marginTop: space.md }}>
       {title}
     </Text>
   );

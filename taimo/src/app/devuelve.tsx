@@ -67,7 +67,7 @@ export default function Devuelve() {
       {saved.total > 0 ? (
         <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, alignItems: 'center' }}>
           <Text style={{ color: colors.textMuted, fontSize: 17, textAlign: 'center' }}>{t('back.recovered')}</Text>
-          <Text style={{ color: colors.text, fontSize: 46, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
+          <Text style={{ color: colors.text, fontSize: 46, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
             {money(saved.total)}
           </Text>
           {saved.thisYear !== saved.total ? <Muted>{t('back.recoveredYear', { amount: money(saved.thisYear) })}</Muted> : null}
@@ -89,7 +89,7 @@ export default function Devuelve() {
             <Row style={{ alignItems: 'flex-start' }}>
               <Text style={{ fontSize: 28 }}>{EMOJI[m.kind]}</Text>
               <View style={{ flex: 1, gap: space.xs }}>
-                <Text style={{ color: colors.text, fontSize: 19, fontWeight: '800' }}>{title}</Text>
+                <Text style={{ color: colors.text, fontSize: 19, fontWeight: '700' }}>{title}</Text>
                 <Text style={{ color: colors.text, fontSize: 17, lineHeight: 24 }}>{body}</Text>
               </View>
             </Row>

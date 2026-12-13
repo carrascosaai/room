@@ -13,7 +13,7 @@ export function BetaAsk() {
   if (!statsAvailable || consent !== null) return null;
   return (
     <Card style={{ borderColor: colors.primary, borderWidth: 1.5 }}>
-      <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>🧪 {t('beta.askTitle')}</Text>
+      <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>🧪 {t('beta.askTitle')}</Text>
       <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23 }}>{t('beta.askText')}</Text>
       <Row style={{ gap: space.sm }}>
         <View style={{ flex: 1 }}>

@@ -109,6 +109,10 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           <Stack.Screen name="add" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="gasto" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="carpetas" />
+          <Stack.Screen name="carpeta" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="ajustes" />
           <Stack.Screen name="capture" options={{ presentation: 'modal' }} />
           <Stack.Screen name="join" options={{ presentation: 'modal' }} />
           <Stack.Screen name="pay" />
@@ -253,10 +257,10 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   return (
     <View style={{ flex: 1, backgroundColor: '#0A0F0D', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
       <Text style={{ fontSize: 48 }}>🛟</Text>
-      <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '800', textAlign: 'center' }}>{msg.title}</Text>
+      <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '700', textAlign: 'center' }}>{msg.title}</Text>
       <Text style={{ color: '#B8C2BD', fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{msg.text}</Text>
       <Pressable accessibilityRole="button" onPress={() => retry()} style={{ ...btn, backgroundColor: '#2EE59D', alignSelf: 'stretch' }}>
-        <Text style={{ color: '#0A0F0D', fontSize: 18, fontWeight: '800' }}>{msg.retry}</Text>
+        <Text style={{ color: '#0A0F0D', fontSize: 18, fontWeight: '700' }}>{msg.retry}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"

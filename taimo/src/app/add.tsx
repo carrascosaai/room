@@ -308,7 +308,7 @@ export default function AddExpense() {
             keyboardType="decimal-pad"
             autoFocus={!editing}
             accessibilityLabel={t('add.amount')}
-            style={{ color: colors.text, fontSize: 48, fontWeight: '800', width: Math.max(140, Math.min(260, (amountText.length || 4) * 30)), textAlign: 'center' }}
+            style={{ color: colors.text, fontSize: 48, fontWeight: '700', width: Math.max(140, Math.min(260, (amountText.length || 4) * 30)), textAlign: 'center' }}
           />
           {/* La moneda siempre a la vista, junto al importe («¥», «€»…). */}
           <CurrencyButton value={cur} onPress={() => setPicking(true)} />

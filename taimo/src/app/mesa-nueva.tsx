@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 import { canRecognizeText, recognizeText } from 'taimo-capture';
 
@@ -52,6 +52,17 @@ function Setup({ source, onCreate, currency, t, i18n }: {
   const [totalText, setTotalText] = useState(source ? String((source.original?.amount ?? source.amount) / 100) : '');
   const [people, setPeople] = useState(4);
   const [scanning, setScanning] = useState(false);
+  // Número de Bizum escrito aquí mismo (sin ir a Ajustes); null si ya estaba puesto.
+  const [bizumDraft, setBizumDraft] = useState<string | null>(null);
+  const { scan: autoScan } = useLocalSearchParams<{ scan?: string }>();
+  const scanned = useRef(false);
+  useEffect(() => {
+    // Desde «Hacer foto al ticket»: abre la cámara directamente.
+    if (autoScan === '1' && !scanned.current && canRecognizeText && Platform.OS !== 'web') {
+      scanned.current = true;
+      scan().catch(() => {});
+    }
+  }, [autoScan]);
   const money = (c: number) => i18n.moneyIn(c, currency);
   const pay = state.profile.payment ?? {};
   const canBePaid = !!(pay.bizum || pay.iban || pay.paypal || pay.revolut);
@@ -115,7 +126,7 @@ function Setup({ source, onCreate, currency, t, i18n }: {
       <Stack.Screen options={{ headerShown: true, title: t('mesa.title') }} />
       <Muted style={{ fontSize: 17 }}>{t('mesa.startHint')}</Muted>
 
-      {canRecognizeText && Platform.OS !== 'web' ? <BigButton emoji="📷" label={scanning ? '…' : t('mesa.scan')} onPress={scan} /> : null}
+      {canRecognizeText && Platform.OS !== 'web' ? <BigButton label={scanning ? '…' : t('mesa.scan')} onPress={scan} /> : null}
 
       {!state.profile.name ? <Input label={t('misc.payerName')} placeholder={t('mesa.whoPlaceholder')} value={payer} onChangeText={setPayer} autoCapitalize="words" /> : null}
       <Input label={t('mesa.place')} placeholder="La Tagliatella" value={place} onChangeText={setPlace} />
@@ -125,7 +136,7 @@ function Setup({ source, onCreate, currency, t, i18n }: {
         <H2>{t('mesa.people')}</H2>
         <Row style={{ justifyContent: 'center', gap: space.lg }}>
           <Stepper label="−" onPress={() => setPeople((n) => Math.max(2, n - 1))} a11y={t('mesa.fewer')} />
-          <Text style={{ color: colors.text, fontSize: 40, fontWeight: '800', minWidth: 60, textAlign: 'center' }}>{people}</Text>
+          <Text style={{ color: colors.text, fontSize: 40, fontWeight: '700', minWidth: 60, textAlign: 'center' }}>{people}</Text>
           <Stepper label="+" onPress={() => setPeople((n) => Math.min(MAX_PEOPLE, n + 1))} a11y={t('mesa.more')} />
         </Row>
       </Card>
@@ -165,7 +176,7 @@ function Setup({ source, onCreate, currency, t, i18n }: {
 
       {total > 0 ? (
         <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800' }}>{t('mesa.total', { amount: money(total) })}</Text>
+          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{t('mesa.total', { amount: money(total) })}</Text>
           {parsed.length === 0 ? (
             <Text style={{ color: colors.text, fontSize: 17 }}>{t('mesa.equal', { count: people, amount: money(Math.round(total / people)) })}</Text>
           ) : sharedPart(bill) > 0 ? (
@@ -178,10 +189,21 @@ function Setup({ source, onCreate, currency, t, i18n }: {
         </Card>
       ) : null}
 
-      {!canBePaid ? (
-        <Card style={{ borderColor: colors.warning }}>
-          <Text style={{ color: colors.text, fontSize: 17 }}>⚠️ {t('mesa.needPay')}</Text>
-          <Button label={t('pay.title')} variant="secondary" onPress={() => router.push('/settings')} />
+      {!canBePaid || bizumDraft !== null ? (
+        <Card>
+          <Text style={{ color: colors.text, fontSize: 16 }}>{t('mesa.needPay')}</Text>
+          <Input
+            label={t('pay.bizum')}
+            value={bizumDraft ?? ''}
+            keyboardType="phone-pad"
+            placeholder="600 000 000"
+            onChangeText={setBizumDraft}
+            onBlur={() => {
+              const v = (bizumDraft ?? '').trim();
+              if (v) dispatch({ type: 'setPayment', payment: { ...pay, bizum: v } });
+            }}
+          />
+          <Button label={t('pay.title')} variant="ghost" onPress={() => router.push('/settings')} />
         </Card>
       ) : null}
 
@@ -191,7 +213,7 @@ function Setup({ source, onCreate, currency, t, i18n }: {
         </Card>
       ) : null}
 
-      <BigButton emoji="🍽️" label={t('mesa.create')} onPress={() => (ready ? create() : undefined)} variant={ready ? 'primary' : 'secondary'} />
+      <BigButton label={t('mesa.create')} onPress={() => (ready ? create() : undefined)} variant={ready ? 'primary' : 'secondary'} />
       {!valid && itemsSum <= total ? <Muted style={{ textAlign: 'center' }}>{t('mesa.needTotal')}</Muted> : null}
       {valid && !payerName ? <Muted style={{ textAlign: 'center' }}>{t('misc.payerNeeded')}</Muted> : null}
     </Screen>
@@ -294,7 +316,7 @@ function TableQr({ groupId }: { groupId: string }) {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: bill.m || t('mesa.title') }} />
-      <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800', textAlign: 'center' }}>{t('mesa.showQr')}</Text>
+      <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{t('mesa.showQr')}</Text>
       <QrCode value={link} size={360} />
       <Muted style={{ textAlign: 'center', fontSize: 16 }}>{t('mesa.total', { amount: money(total) })} · {t('mesa.peopleCount', { count: bill.n })}</Muted>
       <BigButton emoji="📤" label={t('mesa.sendLink')} variant="secondary" onPress={share} />
@@ -314,7 +336,7 @@ function TableQr({ groupId }: { groupId: string }) {
         ))}
         <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: colors.border, paddingTop: space.sm }}>
           <Text style={{ color: colors.textMuted, fontSize: 17 }}>{t('mesa.yours')}</Text>
-          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{money(me && expense?.shares ? expense.shares[me.id] ?? 0 : total - paidSum)}</Text>
+          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>{money(me && expense?.shares ? expense.shares[me.id] ?? 0 : total - paidSum)}</Text>
         </Row>
         {unpaid > 0 ? <Button label={`🔔 ${t('mesa2.remind')}`} onPress={remind} /> : null}
         <Button label={t('mesa.paste')} variant="secondary" onPress={paste} />

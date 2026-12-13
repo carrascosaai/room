@@ -49,7 +49,7 @@ export default function Converter() {
             onChangeText={setText}
             keyboardType="decimal-pad"
             accessibilityLabel={t('fx.amount')}
-            style={{ color: colors.text, fontSize: 34, fontWeight: '800', flex: 1, minWidth: 0, width: '100%', textAlign: 'right', marginLeft: space.md }}
+            style={{ color: colors.text, fontSize: 34, fontWeight: '700', flex: 1, minWidth: 0, width: '100%', textAlign: 'right', marginLeft: space.md }}
           />
         </Row>
 
@@ -66,7 +66,7 @@ export default function Converter() {
 
         <Row style={{ justifyContent: 'space-between' }}>
           <CurrencyButton value={to} onPress={() => setPicking('to')} />
-          <Text style={{ color: colors.primary, fontSize: 34, fontWeight: '800', flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={{ color: colors.primary, fontSize: 34, fontWeight: '700', flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
             {result === null ? '—' : moneyIn(result, to)}
           </Text>
         </Row>

@@ -54,7 +54,7 @@ export default function MesaPagado() {
         <Stack.Screen options={{ headerShown: false }} />
         <Text style={{ fontSize: 56, textAlign: 'center' }}>{msg?.warning || applied?.status === 'nothingLeft' ? '⚠️' : '✅'}</Text>
         <Card style={{ alignItems: 'center' }}>
-          <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800', textAlign: 'center' }}>{msg?.text ?? '…'}</Text>
+          <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{msg?.text ?? '…'}</Text>
           <Muted>{group.name}</Muted>
         </Card>
         {msg?.warning ? (

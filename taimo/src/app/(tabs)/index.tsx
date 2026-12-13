@@ -1,313 +1,256 @@
-import { BetaAsk } from '@/beta/BetaAsk';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
-import { canRecognizeText } from 'taimo-capture';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { AppState as RNAppState, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { hasNotificationAccess, nativeCaptureAvailable } from 'taimo-capture';
 
-import { categoryStatus, monthKey, monthSummary } from '@/domain/budget';
-import { chargesWithin, upcomingCharges } from '@/domain/calendar';
-import { CATEGORIES, category } from '@/domain/categories';
-import { categoryTrend, expectedLeftover, monthForecast } from '@/domain/insights';
-import { findMoneyBack, urgentMoneyBack } from '@/domain/moneyback';
-import { reviewQueue } from '@/domain/review';
-import { tripCandidates } from '@/domain/smart';
-import { safeToSpendToday } from '@/domain/today';
+import { BetaAsk } from '@/beta/BetaAsk';
+import { homeOf, myShare } from '@/domain/budget';
+import { allCategories } from '@/domain/categories';
+import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
-import { BigButton, Button, Card, CategoryBadge, Empty, H2, ProgressBar, Row, Screen, useFontScale } from '@/ui/components';
-import { ExpenseRow } from '@/ui/ExpenseRow';
-import { TripSuggestion } from '@/ui/TripSuggestion';
+import { Button, useFontScale } from '@/ui/components';
+import { Icon } from '@/ui/Icon';
+import { BigAmount, IconButton, ListGroup, SectionLabel, TxRow } from '@/ui/kit';
 import { colors, radius, space } from '@/ui/theme';
-import { toast } from '@/ui/Toast';
-import { CallTrusted } from '@/ui/Trusted';
 
-/** Avisos de una sola vez (se guardan en el móvil al cerrarlos). */
-const SIMPLE_TIP_KEY = 'taimo:simple-tip';
-const SCAM_TIP_KEY = 'taimo:scam-tip';
+const PAGE = 60;
 
-/** Lee si un aviso de una vez ya se cerró. Mientras carga, no se enseña (null). */
-function useDismissed(key: string): [boolean | null, () => void] {
-  const [dismissed, setDismissed] = useState<boolean | null>(null);
-  useEffect(() => {
-    AsyncStorage.getItem(key)
-      .then((v) => setDismissed(v === '1'))
-      .catch(() => setDismissed(false));
-  }, [key]);
-  const dismiss = () => {
-    setDismissed(true);
-    AsyncStorage.setItem(key, '1').catch(() => {});
-  };
-  return [dismissed, dismiss];
+/** ¿Está funcionando la detección automática? (null: no aplica, p. ej. en la web). */
+function useAutoCapture(): boolean | null {
+  const [on, setOn] = useState<boolean | null>(() => (Platform.OS === 'android' && nativeCaptureAvailable ? hasNotificationAccess() : null));
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android' || !nativeCaptureAvailable) return;
+      setOn(hasNotificationAccess());
+      const sub = RNAppState.addEventListener('change', (s) => s === 'active' && setOn(hasNotificationAccess()));
+      return () => sub.remove();
+    }, []),
+  );
+  return on;
 }
+
+const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 /**
- * Inicio pensado para cualquiera: cuánto puedes gastar hoy, un botón grande para
- * apuntar, como mucho un aviso (el más importante) y tus últimos gastos.
- * Todo lo demás está en la pestaña «Más».
+ * Inicio: lo gastado en el mes, si la detección automática está activa, tus
+ * carpetas y la lista de pagos por días. Nada más.
  */
 export default function Home() {
-  const { state, dispatch } = useStore();
-  const { t, money, date } = useI18n();
-  const today = new Date();
-  const summary = monthSummary(state, today);
-  const monthName = date(today, { month: 'long' });
-  const budgets = CATEGORIES.map((c) => categoryStatus(state, c.id, today)).filter((s) => s.budget > 0);
-  const recent = state.expenses.slice(0, 5);
-  const safe = safeToSpendToday(state, today);
+  const { state } = useStore();
+  const i18n = useI18n();
+  const { t, money, date } = i18n;
   const fs = useFontScale();
-  const simple = !!state.profile.simple;
-  const [simpleTipDone, dismissSimpleTip] = useDismissed(SIMPLE_TIP_KEY);
-  const [scamTipDone, dismissScamTip] = useDismissed(SCAM_TIP_KEY);
+  const auto = useAutoCapture();
+  const [offset, setOffset] = useState(0);
+  const [folder, setFolder] = useState<CategoryId | null>(null);
+  const [limit, setLimit] = useState(PAGE);
+
+  const now = new Date();
+  const monthDate = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+  const month = monthOf(monthDate);
+  const home = homeOf(state);
+  const cost = useCallback((e: Expense) => myShare(e, state.groups, home), [state.groups, home]);
+
+  const inMonth = useMemo(() => state.expenses.filter((e) => monthOf(new Date(e.date)) === month), [state.expenses, month]);
+  const total = inMonth.reduce((s, e) => s + cost(e), 0);
+  const byFolder = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of inMonth) m.set(e.category, (m.get(e.category) ?? 0) + cost(e));
+    return m;
+  }, [inMonth, cost]);
+  // Carpetas con gastos este mes primero (de más a menos); luego las propias vacías.
+  const chips = allCategories()
+    .filter((c) => byFolder.has(c.id) || c.id.startsWith('f_'))
+    .sort((a, b) => (byFolder.get(b.id) ?? 0) - (byFolder.get(a.id) ?? 0));
+  const shown = folder ? inMonth.filter((e) => e.category === folder) : inMonth;
+  const days = useMemo(() => {
+    const out: { key: string; items: Expense[]; sum: number }[] = [];
+    for (const e of shown.slice(0, limit)) {
+      const key = new Date(e.date).toDateString();
+      let d = out[out.length - 1];
+      if (!d || d.key !== key) out.push((d = { key, items: [], sum: 0 }));
+      d.items.push(e);
+      d.sum += cost(e);
+    }
+    return out;
+  }, [shown, limit, cost]);
+
+  const dayLabel = (key: string) => {
+    const d = new Date(key);
+    const diff = Math.round((new Date(now.toDateString()).getTime() - d.getTime()) / 86400000);
+    if (diff === 0) return t('s2.today');
+    if (diff === 1) return t('s2.yesterday');
+    const s = date(d, { weekday: 'long', day: 'numeric', month: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  const monthName = date(monthDate, offset > 10 ? { month: 'long', year: 'numeric' } : { month: 'long' });
+  const initial = (state.profile.name || 'T').trim().charAt(0).toUpperCase();
+  const folderTotal = folder ? byFolder.get(folder) ?? 0 : total;
+  // Límite de la carpeta elegida (si tiene); solo en el mes actual.
+  const budget = folder && offset === 0 ? state.budgets[folder] ?? 0 : 0;
+  const overIds = new Set(offset === 0 ? Object.entries(state.budgets).filter(([id, b]) => b && (byFolder.get(id) ?? 0) > b).map(([id]) => id) : []);
 
   return (
-    <Screen>
-      {simple ? null : (
-        <Text style={{ color: colors.text, fontSize: fs(26), fontWeight: '800' }}>
-          {state.profile.name ? t('home.hello', { name: state.profile.name }) : t('home.helloAnon')}
-        </Text>
-      )}
-
-      <BetaAsk />
-
-      {/* Lo único que hay que mirar: cuánto puedes gastar hoy (o, sin presupuesto, cuánto llevas) */}
-      {!safe ? (
-        <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-          <Text style={{ color: colors.textMuted, fontSize: fs(17) }}>{t('home.spentThisMonth')}</Text>
-          <Text style={{ color: colors.text, fontSize: fs(46), fontWeight: '800' }} accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1}>
-            {money(summary.spent)}
-          </Text>
-          <BigButton emoji="🎯" label={t('home.setBudget')} variant="secondary" onPress={() => router.push('/settings')} />
-        </Card>
-      ) : (
-        <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-          <Text style={{ color: colors.textMuted, fontSize: fs(18) }}>{t('today.label')}</Text>
-          <Text
-            style={{ color: safe.over ? colors.danger : colors.text, fontSize: fs(52), fontWeight: '800' }}
-            accessibilityRole="header"
-            accessibilityLabel={`${t('today.label')}: ${money(safe.amount)}`}
-            adjustsFontSizeToFit
-            numberOfLines={1}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 120, gap: space.lg }}>
+        {/* Cabecera: perfil y ajustes a la izquierda, añadir a la derecha */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('s2.settings')}
+            onPress={() => router.push('/ajustes')}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, opacity: pressed ? 0.6 : 1, minHeight: 44 })}
           >
-            {money(safe.amount)}
-          </Text>
-          {safe.spentToday > 0 ? <Text style={{ color: colors.textMuted, fontSize: fs(17) }}>{t('today.spentToday', { amount: money(safe.spentToday) })}</Text> : null}
-          {safe.over || safe.amount === 0 ? (
-            <Text style={{ color: colors.text, fontSize: fs(18), lineHeight: fs(25) }}>
-              {safe.over
-                ? t('today.over', { amount: money(-safe.remaining) })
-                : safe.daysLeft > 1
-                  ? t('today.doneToday', { amount: money(safe.tomorrow) })
-                  : t('today.doneLastDay')}
-            </Text>
-          ) : null}
-          <View style={{ gap: space.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.md }}>
-            {safe.over ? null : (
-              <Text style={{ color: colors.text, fontSize: fs(17) }}>{t('today.leftMonth', { month: monthName, amount: money(summary.remaining) })}</Text>
-            )}
-            <ProgressBar progress={summary.progress} />
-          </View>
-        </Card>
-      )}
-
-      <BigButton emoji="＋" label={t('home.add')} onPress={() => router.push('/add')} />
-      <BigButton emoji="💶" label={t('cash.pay')} variant="secondary" onPress={() => router.push('/monedero')} />
-      {/* Modo sencillo: solo lo esencial (lo demás sigue en «Más»). */}
-      {simple ? (
-        <CallTrusted variant="secondary" />
-      ) : (
-        <>
-          <BigButton label={t('mesa.start')} variant="secondary" onPress={() => router.push('/mesa-nueva')} />
-          {canRecognizeText ? <BigButton emoji="📷" label={t('scan.button').replace(/^📷\s*/, '')} variant="secondary" onPress={() => router.push({ pathname: '/add', params: { scan: '1' } })} /> : null}
-        </>
-      )}
-
-      {simple ? onceTip() : (onceTip() ?? oneTip())}
-
-      {!simple && budgets.length > 0 ? (
-        <Card>
-          <H2>{t('home.budgets')}</H2>
-          {budgets.map((s) => (
-            <Pressable
-              key={s.category}
-              onPress={() => router.push('/settings')}
-              accessibilityRole="button"
-              accessibilityHint={t('today.editBudget')}
-              style={({ pressed }) => ({ gap: space.xs, paddingVertical: space.xs, opacity: pressed ? 0.7 : 1 })}
-            >
-              <Row>
-                <CategoryBadge id={s.category} size={36} />
-                <Text style={{ color: colors.text, flex: 1, fontSize: fs(17) }}>{t(`cat.${s.category}`)}</Text>
-                <Text style={{ color: s.remaining < 0 ? colors.danger : colors.textMuted, fontSize: fs(16) }}>
-                  {s.remaining >= 0 ? t('home.left', { amount: money(s.remaining) }) : t('today.overBy', { amount: money(-s.remaining) })}
-                </Text>
-                <Text style={{ color: colors.primary, fontSize: fs(22) }}>›</Text>
-              </Row>
-              <ProgressBar progress={s.progress} color={category(s.category).color} />
-            </Pressable>
-          ))}
-        </Card>
-      ) : null}
-
-      <Card>
-        <H2>{t('easy.recent')}</H2>
-        {recent.length === 0 ? <Empty emoji="🧾" text={t('home.empty')} /> : recent.map((e) => <ExpenseRow key={e.id} expense={e} groups={state.groups} />)}
-        {state.expenses.length > recent.length ? (
-          <Pressable onPress={() => router.push('/history')} accessibilityRole="button" style={{ paddingVertical: space.sm }}>
-            <Text style={{ color: colors.primary, fontWeight: '700', fontSize: fs(17), textAlign: 'center' }}>{t('ins.seeAll')} ›</Text>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: fs(15) }}>{initial}</Text>
+            </View>
           </Pressable>
+          <IconButton icon="plus" label={t('s2.add')} variant="primary" size={38} onPress={() => router.push('/gasto')} />
+        </View>
+
+        {/* Total del mes, con flechas para ver meses anteriores */}
+        <View style={{ gap: space.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginLeft: -space.sm }}>
+            <IconButton icon="chevronLeft" label={t('s2.prevMonth')} variant="plain" size={28} onPress={() => { setOffset(offset + 1); setLimit(PAGE); }} />
+            <Text style={{ color: colors.textMuted, fontSize: fs(15), fontWeight: '500' }}>
+              {folder ? `${t(`cat.${folder}`)} · ${monthName}` : t('s2.spentIn', { month: monthName })}
+            </Text>
+            {offset > 0 ? <IconButton icon="chevronRight" label={t('s2.nextMonth')} variant="plain" size={28} onPress={() => { setOffset(offset - 1); setLimit(PAGE); }} /> : null}
+          </View>
+          <BigAmount text={money(folderTotal)} size={46} />
+          {budget ? (
+            <View style={{ gap: space.sm, marginTop: space.xs }}>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.min(100, (folderTotal / budget) * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: folderTotal > budget ? colors.danger : folderTotal >= budget * 0.8 ? colors.warning : colors.primary }} />
+              </View>
+              <Text style={{ color: folderTotal > budget ? colors.danger : colors.textMuted, fontSize: fs(14) }}>
+                {folderTotal > budget ? t('s2.over', { amount: money(folderTotal - budget), budget: money(budget) }) : t('s2.left', { amount: money(budget - folderTotal), budget: money(budget) })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <AutoStatus on={auto} />
+
+        {/* Carpetas: tocar filtra la lista; la última crea una nueva */}
+        {state.expenses.length || state.folders?.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingRight: space.lg }} style={{ marginHorizontal: -space.lg, paddingLeft: space.lg }}>
+            <FolderChip label={t('s2.all')} selected={!folder} onPress={() => setFolder(null)} />
+            {chips.map((c) => (
+              <FolderChip
+                key={c.id}
+                label={t(`cat.${c.id}`)}
+                amount={byFolder.has(c.id) ? money(byFolder.get(c.id)!) : undefined}
+                color={overIds.has(c.id) ? colors.danger : c.color}
+                icon={c.icon}
+                selected={folder === c.id}
+                onPress={() => setFolder(folder === c.id ? null : c.id)}
+              />
+            ))}
+            <FolderChip label={t('s2.folders')} icon="folder" onPress={() => router.push('/carpetas')} />
+          </ScrollView>
         ) : null}
-      </Card>
-    </Screen>
+
+        <BetaAsk />
+
+        {/* Pagos por días */}
+        {days.length === 0 ? (
+          <EmptyState month={offset > 0 || !!folder} />
+        ) : (
+          days.map((d) => (
+            <View key={d.key} style={{ gap: space.md }}>
+              <SectionLabel right={<Text style={{ color: colors.textMuted, fontSize: fs(14) }}>−{money(d.sum)}</Text>}>{dayLabel(d.key)}</SectionLabel>
+              <ListGroup>
+                {d.items.map((e) => (
+                  <TxRow key={e.id} expense={e} />
+                ))}
+              </ListGroup>
+            </View>
+          ))
+        )}
+        {shown.length > limit ? <Button label={t('s2.more')} variant="secondary" onPress={() => setLimit(limit + PAGE)} /> : null}
+      </ScrollView>
+    </SafeAreaView>
   );
-
-  /**
-   * Avisos de una sola vez: en modo normal, ofrecer el modo sencillo; en modo
-   * sencillo, recordar «Antes de pagar, comprueba». Se cierran para siempre.
-   */
-  function onceTip() {
-    if (!simple && simpleTipDone === false) {
-      return (
-        <Tip emoji="🔎" color={colors.primary}>
-          {`${t('simple.tipTitle')} ${t('simple.tipText')}`}
-          <Row key="b" style={{ flexWrap: 'wrap' }}>
-            <Button
-              label={t('simple.tipYes')}
-              onPress={() => {
-                dispatch({ type: 'setSimple', on: true });
-                dismissSimpleTip();
-                toast(t('simple.on'));
-              }}
-            />
-            <Button label={t('simple.tipNo')} variant="ghost" onPress={dismissSimpleTip} />
-          </Row>
-        </Tip>
-      );
-    }
-    if (simple && scamTipDone === false) {
-      return (
-        <Tip emoji="🛡️" color={colors.warning} onPress={() => router.push('/comprueba')}>
-          {t('scam.homeTip')}
-          <Button key="b" label={t('scam.dismiss')} variant="ghost" onPress={dismissScamTip} />
-        </Tip>
-      );
-    }
-    return null;
-  }
-
-  /** Como mucho un aviso: el más útil ahora mismo. */
-  function oneTip() {
-    if (tripCandidates(state).length) return <TripSuggestion />;
-
-    // Dinero que es tuyo: solo si corre prisa (un cobro repetido, o un plazo para devolver que acaba en 3 días).
-    // Lo demás (subidas, suscripciones…) se ve en «Dinero que es tuyo» y no tapa los avisos del presupuesto.
-    const urgent = urgentMoneyBack(findMoneyBack(state, today));
-    const doubles = urgent.filter((m) => m.kind === 'double');
-    const soon = urgent.filter((m) => m.kind === 'returnWindow' && m.until && daysUntil(m.until, today) <= 3);
-    if (doubles.length || soon.length) {
-      return (
-        <Tip emoji="💸" color={colors.warning} onPress={() => router.push('/devuelve')}>
-          {doubles.length
-            ? t('back.homeTip', { amount: money(doubles.reduce((s, m) => s + m.amount, 0)) })
-            : t('misc.homeCheck', { count: soon.length })}
-        </Tip>
-      );
-    }
-
-    // Gastos que Taimo apuntó solo y aún no has mirado.
-    const toReview = reviewQueue(state.expenses, today).length;
-    if (toReview > 0) {
-      return (
-        <Tip emoji="👀" color={colors.primary} onPress={() => router.push('/revisar')}>
-          {t('today.reviewTip', { count: toReview })}
-        </Tip>
-      );
-    }
-
-    // Recibos que llegan en los próximos 7 días.
-    const week = chargesWithin(upcomingCharges(state, today, 7), today, 7);
-    if (week.count > 0) {
-      return (
-        <Tip emoji="📅" color={colors.primary} onPress={() => router.push('/calendario')}>
-          {t('cal.weekTip', { amount: money(week.total) })}
-        </Tip>
-      );
-    }
-
-    const forecast = monthForecast(state, today);
-    if (forecast && forecast.budget > 0 && forecast.projected > forecast.budget) {
-      return (
-        <Tip emoji="⚠️" color={colors.warning}>
-          {t('ins.forecastOver', { amount: money(forecast.projected), over: money(forecast.projected - forecast.budget) })}
-        </Tip>
-      );
-    }
-    const trend = categoryTrend(state, today);
-    if (trend) {
-      return (
-        <Tip emoji={category(trend.category).emoji} color={colors.warning}>
-          {t('ins.trend', { category: t(`cat.${trend.category}`), pct: trend.pct, spent: money(trend.spent), usual: money(trend.usual) })}
-        </Tip>
-      );
-    }
-    const openGoal = (state.goals ?? []).find((g) => g.saved < g.target);
-    const leftover = state.leftoverMonth === monthKey(today) ? 0 : expectedLeftover(forecast);
-    if (openGoal && leftover > 0) {
-      return (
-        <Tip emoji="🎯" color={colors.primary}>
-          {t('goal.leftover', { amount: money(leftover), goal: openGoal.name })}
-          <BigButton
-            label={t('goal.moveLeftover', { amount: money(leftover) })}
-            variant="secondary"
-            onPress={() => dispatch({ type: 'saveToGoal', id: openGoal.id, amount: leftover, leftoverMonth: monthKey(today) })}
-          />
-        </Tip>
-      );
-    }
-    const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    if (today.getDate() <= 7 && state.expenses.some((e) => monthKey(e.date) === monthKey(lastMonth))) {
-      return (
-        <Tip emoji="✨" color={colors.primary} onPress={() => router.push({ pathname: '/recap', params: { month: monthKey(lastMonth) } })}>
-          {t('recap.open', { month: date(lastMonth, { month: 'long' }) }).replace(/^✨\s*/, '')}
-        </Tip>
-      );
-    }
-    const hasAuto = state.expenses.some((e) => e.source === 'applepay' || e.source === 'notificacion');
-    if (!hasAuto && Platform.OS !== 'web') {
-      return (
-        <Tip emoji="⚡" color={colors.primary} onPress={() => router.push('/automation')}>
-          {`${t('home.autoTitle')}. ${Platform.OS === 'android' ? t('home.autoTextAndroid') : t('home.autoText')}`}
-        </Tip>
-      );
-    }
-    return null;
-  }
 }
 
-/** Días que faltan hasta una fecha YYYY-MM-DD (0 = hoy). */
-function daysUntil(iso: string, today: Date): number {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  return Math.round((new Date(`${iso}T00:00:00`).getTime() - start) / 86_400_000);
-}
-
-function Tip({ emoji, color, children, onPress }: { emoji: string; color: string; children: React.ReactNode; onPress?: () => void }) {
+function FolderChip({ label, amount, icon, color, selected, onPress }: { label: string; amount?: string; icon?: Parameters<typeof Icon>[0]['name']; color?: string; selected?: boolean; onPress: () => void }) {
   const fs = useFontScale();
-  const [text, ...rest] = Array.isArray(children) ? children : [children];
-  const body = (
-    <View style={{ backgroundColor: colors.surface, borderColor: color, borderWidth: 1.5, borderRadius: radius.lg, padding: space.lg, gap: space.md }}>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Text style={{ fontSize: fs(26) }}>{emoji}</Text>
-        <Text style={{ color: colors.text, flex: 1, fontSize: fs(17), lineHeight: fs(24) }}>{text}</Text>
-        {onPress ? <Text style={{ color: colors.primary, fontSize: fs(26) }}>›</Text> : null}
-      </Row>
-      {rest}
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      accessibilityLabel={amount ? `${label}, ${amount}` : label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 14,
+        minHeight: 40,
+        borderRadius: radius.pill,
+        backgroundColor: selected ? colors.text : colors.surface,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      {icon ? <Icon name={icon} size={16} color={selected ? colors.bg : color ?? colors.textMuted} /> : null}
+      <Text style={{ color: selected ? colors.bg : colors.text, fontSize: fs(14.5), fontWeight: '600' }}>{label}</Text>
+      {amount ? <Text style={{ color: selected ? colors.bg : colors.textMuted, fontSize: fs(14), opacity: selected ? 0.8 : 1 }}>{amount}</Text> : null}
+    </Pressable>
+  );
+}
+
+/** Pastilla de estado: verde si los pagos se apuntan solos, ámbar si falta el permiso. */
+function AutoStatus({ on }: { on: boolean | null }) {
+  const { t } = useI18n();
+  const fs = useFontScale();
+  if (on === null && Platform.OS !== 'ios') return null;
+  const ok = on === true;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push('/automation')}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        backgroundColor: colors.surface,
+        borderRadius: radius.lg,
+        padding: space.md,
+        paddingHorizontal: space.lg,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: ok ? `${colors.success}22` : `${colors.warning}22`, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="zap" size={18} color={ok ? colors.success : colors.warning} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{ok ? t('s2.autoOn') : Platform.OS === 'ios' ? t('s2.autoIos') : t('s2.autoOff')}</Text>
+        <Text style={{ color: colors.textMuted, fontSize: fs(13) }}>{ok ? t('s2.autoOnText') : t('s2.autoOffText')}</Text>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.textFaint} />
+    </Pressable>
+  );
+}
+
+function EmptyState({ month }: { month: boolean }) {
+  const { t } = useI18n();
+  const fs = useFontScale();
+  return (
+    <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl, paddingHorizontal: space.lg }}>
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={month ? 'search' : 'card'} size={24} color={colors.textMuted} />
+      </View>
+      <Text style={{ color: colors.text, fontSize: fs(17), fontWeight: '600', textAlign: 'center' }}>{month ? t('s2.emptyMonth') : t('s2.emptyTitle')}</Text>
+      {month ? null : <Text style={{ color: colors.textMuted, fontSize: fs(14.5), textAlign: 'center', lineHeight: fs(20) }}>{t('s2.emptyText')}</Text>}
+      {month ? null : (
+        <View style={{ alignSelf: 'stretch' }}>
+          <Button label={t('s2.addFirst')} variant="secondary" onPress={() => router.push('/gasto')} />
+        </View>
+      )}
     </View>
   );
-  return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button">
-      {body}
-    </Pressable>
-  ) : (
-    body
-  );
 }
+

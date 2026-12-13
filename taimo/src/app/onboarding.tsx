@@ -16,9 +16,10 @@ import { AuthButtons } from '@/ui/AuthButtons';
 import { Button, Card, CategoryBadge, Input, Muted, Row, Screen, Title } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { CurrencyButton, CurrencyPicker } from '@/ui/CurrencyPicker';
+import { Icon, type IconName } from '@/ui/Icon';
 import { colors, radius, space } from '@/ui/theme';
 
-// Valores de partida en euros; se pasan a la moneda elegida y se pueden cambiar.
+// (Ya no se piden presupuestos al empezar: la app arranca sin límites.)
 const SUGGESTED: Partial<Record<CategoryId, number>> = {
   super: 200,
   comer: 100,
@@ -142,19 +143,21 @@ export default function Onboarding() {
       <Screen>
         <LanguageChip />
         {/* Con scroll: con letra grande el botón nunca queda fuera de la pantalla. */}
-        <View style={{ justifyContent: 'center', gap: space.xl, paddingTop: space.xl }}>
-          <Image source={require('../../assets/splash-icon.png')} style={{ width: 96, height: 96, alignSelf: 'center' }} accessibilityLabel="Taimo" />
-          <Title>{t('onboarding.welcomeTitle')}</Title>
-          <Text style={{ color: colors.textMuted, fontSize: 17, lineHeight: 24 }}>{t('onboarding.welcomeText')}</Text>
-          <Card>
-            <Row>
-              <Text style={{ fontSize: 22 }}>🔒</Text>
-              <Muted style={{ flex: 1 }}>{t('onboarding.privacy')}</Muted>
-            </Row>
-          </Card>
+        <View style={{ justifyContent: 'center', gap: space.xl, paddingTop: space.lg }}>
+          <Image source={require('../../assets/splash-icon.png')} style={{ width: 72, height: 72, borderRadius: 18 }} accessibilityLabel="Taimo" />
+          <View style={{ gap: space.sm }}>
+            <Title>{t('s2.welcomeTitle')}</Title>
+            <Text style={{ color: colors.textMuted, fontSize: 16, lineHeight: 23 }}>{t('s2.welcomeText')}</Text>
+          </View>
+          <View style={{ gap: space.lg }}>
+            <Feature icon="zap" title={t('s2.f1')} text={t('s2.f1Text')} />
+            <Feature icon="receipt" title={t('s2.f2')} text={t('s2.f2Text')} />
+            <Feature icon="folder" title={t('s2.f3')} text={t('s2.f3Text')} />
+            <Feature icon="lock" title={t('s2.f4')} text={t('s2.f4Text')} />
+          </View>
           <Button label={t('onboarding.start')} onPress={() => setStep(afterWelcome)} />
           {/* Para quien cambia de móvil y guardó una copia. */}
-          <Button label={`📂 ${t('fixa.restoreCopy')}`} variant="ghost" onPress={() => restoreFromFile().catch(() => setRestoreMessage(t('backup.invalid')))} />
+          <Button label={t('fixa.restoreCopy')} variant="ghost" onPress={() => restoreFromFile().catch(() => setRestoreMessage(t('backup.invalid')))} />
           {restoreMessage ? <Text style={{ color: colors.warning, fontSize: 16, textAlign: 'center' }}>{restoreMessage}</Text> : null}
         </View>
       </Screen>
@@ -175,21 +178,19 @@ export default function Onboarding() {
     );
   }
 
-  if (step === 'name') {
-    return (
-      <Screen>
-        <Title>{t('onboarding.nameTitle')}</Title>
-        <Input placeholder={t('onboarding.namePlaceholder')} value={name} onChangeText={setName} autoFocus autoCapitalize="words" />
-        <Button label={t('common.continue')} disabled={!name.trim()} onPress={() => setStep('budget')} />
-        <Button label={t('common.back')} variant="ghost" onPress={() => setStep(authConfigured ? 'account' : 'welcome')} />
-      </Screen>
-    );
-  }
+  const finish = () => {
+    dispatch({ type: 'completeOnboarding', name: name.trim(), budgets: {}, currency });
+    // En Android lo siguiente es activar la detección automática.
+    router.replace(Platform.OS === 'android' ? '/automation' : '/');
+  };
 
   return (
     <Screen>
-      <Title>{t('onboarding.budgetTitle')}</Title>
-      <Muted>{t('onboarding.budgetText')}</Muted>
+      <View style={{ gap: space.sm, paddingTop: space.xl }}>
+        <Title>{t('onboarding.nameTitle')}</Title>
+        <Muted>{t('s2.nameWhy')}</Muted>
+      </View>
+      <Input placeholder={t('onboarding.namePlaceholder')} value={name} onChangeText={setName} autoFocus autoCapitalize="words" />
       <View style={{ gap: space.sm }}>
         <Muted>{t('onboarding.currency')}</Muted>
         <Row>
@@ -197,38 +198,23 @@ export default function Onboarding() {
           <Muted style={{ flex: 1 }}>{currencyName(currency)}</Muted>
         </Row>
       </View>
-      <Card>
-        {CATEGORIES.map((c) => (
-          <Row key={c.id}>
-            <CategoryBadge id={c.id} size={36} />
-            <Text style={{ color: colors.text, flex: 1, fontSize: 16 }}>{t(`cat.${c.id}`)}</Text>
-            <View style={{ width: 110 }}>
-              <Input
-                value={values[c.id]}
-                onChangeText={(v) => {
-                  setValues((prev) => ({ ...prev, [c.id]: v }));
-                  setTouched((prev) => ({ ...prev, [c.id]: true }));
-                }}
-                accessibilityLabel={`${t(`cat.${c.id}`)} (${currency})`}
-                keyboardType="decimal-pad"
-                placeholder="—"
-                style={{ textAlign: 'right', paddingVertical: 10 }}
-              />
-            </View>
-            <Muted style={{ width: 40 }}>{currency}</Muted>
-          </Row>
-        ))}
-      </Card>
-      <Muted>{t('onboarding.total', { amount: totalLabel })}</Muted>
-      <Button
-        label={t('onboarding.finish')}
-        onPress={() => {
-          dispatch({ type: 'completeOnboarding', name: name.trim(), budgets, currency });
-          router.replace('/');
-        }}
-      />
-      <Button label={t('common.back')} variant="ghost" onPress={() => setStep('name')} />
-      <CurrencyPicker visible={picking} value={currency} onClose={() => setPicking(false)} onSelect={changeCurrency} />
+      <Button label={t('onboarding.finish')} disabled={!name.trim()} onPress={finish} />
+      <Button label={t('common.back')} variant="ghost" onPress={() => setStep(authConfigured ? 'account' : 'welcome')} />
+      <CurrencyPicker visible={picking} value={currency} onClose={() => setPicking(false)} onSelect={setCurrency} />
     </Screen>
+  );
+}
+
+function Feature({ icon, title, text }: { icon: IconName; title: string; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={20} color={colors.primary} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
+        <Text style={{ color: colors.textMuted, fontSize: 14.5, lineHeight: 20 }}>{text}</Text>
+      </View>
+    </View>
   );
 }

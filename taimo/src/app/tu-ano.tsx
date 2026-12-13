@@ -145,7 +145,7 @@ export default function YourYear() {
   if (r.count === 0) {
     return (
       <Screen>
-        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>{title}</Text>
+        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{title}</Text>
         <Card>
           <Muted>{t('year.empty')}</Muted>
         </Card>
@@ -156,7 +156,7 @@ export default function YourYear() {
 
   return (
     <Screen>
-      <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }} accessibilityRole="header">
+      <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }} accessibilityRole="header">
         {title}
       </Text>
       {r.partial ? <Muted>{t('year.soFar')}</Muted> : null}
@@ -190,7 +190,7 @@ export default function YourYear() {
           >
             <Text style={{ fontSize: 56 }}>{c.emoji}</Text>
             <Text style={{ color: colors.textMuted, fontSize: 19, fontWeight: '600' }}>{c.label}</Text>
-            <Text style={{ color: colors.text, fontSize: 38, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={2}>
+            <Text style={{ color: colors.text, fontSize: 38, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={2}>
               {c.big}
             </Text>
             {c.detail ? <Text style={{ color: colors.text, fontSize: 18 }}>{c.detail}</Text> : null}

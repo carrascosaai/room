@@ -72,7 +72,7 @@ export default function Comprueba() {
           accessibilityLiveRegion="assertive"
           style={{ backgroundColor: `${colors.danger}1F`, borderColor: colors.danger, borderWidth: 2, borderRadius: radius.lg, padding: space.lg, gap: space.md }}
         >
-          <Text accessibilityRole="header" style={{ color: colors.danger, fontSize: fs(28), fontWeight: '800' }}>
+          <Text accessibilityRole="header" style={{ color: colors.danger, fontSize: fs(28), fontWeight: '700' }}>
             ✋ {t('scam.stopTitle')}
           </Text>
           <Text style={{ color: colors.text, fontSize: fs(19), fontWeight: '700', lineHeight: fs(26) }}>{t('scam.stopText')}</Text>
@@ -86,7 +86,7 @@ export default function Comprueba() {
         </View>
       ) : result === 'ok' ? (
         <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontSize: fs(24), fontWeight: '800' }}>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontSize: fs(24), fontWeight: '700' }}>
             👍 {t('scam.okTitle')}
           </Text>
           <Text style={{ color: colors.text, fontSize: fs(18), lineHeight: fs(25) }}>{t('scam.okText')}</Text>
@@ -112,7 +112,7 @@ export default function Comprueba() {
         {checked ? (
           checked.length ? (
             <View style={{ gap: space.sm }} accessibilityLiveRegion="polite">
-              <Text style={{ color: colors.danger, fontSize: fs(19), fontWeight: '800' }}>⚠️ {t('scam.signsFound')}</Text>
+              <Text style={{ color: colors.danger, fontSize: fs(19), fontWeight: '700' }}>⚠️ {t('scam.signsFound')}</Text>
               {checked.map((s) => (
                 <Text key={s} style={{ color: colors.text, fontSize: fs(18), lineHeight: fs(25) }}>
                   • {t(SIGN_TEXT[s])}
@@ -164,7 +164,7 @@ function Answer({ label, selected, danger, onPress }: { label: string; selected:
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Text style={{ fontSize: fs(22), fontWeight: '800', color: selected ? (danger ? colors.white : colors.onPrimary) : colors.text }}>{label}</Text>
+      <Text style={{ fontSize: fs(22), fontWeight: '700', color: selected ? (danger ? colors.white : colors.onPrimary) : colors.text }}>{label}</Text>
     </Pressable>
   );
 }

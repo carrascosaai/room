@@ -1,7 +1,7 @@
 // Todas las cantidades se guardan en céntimos (enteros) para evitar errores de redondeo.
 export type Cents = number;
 
-export type CategoryId =
+export type BuiltinCategoryId =
   | 'super'
   | 'comer'
   | 'ocio'
@@ -13,6 +13,17 @@ export type CategoryId =
   | 'salud'
   | 'suscripciones'
   | 'otros';
+
+/** Una categoría de serie o una carpeta creada por el usuario (`f_…`). */
+export type CategoryId = BuiltinCategoryId | `f_${string}`;
+
+/** Carpeta propia: nombre, icono y color los elige el usuario. */
+export interface Folder {
+  id: `f_${string}`;
+  label: string;
+  icon: string;
+  color: string;
+}
 
 /** `efectivo`: pagado con billetes y monedas desde el monedero. */
 export type ExpenseSource = 'manual' | 'applepay' | 'notificacion' | 'csv' | 'fijo' | 'efectivo';
@@ -220,6 +231,8 @@ export interface AppState {
   rollover?: Partial<Record<CategoryId, string>>;
   /** Días (YYYY-MM-DD) en los que dijiste «hoy no he gastado nada» (cuentan para la racha). */
   checkins?: string[];
+  /** Carpetas propias del usuario, además de las de serie. */
+  folders?: Folder[];
   /** Paga para niños: huchas de mentira (no hay dinero real). */
   kids?: import('./allowance').Kid[];
 }

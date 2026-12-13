@@ -62,7 +62,7 @@ export default function Capture() {
       <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xl }}>
         <Text style={{ fontSize: 48 }}>⚡</Text>
         <Muted>{result.duplicate ? t('capture.duplicate') : t('capture.auto')}</Muted>
-        <Text style={{ color: colors.text, fontSize: 44, fontWeight: '800' }}>{money(expense.amount)}</Text>
+        <Text style={{ color: colors.text, fontSize: 44, fontWeight: '700' }}>{money(expense.amount)}</Text>
         <Text style={{ color: colors.textMuted, fontSize: 17 }}>{expense.merchant}</Text>
       </View>
       <Card>

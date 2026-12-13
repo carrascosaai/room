@@ -34,7 +34,7 @@ export default function Calendario() {
     <Screen>
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
         <Text style={{ color: colors.textMuted, fontSize: 18 }}>{t('cal.intro')}</Text>
-        <Text style={{ color: colors.text, fontSize: 46, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
+        <Text style={{ color: colors.text, fontSize: 46, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
           {money(total)}
         </Text>
         {after !== null && charges.length > 0 ? (
@@ -53,7 +53,7 @@ export default function Calendario() {
           {charges.map((c) => (
             <Row key={c.id} style={{ paddingVertical: space.xs }}>
               <View style={{ width: 56, alignItems: 'center' }}>
-                <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>{new Date(c.date).getDate()}</Text>
+                <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{new Date(c.date).getDate()}</Text>
                 <Text style={{ color: colors.textMuted, fontSize: 14 }}>{date(c.date, { month: 'short' })}</Text>
               </View>
               <CategoryBadge id={c.category} size={36} />

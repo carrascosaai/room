@@ -102,7 +102,7 @@ export default function Mesa() {
       <Stack.Screen options={{ headerShown: false }} />
       {Platform.OS !== 'web' ? <HomeButton /> : null}
       <Text style={{ fontSize: 48, textAlign: 'center' }}>🍽️</Text>
-      <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800', textAlign: 'center' }}>{t('mesa.title')}</Text>
+      <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700', textAlign: 'center' }}>{t('mesa.title')}</Text>
       <Muted style={{ textAlign: 'center', fontSize: 17 }}>
         {bill.m ? t('mesa.paidBy', { name: bill.t, amount: money(total), place: bill.m }) : t('fixa.paidByNoPlace', { name: bill.t, amount: money(total) })}
       </Muted>
@@ -160,7 +160,7 @@ export default function Mesa() {
 
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, alignItems: 'center' }}>
         <Text style={{ color: colors.textMuted, fontSize: 18 }}>{t('mesa.yourPart')}</Text>
-        <Text style={{ color: colors.text, fontSize: 48, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
+        <Text style={{ color: colors.text, fontSize: 48, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
           {money(amount)}
         </Text>
       </Card>

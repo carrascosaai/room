@@ -60,7 +60,7 @@ export default function Opinion() {
 
   return (
     <Screen>
-      <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800' }}>{t('opinion.title')}</Text>
+      <Text style={{ color: colors.text, fontSize: 24, fontWeight: '700' }}>{t('opinion.title')}</Text>
       <Muted>{t('opinion.intro')}</Muted>
 
       <Card>

@@ -79,7 +79,7 @@ export default function Pay() {
 
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, alignItems: 'center' }}>
         <Text style={{ color: colors.textMuted, fontSize: 18 }}>{t('plink.owe', { name: req.t })}</Text>
-        <Text style={{ color: colors.text, fontSize: 52, fontWeight: '800' }} accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1}>
+        <Text style={{ color: colors.text, fontSize: 52, fontWeight: '700' }} accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1}>
           {amount}
         </Text>
         {req.g ? <Text style={{ color: colors.text, fontSize: 17 }}>{t('plink.group', { group: req.g })}</Text> : null}
@@ -113,7 +113,7 @@ export default function Pay() {
 
       {req.p.bizum ? (
         <Card>
-          <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>Bizum · {req.p.bizum}</Text>
+          <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700' }}>Bizum · {req.p.bizum}</Text>
           <Text style={{ color: colors.text, fontSize: 17, lineHeight: 24 }}>{t('plink.bizum', { amount })}</Text>
           <Button label={`📋 ${t('plink.copyNumber')}`} onPress={() => copy(req.p.bizum!.replace(/\s+/g, ''))} />
           <Button label={`📋 ${t('plink.copyAmount')} (${plain})`} variant="secondary" onPress={() => copy(plain)} />

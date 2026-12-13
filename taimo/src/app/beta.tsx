@@ -23,7 +23,7 @@ export default function Beta() {
     <Screen>
       <Stack.Screen options={{ headerShown: false }} />
       <Text style={{ fontSize: 52, textAlign: 'center' }}>🧪</Text>
-      <Text style={{ color: colors.text, fontSize: 28, fontWeight: '800', textAlign: 'center' }}>{t('beta2.title')}</Text>
+      <Text style={{ color: colors.text, fontSize: 28, fontWeight: '700', textAlign: 'center' }}>{t('beta2.title')}</Text>
       <Text style={{ color: colors.text, fontSize: 18, lineHeight: 26, textAlign: 'center' }}>{t('beta2.pitch')}</Text>
 
       <Card>

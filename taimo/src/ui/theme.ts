@@ -1,21 +1,21 @@
-// Paleta de Taimo: verde menta (el color del dinero que te queda) sobre fondo casi negro
-// o, en modo claro, verde más oscuro sobre blanco para que se lea bien.
+// Paleta de Taimo: sobria y profesional. Grises neutros, un solo color de acento
+// (azul) y verde/rojo solo para lo que significa algo (bien / mal).
 const dark = {
-  bg: '#0A0F0D',
-  surface: '#121A17',
-  surfaceAlt: '#1A2420',
-  border: '#24312C',
-  primary: '#2EE59D',
-  primaryDark: '#14B87A',
-  primarySoft: '#0F2A20',
-  /** Texto encima del color principal (el verde es claro: el texto va oscuro). */
-  onPrimary: '#04140D',
-  text: '#F2FBF7',
-  textMuted: '#9BB0A8',
-  textFaint: '#7F928B',
-  success: '#2EE59D',
-  warning: '#F59E0B',
-  danger: '#EF4444',
+  bg: '#0B0C0F',
+  surface: '#16181D',
+  surfaceAlt: '#1F2229',
+  border: '#272B34',
+  primary: '#5B8CFF',
+  primaryDark: '#3F6FE8',
+  primarySoft: '#172238',
+  /** Texto encima del color principal. */
+  onPrimary: '#FFFFFF',
+  text: '#F4F5F7',
+  textMuted: '#A0A6B2',
+  textFaint: '#878E9B',
+  success: '#34D399',
+  warning: '#FBBF24',
+  danger: '#F87171',
   white: '#FFFFFF',
   /** Botón de Apple: blanco sobre oscuro, negro sobre claro (como pide Apple). */
   appleBg: '#FFFFFF',
@@ -26,20 +26,20 @@ export type Palette = typeof dark;
 export type Scheme = 'dark' | 'light';
 
 const light: Palette = {
-  bg: '#F5F8F6',
+  bg: '#F3F4F7',
   surface: '#FFFFFF',
-  surfaceAlt: '#EDF3F0',
-  border: '#DCE5E0',
-  primary: '#077A51',
-  primaryDark: '#056541',
-  primarySoft: '#E2F5EC',
+  surfaceAlt: '#ECEEF2',
+  border: '#E1E4EA',
+  primary: '#2558F0',
+  primaryDark: '#1B46C7',
+  primarySoft: '#E8EEFE',
   onPrimary: '#FFFFFF',
-  text: '#0B1A14',
-  textMuted: '#52665E',
-  textFaint: '#66776F',
-  success: '#077A51',
+  text: '#0B0D12',
+  textMuted: '#555C6B',
+  textFaint: '#666D7A',
+  success: '#0B8A5F',
   warning: '#B45309',
-  danger: '#DC2626',
+  danger: '#D92D20',
   white: '#FFFFFF',
   appleBg: '#000000',
   appleText: '#FFFFFF',
@@ -51,15 +51,15 @@ let current: Scheme = 'dark';
 
 export const scheme = () => current;
 
-export const radius = { sm: 10, md: 16, lg: 22, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 // Letra cómoda para cualquier edad (y crece con el tamaño de letra del móvil).
 export const font = {
-  title: { fontSize: 30, fontWeight: '800' as const, color: colors.text },
-  h2: { fontSize: 21, fontWeight: '700' as const, color: colors.text },
-  body: { fontSize: 17, color: colors.text },
-  small: { fontSize: 15, lineHeight: 21, color: colors.textMuted },
+  title: { fontSize: 28, fontWeight: '700' as const, color: colors.text, letterSpacing: -0.4 },
+  h2: { fontSize: 19, fontWeight: '600' as const, color: colors.text },
+  body: { fontSize: 16, color: colors.text },
+  small: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
 };
 
 /**
@@ -67,7 +67,7 @@ export const font = {
  * (como los colores); los componentes la aplican al pintarse con useFontScale.
  */
 const SIMPLE_SCALE = 1.18;
-const BASE_SIZE = { title: 30, h2: 21, body: 17, small: 15, smallLine: 21 };
+const BASE_SIZE = { title: 28, h2: 19, body: 16, small: 14, smallLine: 20 };
 let fontScale = 1;
 
 /** Tamaño de letra con la escala actual: fs(17) → 17, o 20 en modo sencillo. */

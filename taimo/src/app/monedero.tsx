@@ -85,7 +85,7 @@ export default function Monedero() {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>{moneyShort(a)}</Text>
+              <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{moneyShort(a)}</Text>
             </Pressable>
           ))}
         </View>
@@ -100,7 +100,7 @@ export default function Monedero() {
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, alignItems: 'center' }}>
         <Text style={{ color: colors.textMuted, fontSize: 18, textAlign: 'center' }}>{t('cash.left')}</Text>
         <Text
-          style={{ color: balance < 0 ? colors.danger : colors.text, fontSize: 52, fontWeight: '800' }}
+          style={{ color: balance < 0 ? colors.danger : colors.text, fontSize: 52, fontWeight: '700' }}
           adjustsFontSizeToFit
           numberOfLines={1}
           accessibilityRole="header"

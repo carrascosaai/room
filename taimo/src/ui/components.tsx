@@ -6,6 +6,7 @@ import { category } from '@/domain/categories';
 import type { CategoryId } from '@/domain/types';
 import { useStore } from '@/store/store';
 
+import { Icon } from './Icon';
 import { applyFontScale, colors, font, fs, radius, scheme, space } from './theme';
 
 /**
@@ -73,7 +74,7 @@ export function Button({
       style={({ pressed }) => [
         st().button,
         variant === 'primary' && { backgroundColor: colors.primary },
-        variant === 'secondary' && { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1 },
+        variant === 'secondary' && { backgroundColor: colors.surfaceAlt },
         variant === 'ghost' && { backgroundColor: 'transparent' },
         variant === 'danger' && { backgroundColor: 'transparent', borderColor: colors.danger, borderWidth: 1 },
         pressed && !disabled && { opacity: 0.8 },
@@ -84,7 +85,7 @@ export function Button({
       <Text
         style={[
           st().buttonText,
-          { fontSize: fs(17) },
+          { fontSize: fs(16) },
           variant === 'primary' && { color: colors.onPrimary },
           variant === 'ghost' && { color: colors.primary },
           variant === 'danger' && { color: colors.danger },
@@ -111,17 +112,17 @@ export function BigButton({ label, emoji, onPress, variant = 'primary' }: { labe
         alignItems: 'center',
         justifyContent: 'center',
         gap: space.sm,
-        minHeight: fs(primary ? 64 : 56),
-        borderRadius: radius.lg,
+        minHeight: fs(primary ? 56 : 52),
+        borderRadius: radius.pill,
         paddingHorizontal: space.lg,
         backgroundColor: primary ? colors.primary : colors.surfaceAlt,
-        borderWidth: primary ? 0 : 1,
+        borderWidth: 0,
         borderColor: colors.border,
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      {emoji ? <Text style={{ fontSize: fs(primary ? 26 : 22), color: primary ? colors.onPrimary : colors.text, fontWeight: '800' }}>{emoji}</Text> : null}
-      <Text style={{ flexShrink: 1, textAlign: 'center', fontSize: fs(primary ? 20 : 18), fontWeight: '800', color: primary ? colors.onPrimary : colors.text }}>{label}</Text>
+      {emoji ? <Text style={{ fontSize: fs(primary ? 26 : 22), color: primary ? colors.onPrimary : colors.text, fontWeight: '700' }}>{emoji}</Text> : null}
+      <Text style={{ flexShrink: 1, textAlign: 'center', fontSize: fs(17), fontWeight: '600', color: primary ? colors.onPrimary : colors.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -162,12 +163,12 @@ export function CategoryBadge({ id, size = 40 }: { id: CategoryId; size?: number
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: `${c.color}26`,
+        backgroundColor: `${c.color}22`,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Text style={{ fontSize: size * 0.45 }}>{c.emoji}</Text>
+      <Icon name={c.icon} size={Math.round(size * 0.5)} color={c.color} />
     </View>
   );
 }
@@ -179,9 +180,9 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      style={[st().chip, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+      style={[st().chip, selected && { backgroundColor: colors.text, borderColor: colors.text }]}
     >
-      <Text style={{ color: selected ? colors.onPrimary : colors.text, fontSize: fs(16), fontWeight: selected ? '700' : '400' }}>{label}</Text>
+      <Text style={{ color: selected ? colors.bg : colors.text, fontSize: fs(15), fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -216,7 +217,7 @@ export function Notice({ text, actionLabel, onAction, tone = 'success' }: { text
       <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '600' }}>{text}</Text>
       {actionLabel && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: space.sm }}>
-          <Text style={{ color, fontSize: fs(17), fontWeight: '800', textDecorationLine: 'underline' }}>{actionLabel}</Text>
+          <Text style={{ color, fontSize: fs(17), fontWeight: '700', textDecorationLine: 'underline' }}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -237,19 +238,17 @@ const makeStyles = () => StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: space.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     gap: space.md,
   },
   button: {
     borderRadius: radius.pill,
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: space.xl,
-    minHeight: 54,
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { color: colors.text, fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  buttonText: { color: colors.text, fontSize: 16, fontWeight: '600', textAlign: 'center' },
   input: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.md,
@@ -269,7 +268,7 @@ const makeStyles = () => StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
   },

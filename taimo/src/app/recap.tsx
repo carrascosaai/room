@@ -69,7 +69,7 @@ export default function Recap() {
     <Screen>
       <Stack.Screen options={{ title: '' }} />
       <View style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.lg }}>
-        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>{title}</Text>
+        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{title}</Text>
         {lines.map((l) => (
           <View key={l.text} style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
             <Text style={{ fontSize: l.big ? 30 : 22 }}>{l.emoji}</Text>

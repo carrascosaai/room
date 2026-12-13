@@ -185,7 +185,7 @@ export default function GroupDetail() {
           {days ? ` · ${t('gx.tripDays', { count: days })}` : ''}
           {tripStart ? ` · ${tripStart}${tripEnd ? ` – ${tripEnd}` : ''}` : ''}
         </Muted>
-        <Text style={{ color: colors.text, fontSize: 34, fontWeight: '800' }}>{money(insights.total)}</Text>
+        <Text style={{ color: colors.text, fontSize: 34, fontWeight: '700' }}>{money(insights.total)}</Text>
         {group.members.length > 1 && !group.weights ? (
           <Muted>{t('gx.costPerPerson', { amount: money(Math.round(insights.total / group.members.length)) })}</Muted>
         ) : null}
@@ -438,7 +438,7 @@ function CoupleCard({ group }: { group: Group }) {
   const cell = (label: string, amount: number, sub?: string | null) => (
     <View style={{ flex: 1, gap: 2 }}>
       <Muted style={{ fontSize: 14 }}>{label}</Muted>
-      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1}>
+      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1}>
         {moneyIn(amount, cur)}
       </Text>
       {sub ? <Muted style={{ fontSize: 14 }}>{sub}</Muted> : null}
@@ -658,7 +658,7 @@ function PotCard({ group, left, name, money }: { group: Group; left: number; nam
   return (
     <Card>
       <H2>🫙 {t('pot.title')}</H2>
-      <Text style={{ color: left < 0 ? colors.danger : colors.primary, fontSize: 28, fontWeight: '800' }}>{t('pot.left', { amount: money(left) })}</Text>
+      <Text style={{ color: left < 0 ? colors.danger : colors.primary, fontSize: 28, fontWeight: '700' }}>{t('pot.left', { amount: money(left) })}</Text>
       {group.members
         .filter((m) => put[m.id])
         .map((m) => (

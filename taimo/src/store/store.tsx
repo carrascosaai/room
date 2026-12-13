@@ -17,7 +17,8 @@ import { isRecurringInstanceId, withRecurringSkipped } from '@/domain/groupInsig
 import { changeGroupCurrency, groupExpenseToPersonal } from '@/domain/currencyChange';
 import { applySnapshot, groupFromSnapshot, type GroupSnapshot } from '@/domain/sync';
 import { applyTableClaim, startTable, type TableBill, type TableClaim } from '@/domain/table';
-import type { AppState, CategoryId, Cents, Expense, Goal, Group, Member, PaymentInfo, Settlement, Tombstone } from '@/domain/types';
+import type { AppState, CategoryId, Cents, Expense, Folder, Goal, Group, Member, PaymentInfo, Settlement, Tombstone } from '@/domain/types';
+import { MAX_FOLDERS, sanitizeFolder, setCustomFolders } from '@/domain/categories';
 import { FALLBACK, rateBetween } from '@/fx/fx';
 
 const STORAGE_KEY = 'taimo:state:v1';
@@ -106,6 +107,9 @@ export type Action =
   | { type: 'deleteKid'; id: string }
   | { type: 'kidMove'; kidId: string; move: KidMove }
   | { type: 'removeKidMove'; kidId: string; moveId: string }
+  | { type: 'addFolder'; folder: Folder }
+  | { type: 'updateFolder'; id: Folder['id']; changes: Partial<Omit<Folder, 'id'>> }
+  | { type: 'deleteFolder'; id: Folder['id'] }
   | { type: 'reset' };
 
 const now = () => new Date().toISOString();
@@ -395,7 +399,37 @@ export function reducer(state: AppState, action: Action): AppState {
         ...state,
         kids: (state.kids ?? []).map((k) => (k.id === action.kidId ? { ...k, moves: k.moves.filter((m) => m.id !== action.moveId) } : k)),
       };
+    case 'addFolder': {
+      const folder = sanitizeFolder(action.folder);
+      const list = state.folders ?? [];
+      if (!folder || list.some((f) => f.id === folder.id) || list.length >= MAX_FOLDERS) return state;
+      const folders = [...list, folder];
+      setCustomFolders(folders);
+      return { ...state, folders };
+    }
+    case 'updateFolder': {
+      const folders = (state.folders ?? []).map((f) => (f.id === action.id ? (sanitizeFolder({ ...f, ...action.changes, id: f.id }) ?? f) : f));
+      setCustomFolders(folders);
+      return { ...state, folders };
+    }
+    case 'deleteFolder': {
+      // Lo que había dentro pasa a «Otros»; el resto de referencias a la carpeta se olvidan.
+      const folders = (state.folders ?? []).filter((f) => f.id !== action.id);
+      setCustomFolders(folders);
+      const stamp = now();
+      const learnedCategories = Object.fromEntries(Object.entries(state.learnedCategories).filter(([, c]) => c !== action.id));
+      const budgets = { ...state.budgets };
+      delete budgets[action.id];
+      return {
+        ...state,
+        folders,
+        learnedCategories,
+        budgets,
+        expenses: state.expenses.map((e) => (e.category === action.id ? { ...e, category: 'otros', updatedAt: stamp } : e)),
+      };
+    }
     case 'reset':
+      setCustomFolders([]);
       return { ...initialState };
   }
 }
@@ -429,7 +463,16 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
     kids: sanitizeKids(s.kids),
+    folders: migrateFolders(s.folders),
   };
+}
+
+function migrateFolders(raw: unknown): Folder[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const list = raw.map(sanitizeFolder).filter((f): f is Folder => !!f && !seen.has(f.id) && !!seen.add(f.id)).slice(0, MAX_FOLDERS);
+  setCustomFolders(list);
+  return list;
 }
 
 function migrateCash(c: CashWallet | undefined): CashWallet | undefined {
@@ -505,6 +548,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (ev) emitBeta(ev.event, ev.props);
   }, []);
 
+  // Las carpetas propias, a mano para category() y las traducciones «cat.f_…».
+  setCustomFolders(state.folders);
   const value = useMemo(() => ({ state, dispatch: trackedDispatch, ready }), [state, ready, trackedDispatch]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

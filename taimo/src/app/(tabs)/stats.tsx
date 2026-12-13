@@ -228,7 +228,7 @@ export default function Stats() {
 
       <Card>
         <Muted>{t('stats.total')}</Muted>
-        <Text style={{ color: colors.text, fontSize: 36, fontWeight: '800' }}>{money(stats.total)}</Text>
+        <Text style={{ color: colors.text, fontSize: 36, fontWeight: '700' }}>{money(stats.total)}</Text>
         {period !== 'all' ? (
           <Text style={{ color: change === null ? colors.textMuted : change > 0 ? colors.warning : colors.success, fontSize: 15 }}>
             {change === null

@@ -46,7 +46,7 @@ export function PayButtons({ name, pay, amount, currency }: { name: string; pay?
       {/* Bizum no tiene enlaces de pago entre personas: número e importe listos para pegar en la app del banco. */}
       {pay?.bizum ? (
         <View style={{ gap: space.xs, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: space.sm }}>
-          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>Bizum · {pay.bizum}</Text>
+          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>Bizum · {pay.bizum}</Text>
           <Button label={`📋 ${t('plink.copyNumber')}`} variant="secondary" onPress={() => copy('Bizum', pay.bizum!.replace(/\s+/g, ''))} />
           {amount > 0 ? (
             <Button

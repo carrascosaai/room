@@ -35,7 +35,7 @@ export default function Wishlist() {
   return (
     <Screen>
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-        <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>🧘 {t('wish.saved', { amount: money(saved.total) })}</Text>
+        <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700' }}>🧘 {t('wish.saved', { amount: money(saved.total) })}</Text>
         <Muted>{t('wish.hint')}</Muted>
       </Card>
 

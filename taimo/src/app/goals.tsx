@@ -167,7 +167,7 @@ function GoalCard({ goal }: { goal: Goal }) {
             {goal.deadline ? ` · ${date(goal.deadline, { month: 'short', year: 'numeric' })}` : ''}
           </Muted>
         </View>
-        <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 17 }}>{Math.min(100, Math.floor((goal.saved / goal.target) * 100))}%</Text>
+        <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 17 }}>{Math.min(100, Math.floor((goal.saved / goal.target) * 100))}%</Text>
       </Row>
       <ProgressBar progress={Math.min(1, goal.saved / goal.target)} color={colors.primary} alerts={false} />
       {done ? (

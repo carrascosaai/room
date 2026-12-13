@@ -80,14 +80,14 @@ function Stepper({ text, label, onMinus, onPlus }: { text: string; label: string
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800' }}>{sign}</Text>
+      <Text style={{ color: colors.text, fontSize: 24, fontWeight: '700' }}>{sign}</Text>
     </Pressable>
   );
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: space.xs }}>
       <Muted style={{ fontSize: 14 }}>{label}</Muted>
       {btn('+', onPlus)}
-      <Text accessibilityLabel={`${label}: ${text}`} style={{ color: colors.text, fontSize: 22, fontWeight: '800', paddingVertical: space.xs }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text accessibilityLabel={`${label}: ${text}`} style={{ color: colors.text, fontSize: 22, fontWeight: '700', paddingVertical: space.xs }} numberOfLines={1} adjustsFontSizeToFit>
         {text}
       </Text>
       {btn('−', onMinus)}

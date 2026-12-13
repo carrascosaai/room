@@ -12,7 +12,7 @@ export type TKey = {
   [K in keyof Dict]: Dict[K] extends Leaf
     ? K & string
     : { [K2 in keyof Dict[K]]: Dict[K][K2] extends Leaf ? `${K & string}.${K2 & string}` : never }[keyof Dict[K]];
-}[keyof Dict];
+}[keyof Dict] | `cat.f_${string}`;
 
 /** Mismo formato que el inglés pero con textos libres (para que TypeScript no exija el texto literal). */
 export type Translation = {
@@ -20,6 +20,12 @@ export type Translation = {
 };
 
 export type Params = Record<string, string | number>;
+
+/** Nombres de las carpetas propias («cat.f_…»), que no están en los diccionarios. */
+let customLabel: (id: string) => string | undefined = () => undefined;
+export function setCustomLabels(fn: (id: string) => string | undefined) {
+  customLabel = fn;
+}
 
 function lookup(dict: Translation, key: string): Leaf | undefined {
   const [section, name] = key.split('.');
@@ -37,6 +43,7 @@ function interpolate(text: string, params?: Params): string {
  * ({ one, other }) se eligen con `count` según las reglas del idioma.
  */
 export function translate(dict: Translation, fallback: Translation, locale: string, key: TKey, params?: Params): string {
+  if (key.startsWith('cat.f_')) return customLabel(key.slice(4)) ?? lookup(dict, 'cat.otros') as string ?? key;
   const value = lookup(dict, key) ?? lookup(fallback, key);
   if (value === undefined) return key;
   if (typeof value === 'string') return interpolate(value, params);

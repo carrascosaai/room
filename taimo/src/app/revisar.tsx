@@ -64,7 +64,7 @@ export default function Revisar() {
 
       <Card style={{ alignItems: 'center', gap: space.sm }}>
         <CategoryBadge id={e.category} size={64} />
-        <Text style={{ color: colors.text, fontSize: 44, fontWeight: '800' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
+        <Text style={{ color: colors.text, fontSize: 44, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
           {money(e.amount)}
         </Text>
         <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{e.merchant}</Text>

@@ -259,7 +259,7 @@ function BankNoticeSetup() {
   return (
     <>
       <Card style={{ borderColor: colors.primary, borderWidth: 1.5 }}>
-        <Text style={{ color: colors.text, fontWeight: '800', fontSize: 18 }}>🔔 {t('ios27.title')}</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 18 }}>🔔 {t('ios27.title')}</Text>
         <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22 }}>{t('ios27.text')}</Text>
       </Card>
       <Steps steps={['ios27.step1', 'ios27.step2', 'ios27.step3', 'ios27.step4', 'ios27.step5']} />
