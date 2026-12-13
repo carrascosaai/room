@@ -153,3 +153,26 @@ describe('carteras y apps de pago', () => {
     expect(parse('com.amazon.mShop.android.shopping', 'Amazon', 'Pedido de 12,40 € enviado')).toBeNull();
   });
 });
+
+describe('Bizum: los que envías se apuntan, los que recibes o te piden no', () => {
+  const SENT: [string, string][] = [
+    ['Has enviado un Bizum de 15,00 € a Lucía', 'Lucía'],
+    ['Bizum enviado: 15,00 € a Lucía', 'Lucía'],
+    ['Bizum de 15,00 € enviado a Lucía', 'Lucía'],
+    ['Has enviado 15,00 € a Lucía con Bizum', 'Lucía'],
+    ['Envío Bizum 15,00 EUR a LUCIA GARCIA', 'LUCIA GARCIA'],
+    ['Bizum realizado. Importe: 15,00 €. Destinatario: Lucía', 'Lucía'],
+    ['Pago con Bizum de 15,00 € a Lucía', 'Lucía'],
+    ['Has pagado 15,00 € con Bizum en AMAZON', 'AMAZON'],
+  ];
+  for (const [pkg, bank] of BANKS) {
+    it.each(SENT)(`${bank}: %s`, (text, who) => {
+      const r = parse(pkg, 'Bizum', text);
+      expect(r?.amount).toBe(1500);
+      expect(r?.merchant).toBe(who);
+    });
+    it.each(['Has recibido un Bizum de 15,00 € de Lucía', 'Lucía te ha enviado 15,00 € por Bizum', 'Lucía te pide 15,00 € por Bizum'])(`${bank}: no apunta «%s»`, (text) => {
+      expect(parse(pkg, 'Bizum', text)).toBeNull();
+    });
+  }
+});

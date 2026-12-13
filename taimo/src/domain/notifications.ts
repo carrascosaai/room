@@ -108,7 +108,9 @@ const AT_MERCHANT =
 // "Starbucks · 4,50 €" / "MERCADONA - 12,40 €"
 const DASH_MERCHANT = /^([^\n·|]+?)\s*[·|–-]\s*(?=\S*\d)/mu;
 // Bizum y recibos: "… a Lucía", "… de ENDESA", "… to Pret" (con mayúscula, para no coger "de 12 €").
-const TO_MERCHANT = /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/gmu;
+const TO_MERCHANT = /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|\s+(?:con|por|vía|via|with|using|by)\b|$)/gmu;
+// «Destinatario: Lucía», «Beneficiario: ENDESA», «Recipient: Tom».
+const LABEL_MERCHANT = /(?:destinatari[oa]|beneficiari[oa]|comercio|recipient|payee|empfänger|bénéficiaire)\s*:\s*([^\n.,;]{2,40})/iu;
 /** «terminada en 1234 en BAR PEPE»: si un trozo no vale, se prueba con lo que va tras el último «en». */
 const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
 
@@ -142,7 +144,7 @@ function extractMerchant(title: string, text: string, raw: string): string | nul
     if (before && isName(before)) return before.slice(0, 48);
   }
   // «a Lucía», «de ENDESA»: solo en el texto (el título suele ser el banco, «Caja de Ingenieros»).
-  const to = firstName(TO_MERCHANT, text.replace(raw, ' '));
+  const to = firstName(LABEL_MERCHANT, text) ?? firstName(TO_MERCHANT, text.replace(raw, ' '));
   if (to) return to;
   // En Google Wallet el título suele ser el comercio y el texto el importe.
   const t = title.trim();
