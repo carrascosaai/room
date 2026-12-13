@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { category, isCategoryId, sanitizeFolder } from '../src/domain/categories';
+import type { CategoryId } from '../src/domain/types';
 import { categorize } from '../src/domain/categorize';
 import { translate } from '../src/i18n/core';
 import en from '../src/i18n/locales/en';
@@ -8,8 +9,8 @@ import es from '../src/i18n/locales/es';
 import { migrate, reducer } from '../src/store/store';
 
 const base = () => migrate({ onboarded: true });
-const folder = { id: 'f_gym' as const, label: 'Gimnasio', icon: 'activity', color: '#7C3AED' };
-const expense = (id: string, category: string, merchant = 'Basic-Fit') => ({ id, amount: 3500, merchant, category, date: '2026-12-10T10:00:00.000Z', source: 'manual' as const });
+const folder = { id: 'f_gym' as const, label: 'Gimnasio', icon: 'activity' as const, color: '#7C3AED' };
+const expense = (id: string, category: CategoryId, merchant = 'Basic-Fit') => ({ id, amount: 3500, merchant, category, date: '2026-12-10T10:00:00.000Z', source: 'manual' as const });
 
 describe('carpetas propias', () => {
   it('se crean, se reconocen y tienen nombre propio en cualquier idioma', () => {

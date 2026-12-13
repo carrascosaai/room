@@ -31,6 +31,8 @@ const NOT_PURCHASE = new RegExp(rules.notPurchase, 'iu');
 const NOT_SPENT = /mesa-pagado|te he pagado|i['’]ve paid you|paid you|\bc[oó]digo\b|\bcode\b|\bpin\b|\botp\b|contraseña/iu;
 const BALANCE = new RegExp(`(${rules.balance})[^\\d]{0,25}$`, 'iu');
 const CARD_HINT = new RegExp(rules.cardHint, 'iu');
+/** Apps que por su nombre son de un banco o cartera aunque no estén en la lista (Ibercaja, Caja Rural, Pibank…). */
+const BANK_APP = new RegExp(rules.bankApp, 'i');
 const AMBIGUOUS: Record<string, string[]> = rules.ambiguous;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -103,6 +105,8 @@ const MERCHANT_PATTERNS = [
   /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu,
   // "Starbucks · 4,50 €" / "MERCADONA - 12,40 €"
   /^([^\n·|]+?)\s*[·|–-]\s*(?=\S*\d)/mu,
+  // Bizum y recibos: "… a Lucía", "… de ENDESA", "… to Pret" (con mayúscula, para no coger "de 12 €").
+  /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/gmu,
 ];
 
 /** Saca el comercio de frases típicas en muchos idiomas; si no, el título del aviso. */
@@ -118,6 +122,11 @@ function extractMerchant(title: string, text: string, raw: string): string | nul
       }
     }
   }
+  // «Compra 9,40 € BM SUPERMERCADOS»: el comercio justo detrás del importe.
+  const original = `${title}\n${text}`;
+  const at = original.indexOf(raw);
+  const after = at >= 0 ? original.slice(at + raw.length).match(/^\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1] : undefined;
+  if (after && !CARD_HINT.test(after) && !PURCHASE.test(after)) return after.trim().slice(0, 48);
   // En Google Wallet el título suele ser el comercio y el texto el importe.
   const t = title.trim();
   if (t && !findMoney(t) && !PURCHASE.test(t) && !CARD_HINT.test(t)) return t.slice(0, 48);
@@ -146,7 +155,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
   if (NOT_PURCHASE.test(full)) return null;
   const money = findMoney(full, opts.home);
   if (!money) return null;
-  const known = n.package in PAYMENT_APPS;
+  const known = n.package in PAYMENT_APPS || BANK_APP.test(n.package);
   if (known) {
     if (!WALLETS.has(n.package) && !PURCHASE.test(full)) return null;
   } else if (!PURCHASE.test(full) || !CARD_HINT.test(full)) {

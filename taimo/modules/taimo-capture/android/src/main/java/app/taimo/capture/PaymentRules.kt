@@ -17,6 +17,8 @@ class PaymentRules private constructor(json: JSONObject) {
   private val purchase = Regex(json.getString("purchase"), RegexOption.IGNORE_CASE)
   private val notPurchase = Regex(json.getString("notPurchase"), RegexOption.IGNORE_CASE)
   private val cardHint = Regex(json.getString("cardHint"), RegexOption.IGNORE_CASE)
+  /** Apps que por su nombre son de un banco o cartera aunque no estén en la lista. */
+  private val bankApp = Regex(json.getString("bankApp"), RegexOption.IGNORE_CASE)
   private val balanceBefore = Regex("(${json.getString("balance")})[^\\d]{0,25}$", RegexOption.IGNORE_CASE)
   private val money: List<Regex>
 
@@ -36,7 +38,7 @@ class PaymentRules private constructor(json: JSONObject) {
     val full = "$title\n$text"
     if (notPurchase.containsMatchIn(full)) return null
     val amount = findAmount(full) ?: return null
-    val isPayment = if (pkg in apps) {
+    val isPayment = if (pkg in apps || bankApp.containsMatchIn(pkg)) {
       pkg in wallets || purchase.containsMatchIn(full)
     } else {
       // Cualquier otra app (también los SMS del banco): palabra de pago + pista de tarjeta o cuenta.
