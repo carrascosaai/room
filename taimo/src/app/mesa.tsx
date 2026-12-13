@@ -1,10 +1,11 @@
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 
 import { claimAmount, claimLink, decodeBill, newDinerId, sharedPart } from '@/domain/table';
 import { useI18n } from '@/i18n';
+import { trackGuest } from '@/beta/stats';
 import { webBase } from '@/sync/api';
 import { BigButton, Button, Card, Empty, H2, Input, Muted, Row, Screen } from '@/ui/components';
 import { PayButtons } from '@/ui/PayButtons';
@@ -55,6 +56,11 @@ export default function Mesa() {
   const [sent, setSent] = useState(false);
   const diner = useMemo(() => (bill ? dinerId(bill.id) : ''), [bill?.id]);
 
+  // Beta: cuántas mesas se abren (sin guardar nada en el navegador del invitado).
+  useEffect(() => {
+    if (bill) trackGuest('mesa_opened', { web: Platform.OS === 'web', items: bill.i.length, people: bill.n, bizum: !!bill.p.bizum });
+  }, [bill?.id]);
+
   if (!bill) {
     return (
       <Screen>
@@ -82,6 +88,7 @@ export default function Mesa() {
         ? t('mesa.sentMessage', { name: bill!.t, amount: money(amount), place: bill!.m, link })
         : t('fixa.sentMessageNoPlace', { name: bill!.t, amount: money(amount), link });
     setSent(true);
+    trackGuest('mesa_notify', { web: Platform.OS === 'web', cash, items: picked.length });
     if (Platform.OS !== 'web') {
       await Share.share({ message });
       return;
@@ -185,7 +192,14 @@ export default function Mesa() {
       {Platform.OS === 'web' ? (
         <Card>
           <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22 }}>💚 {t('plink.footer')}</Text>
-          <Button label={t('plink.getApp')} variant="ghost" onPress={() => router.replace('/')} />
+          <Button
+            label={t('plink.getApp')}
+            variant="ghost"
+            onPress={() => {
+              trackGuest('guest_get_app', { from: 'mesa' });
+              router.replace('/');
+            }}
+          />
         </Card>
       ) : null}
     </Screen>

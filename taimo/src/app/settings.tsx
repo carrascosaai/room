@@ -20,6 +20,7 @@ import { CURRENCIES, LANGUAGES, useI18n } from '@/i18n';
 import { ensureNotificationPermission } from '@/notifications/local';
 import { newId, useStore } from '@/store/store';
 import { canLock, unlock } from '@/auth/lock';
+import { BetaSetting } from '@/beta/BetaAsk';
 import { AuthButtons } from '@/ui/AuthButtons';
 import { Button, Card, CategoryBadge, Chip, H2, Input, Muted, Row, Screen, Title } from '@/ui/components';
 import { CurrencyButton, CurrencyPicker } from '@/ui/CurrencyPicker';
@@ -269,6 +270,7 @@ export default function Settings() {
       </Card>
 
       <Button label={`💬 ${t('opinion.title')}`} variant="secondary" onPress={() => router.push('/opinion')} />
+      <BetaSetting />
 
       {/* Persona a la que llamar antes de pagar algo que huele raro. */}
       <Card>

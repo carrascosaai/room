@@ -1,0 +1,28 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "beta": {
+      "distribution": "store",
+      "channel": "beta",
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com" },
+      "android": { "buildType": "app-bundle" },
+      "ios": { "resourceClass": "default" }
+    },
+    "production": {
+      "distribution": "store",
+      "channel": "production",
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle" }
+    }
+  },
+  "submit": {
+    "beta": {
+      "android": { "track": "alpha", "releaseStatus": "draft" },
+      "ios": {}
+    },
+    "production": {
+      "android": { "track": "production", "releaseStatus": "draft" }
+    }
+  }
+}

@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+
+import { emitBeta } from '@/beta/bus';
+import { eventForAction } from '@/domain/betaEvents';
 
 import { rebaseKid, sanitizeKids, type Kid, type KidMove } from '@/domain/allowance';
 import { restoredState } from '@/domain/backup';
@@ -495,7 +498,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch, ready }), [state, ready]);
+  // Beta: cada acción que importa se cuenta (anónimo y solo con permiso; ver src/beta/stats.ts).
+  const trackedDispatch = useCallback((action: Action) => {
+    dispatch(action);
+    const ev = eventForAction(action as unknown as { type: string });
+    if (ev) emitBeta(ev.event, ev.props);
+  }, []);
+
+  const value = useMemo(() => ({ state, dispatch: trackedDispatch, ready }), [state, ready, trackedDispatch]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

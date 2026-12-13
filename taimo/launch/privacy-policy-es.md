@@ -120,6 +120,16 @@ Para convertir monedas, la app descarga tipos de cambio públicos de [cdn.jsdeli
 
 Algunos botones abren otras webs o apps a petición tuya: PayPal.me, Revolut.me, WhatsApp o una búsqueda en Google («Cómo cancelarla», «Cómo reclamar»). Lo que hagas allí se rige por la privacidad de esos servicios.
 
+### 5.6 Estadísticas de uso anónimas (solo si aceptas; versiones de prueba)
+
+En las versiones de prueba (beta), Taimo te pregunta si quieres ayudarnos a mejorar la app. **Solo si dices que sí**, se envía el nombre de lo que haces en la app (por ejemplo, «se ha apuntado un pago solo», «se ha creado una mesa de Paga tu parte») junto con el tipo de móvil, la versión de la app y, en los pagos detectados, la app del banco o cartera que avisó. Se usa un número al azar de esa instalación, que se borra si cambias de opinión.
+
+**Nunca** se envían importes, comercios, nombres, teléfonos, datos de cobro, notas ni el contenido de tus avisos. No se guarda tu dirección IP.
+
+Base legal: tu consentimiento (art. 6.1.a RGPD), que puedes retirar cuando quieras en **Ajustes → Ayudar a mejorar Taimo**. Proveedor: PostHog (servidores en la Unión Europea).
+
+En las páginas web de «Paga tu parte» y de los enlaces de pago, que abren personas sin Taimo, solo se cuenta que la página se ha abierto o que se ha pulsado un botón. No se guarda nada en tu navegador (ni cookies ni identificadores) y no se te puede seguir.
+
 ## 6. Encargados del tratamiento y transferencias internacionales
 
 | Proveedor | Para qué | Ubicación |

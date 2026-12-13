@@ -10,6 +10,7 @@ import { setIgnoredApps } from 'taimo-capture';
 
 import { unlock } from '@/auth/lock';
 import { useAccountSync } from '@/auth/useAccountSync';
+import { trackOpen } from '@/beta/stats';
 import { useNativeCaptures } from '@/capture/useNativeCaptures';
 import { dueRecurring } from '@/domain/groupInsights';
 import { detectSubscriptions, nextCharge } from '@/domain/insights';
@@ -32,6 +33,16 @@ function BackgroundWork() {
   useAccountSync();
   useAutoRefreshRates();
   useWidgetSync(state, i18n);
+
+  // Beta: «ha abierto la app» (para saber cuántos vuelven; anónimo y solo con permiso).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    trackOpen();
+    const sub = RNAppState.addEventListener('change', (s) => {
+      if (s === 'active') trackOpen();
+    });
+    return () => sub.remove();
+  }, []);
 
   // Gastos fijos de grupos (alquiler, luz…): se apuntan solos cuando llega su día.
   const recurringKey = state.groups.map((g) => `${g.id}:${(g.recurring ?? []).map((r) => r.id + r.day).join()}`).join('|');
@@ -107,6 +118,7 @@ function RootStack() {
           <Stack.Screen name="revisar" options={{ headerShown: true, title: t('rev.title') }} />
           <Stack.Screen name="comprueba" options={{ headerShown: true, title: t('scam.title') }} />
           <Stack.Screen name="opinion" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="beta" />
           <Stack.Screen name="mesa" />
           <Stack.Screen name="mesa-pagado" />
           <Stack.Screen name="mesa-nueva" options={{ headerShown: true, title: t('mesa.title') }} />

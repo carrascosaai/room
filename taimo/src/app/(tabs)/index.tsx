@@ -1,3 +1,4 @@
+import { BetaAsk } from '@/beta/BetaAsk';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -66,6 +67,8 @@ export default function Home() {
           {state.profile.name ? t('home.hello', { name: state.profile.name }) : t('home.helloAnon')}
         </Text>
       )}
+
+      <BetaAsk />
 
       {/* Lo único que hay que mirar: cuánto puedes gastar hoy (o, sin presupuesto, cuánto llevas) */}
       {!safe ? (

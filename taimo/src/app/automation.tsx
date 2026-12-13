@@ -17,6 +17,7 @@ import {
   type PendingItem,
 } from 'taimo-capture';
 
+import { track } from '@/beta/stats';
 import { PAYMENT_APPS, parsePastedPayment } from '@/domain/notifications';
 import { useI18n, type TKey } from '@/i18n';
 import { ensureNotificationPermission } from '@/notifications/local';
@@ -69,6 +70,10 @@ function AndroidSetup() {
   const [tried, setTried] = useState(false);
   // Android 13+ con la app instalada fuera de Google Play: el permiso sale bloqueado («ajuste restringido»).
   const restricted = Number(Platform.Version) >= 33 && installSource() === 'sideload';
+  // Beta: cuántos dan el permiso y cuántos se topan con el «ajuste restringido».
+  useEffect(() => {
+    track('notif_access', { granted: enabled, sideload: restricted, android: Number(Platform.Version) || 0 });
+  }, [enabled]);
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (s) => {
       if (s === 'active') setEnabled(hasNotificationAccess());

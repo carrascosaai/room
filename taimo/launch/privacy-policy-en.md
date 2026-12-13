@@ -120,6 +120,16 @@ To convert currencies, the app downloads public exchange rates from [cdn.jsdeliv
 
 Some buttons open other websites or apps at your request: PayPal.me, Revolut.me, WhatsApp or a Google search ("How to cancel", "How to claim"). What you do there is governed by those services' privacy policies.
 
+### 5.6 Anonymous usage statistics (only if you agree; test versions)
+
+In test (beta) versions, Taimo asks whether you want to help us improve the app. **Only if you say yes**, it sends the name of what you do in the app (for example "a payment was logged automatically", "a Pay your part table was created") together with your phone type, the app version and, for detected payments, the bank or wallet app that sent the notification. A random number for that installation is used, and it is deleted if you change your mind.
+
+We **never** send amounts, shops, names, phone numbers, payment details, notes or the content of your notifications. Your IP address is not stored.
+
+Legal basis: your consent (GDPR art. 6(1)(a)), which you can withdraw at any time in **Settings → Help improve Taimo**. Provider: PostHog (servers in the European Union).
+
+On the "Pay your part" and payment-link web pages, opened by people who don't have Taimo, we only count that the page was opened or a button was tapped. Nothing is stored in your browser (no cookies or identifiers) and you cannot be tracked.
+
 ## 6. Processors and international transfers
 
 | Provider | Purpose | Location |

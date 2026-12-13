@@ -71,6 +71,17 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - Acuerdo con Visa/Mastercard (o Fidel API) para avisos de cada pago con tarjeta: completaría el iPhone.
   - Solicitud a Apple por la DMA europea.
 
+## Beta con 300 personas (preparada, diciembre 2026)
+
+- Plan completo: `launch/beta-300.md` (cifras de éxito, olas, mensajes, cuestionario, decisión).
+- Medición anónima y con permiso:
+  - el código está en `src/beta/stats.ts`, con eventos en `src/domain/betaEvents.ts`;
+  - solo se activa si la compilación tiene `EXPO_PUBLIC_POSTHOG_KEY` (secreto de GitHub `TAIMO_POSTHOG_KEY`);
+  - nunca envía importes, comercios ni nombres.
+- Página para apuntarse: `/taimo/beta` (`src/app/beta.tsx`). Los enlaces de Google Play, TestFlight y el formulario van en `EXPO_PUBLIC_BETA_*` (ver `src/beta/links.ts`).
+- Tiendas: `eas.json`, perfil `beta` (Google Play prueba cerrada «alpha» y TestFlight).
+- Faltan las cuentas de Fernando: Google Play, PostHog (UE), Expo y Apple.
+
 ## Informes (en la raíz del repo, carpeta `reports/`)
 
 - `Competencia Taimo y gancho innovador.md`: competidores y por qué Taimo.
@@ -78,6 +89,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - `Funciones que faltan en Taimo.md`: estudio de funciones.
 - `Competencia de Paga tu parte.md`: quién más hace «Paga tu parte» (España, Europa, EE. UU.).
 - `Estudio de mercado Taimo.md`: el estudio que hizo ChatGPT, analizado.
+- `Negocio de Taimo mundo y España.md` (dic. 2026): ¿sigue habiendo negocio? Veredicto: en España sí, con condiciones.
 
 ## Cómo trabajar
 

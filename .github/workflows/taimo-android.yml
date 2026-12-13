@@ -49,6 +49,8 @@ jobs:
         env:
           # Versión que se ve en «Danos tu opinión», para saber qué APK tiene cada probador.
           EXPO_PUBLIC_BUILD: ${{ github.run_number }}-${{ github.sha }}
+          # Estadísticas anónimas de la beta (clave pública de PostHog; sin ella no se mide nada).
+          EXPO_PUBLIC_POSTHOG_KEY: ${{ secrets.TAIMO_POSTHOG_KEY }}
       - name: Comprobar el lector de avisos en el APK
         # Si el servicio no está en el manifiesto final, Taimo no sale en «Acceso a notificaciones».
         run: |

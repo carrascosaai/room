@@ -1,12 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Share, Text, View } from 'react-native';
 
 import { plainAmount } from '@/domain/money';
 import { decodePayRequest } from '@/domain/paylink';
 import { useI18n } from '@/i18n';
+import { trackGuest } from '@/beta/stats';
 import { webBase } from '@/sync/api';
 import { BigButton, Button, Card, Empty, H2, Muted, Row, Screen } from '@/ui/components';
 import { handle } from '@/ui/messages';
@@ -27,6 +28,11 @@ export default function Pay() {
     const hash = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.hash : '';
     return decodePayRequest(hash.length > 1 ? hash : params.d ?? '');
   }, [params.d]);
+
+  // Beta: cuántos enlaces de pago se abren (sin guardar nada en el navegador).
+  useEffect(() => {
+    if (req) trackGuest('pay_opened', { web: Platform.OS === 'web', bizum: !!req.p.bizum, paypal: !!req.p.paypal });
+  }, [req]);
 
   if (!req) {
     return (
@@ -54,6 +60,7 @@ export default function Pay() {
   }
 
   async function paid() {
+    trackGuest('pay_paid', { web: Platform.OS === 'web' });
     const message = t('plink.paidMessage', { amount, group: req!.g });
     if (Platform.OS !== 'web') {
       await Share.share({ message });
@@ -144,7 +151,14 @@ export default function Pay() {
       {Platform.OS === 'web' ? (
         <Card>
           <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22 }}>💚 {t('plink.footer')}</Text>
-          <Button label={t('plink.getApp')} variant="ghost" onPress={() => Linking.openURL(webBase() || '/')} />
+          <Button
+            label={t('plink.getApp')}
+            variant="ghost"
+            onPress={() => {
+              trackGuest('guest_get_app', { from: 'pay' });
+              Linking.openURL(webBase() || '/');
+            }}
+          />
         </Card>
       ) : null}
     </Screen>
