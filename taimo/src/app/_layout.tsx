@@ -255,19 +255,19 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
     : { title: 'Something went wrong', text: 'Your data is safe. Try again; if it keeps happening, send us the error and we will fix it.', retry: 'Try again', send: 'Send the error to Taimo' };
   const btn = { minHeight: 52, borderRadius: 14, alignItems: 'center' as const, justifyContent: 'center' as const, paddingHorizontal: 20 };
   return (
-    <View style={{ flex: 1, backgroundColor: '#0A0F0D', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+    <View style={{ flex: 1, backgroundColor: '#0B0C0F', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
       <Text style={{ fontSize: 48 }}>🛟</Text>
       <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '700', textAlign: 'center' }}>{msg.title}</Text>
       <Text style={{ color: '#B8C2BD', fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{msg.text}</Text>
-      <Pressable accessibilityRole="button" onPress={() => retry()} style={{ ...btn, backgroundColor: '#2EE59D', alignSelf: 'stretch' }}>
-        <Text style={{ color: '#0A0F0D', fontSize: 18, fontWeight: '700' }}>{msg.retry}</Text>
+      <Pressable accessibilityRole="button" onPress={() => retry()} style={{ ...btn, backgroundColor: '#5B8CFF', alignSelf: 'stretch' }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '700' }}>{msg.retry}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
         onPress={() => Share.share({ message: `Taimo · ${Platform.OS} ${String(Platform.Version)}\n${error?.name ?? ''}: ${error?.message ?? ''}\n${(error?.stack ?? '').slice(0, 1500)}` }).catch(() => {})}
-        style={{ ...btn, alignSelf: 'stretch', borderWidth: 1, borderColor: '#2EE59D' }}
+        style={{ ...btn, alignSelf: 'stretch', borderWidth: 1, borderColor: '#5B8CFF' }}
       >
-        <Text style={{ color: '#2EE59D', fontSize: 17, fontWeight: '700' }}>{msg.send}</Text>
+        <Text style={{ color: '#5B8CFF', fontSize: 17, fontWeight: '700' }}>{msg.send}</Text>
       </Pressable>
     </View>
   );

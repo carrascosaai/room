@@ -12,7 +12,7 @@ import { newId, useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { Icon } from '@/ui/Icon';
-import { Header } from '@/ui/kit';
+import { Header, goBack } from '@/ui/kit';
 import { toast } from '@/ui/Toast';
 import { colors, radius, space } from '@/ui/theme';
 
@@ -22,7 +22,7 @@ import { colors, radius, space } from '@/ui/theme';
  * (Los gastos de un grupo o en otra moneda se editan en /add.)
  */
 export default function Gasto() {
-  const params = useLocalSearchParams<{ id?: string; folder?: string }>();
+  const params = useLocalSearchParams<{ id?: string; folder?: string; amount?: string; merchant?: string }>();
   const { state, dispatch } = useStore();
   const i18n = useI18n();
   const { t, locale } = i18n;
@@ -39,11 +39,19 @@ export default function Gasto() {
   }, [locale, currency]);
   const fmt = (c: number) => (c / 100).toFixed(currencyDecimals(currency)).replace('.', sep);
 
-  const [amountText, setAmountText] = useState(editing ? fmt(editing.amount) : '');
-  const [merchant, setMerchant] = useState(editing?.merchant ?? '');
+  const [amountText, setAmountText] = useState(editing ? fmt(editing.amount) : Number(params.amount) > 0 ? fmt(Number(params.amount)) : '');
+  const [merchant, setMerchant] = useState(editing?.merchant ?? params.merchant ?? '');
   const initialFolder = editing?.category ?? (params.folder && category(params.folder as CategoryId).id === params.folder ? (params.folder as CategoryId) : undefined);
   const [folder, setFolder] = useState<CategoryId | undefined>(initialFolder);
-  const [dayOffset, setDayOffset] = useState<number | null>(editing ? null : 0);
+  // Al editar, si el pago es de esta semana se marca su día («Hoy», «Ayer»…); si es más antiguo, se deja su fecha.
+  const [dayOffset, setDayOffset] = useState<number | null>(() => {
+    if (!editing) return 0;
+    const d = new Date(editing.date);
+    const today = new Date();
+    const n = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000);
+    return n >= 0 && n < 7 ? n : null;
+  });
+  const [dayTouched, setDayTouched] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const amountRef = useRef<TextInput>(null);
@@ -87,7 +95,7 @@ export default function Gasto() {
         amount: amount!,
         merchant: name,
         category: chosen,
-        date: dayOffset === null ? editing.date : dateFor(dayOffset),
+        date: !dayTouched || dayOffset === null ? editing.date : dateFor(dayOffset),
       };
       dispatch({ type: 'updateExpense', expense: next });
       if (editing.category !== chosen && editing.merchant) toast(t('s2.learned', { merchant: editing.merchant, folder: t(`cat.${chosen}`) }));
@@ -97,14 +105,14 @@ export default function Gasto() {
         expense: { id: newId(), amount: amount!, merchant: name, category: chosen, date: dateFor(dayOffset ?? 0), source: 'manual', reviewed: true },
       });
     }
-    router.back();
+    goBack();
   };
 
   const remove = () => {
     if (!editing) return;
     confirm(t('s2.deleteConfirm'), t('common.cancel'), t('common.delete'), () => {
       dispatch({ type: 'deleteExpense', id: editing.id });
-      router.back();
+      goBack();
     });
   };
 
@@ -138,7 +146,8 @@ export default function Gasto() {
               keyboardType="decimal-pad"
               autoFocus={!editing}
               accessibilityLabel={t('s2.amount')}
-              style={{ color: colors.text, fontSize: fs(52), fontWeight: '700', letterSpacing: -1.5, minWidth: 60, textAlign: 'center', padding: 0 }}
+              // El ancho sigue a lo escrito, para que el símbolo (€, $…) quede pegado al número.
+              style={{ color: colors.text, fontSize: fs(52), fontWeight: '700', letterSpacing: -1.5, width: Math.max(2, (amountText || `0${sep}00`).length) * fs(52) * 0.6 + 6, textAlign: 'center', padding: 0 }}
             />
             <Text style={{ color: colors.textMuted, fontSize: fs(28), fontWeight: '600', marginLeft: 6 }}>{symbol}</Text>
           </View>
@@ -233,7 +242,10 @@ export default function Gasto() {
               <DayChip label={i18n.date(editing.date, { day: 'numeric', month: 'short' })} selected onPress={() => {}} />
             ) : null}
             {days.map((d) => (
-              <DayChip key={d.n} label={d.label} selected={dayOffset === d.n} onPress={() => setDayOffset(d.n)} />
+              <DayChip key={d.n} label={d.label} selected={dayOffset === d.n} onPress={() => {
+                  setDayOffset(d.n);
+                  setDayTouched(true);
+                }} />
             ))}
           </ScrollView>
         </View>

@@ -58,6 +58,14 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - **Pruebas:** `npx vitest run` (unos 355 tests) y `npx tsc --noEmit`, siempre antes de subir.
 - **Textos:** 20 idiomas en `src/i18n/locales/*.ts` (`en.ts` es la base de tipos). Cualquier texto nuevo va en los 20.
 
+## Diseño y estructura (dic. 2026)
+
+- App sencilla, estilo app de banco: dos pestañas, **Pagos** (`src/app/(tabs)/index.tsx`) y **Paga tu parte** (`(tabs)/dividir.tsx`).
+- Apuntar/editar gasto: `src/app/gasto.tsx`. Carpetas propias: `carpetas.tsx` y `carpeta.tsx` (con límite al mes opcional). Ajustes sencillos: `ajustes.tsx`; lo demás sigue en «Más opciones» (`settings.tsx`).
+- Piezas comunes en `src/ui/kit.tsx` e iconos de línea en `src/ui/Icon.tsx` (sin emojis). Colores en `src/ui/theme.ts` (claro/oscuro/automático).
+- Logo: una «t» blanca sobre azul (`assets/logo.svg`); los PNG de iconos se generan desde ese diseño.
+- Para volver atrás usar `goBack()` de `src/ui/kit.tsx` (si la pantalla se abrió desde el widget o un aviso, va al inicio).
+
 ## Pendiente (de Fernando y su socio)
 
 - Cuenta de **Google Play** (25 $ una vez) y luego **Apple Developer** (99 €/año), mejor a nombre de

@@ -104,7 +104,7 @@ export async function scheduleNightlyReminder(on: boolean, i18n: I18n) {
   if (!perm.granted) return;
   await Notifications.scheduleNotificationAsync({
     identifier: NIGHTLY_ID,
-    content: { title: i18n.t('nightly.title'), body: i18n.t('nightly.body'), data: { url: '/add' } },
+    content: { title: i18n.t('nightly.title'), body: i18n.t('nightly.body'), data: { url: '/gasto' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 21, minute: 30 },
   });
 }

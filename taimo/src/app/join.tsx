@@ -65,7 +65,7 @@ export default function Join() {
       <Screen>
         <Title>{t('join.title')}</Title>
         <Muted>{t('join.notConfigured')}</Muted>
-        <Button label={t('common.back')} variant="secondary" onPress={() => router.back()} />
+        <Button label={t('common.back')} variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Screen>
     );
   }

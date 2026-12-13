@@ -280,7 +280,7 @@ export default function AddExpense() {
       // En la web (y al editar) no hay ventana: un aviso corto que se ve en la pantalla siguiente.
       toast(`${t('fixa.saved')} · ${moneyIn(amount, base)}`);
     }
-    router.back();
+    (router.canGoBack() ? router.back() : router.replace('/'));
   }
 
   const name = (id: string) => {
@@ -291,7 +291,7 @@ export default function AddExpense() {
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Button label={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>{editing ? t('add.editTitle') : t('add.newTitle')}</Text>
         <View style={{ width: 90 }} />
       </Row>
@@ -553,7 +553,7 @@ export default function AddExpense() {
           onPress={() =>
             confirm(t('add.deleteConfirm'), t('common.cancel'), t('common.delete'), () => {
               dispatch({ type: 'deleteExpense', id: editing.id });
-              router.back();
+              (router.canGoBack() ? router.back() : router.replace('/'));
             })
           }
         />

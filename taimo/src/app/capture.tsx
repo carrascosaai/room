@@ -48,7 +48,7 @@ export default function Capture() {
       <Screen>
         <Title>{t('capture.errorTitle')}</Title>
         <Muted>{t('capture.errorText')}</Muted>
-        <Button label={t('capture.addManually')} onPress={() => router.replace('/add')} />
+        <Button label={t('capture.addManually')} onPress={() => router.replace('/gasto')} />
         <Button label={t('capture.howTo')} variant="secondary" onPress={() => router.replace('/automation')} />
       </Screen>
     );
@@ -89,7 +89,7 @@ export default function Capture() {
       <Button
         label={t('capture.change')}
         variant="secondary"
-        onPress={() => router.replace({ pathname: '/add', params: { id: expense.id } })}
+        onPress={() => router.replace({ pathname: expense.original ? '/add' : '/gasto', params: { id: expense.id } })}
       />
     </Screen>
   );

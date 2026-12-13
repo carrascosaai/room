@@ -28,7 +28,7 @@ export default function LanguagePicker() {
             accessibilityState={{ selected: current === o.code }}
             onPress={() => {
               dispatch({ type: 'setLanguage', language: o.code });
-              router.back();
+              (router.canGoBack() ? router.back() : router.replace('/'));
             }}
             style={({ pressed }) => ({
               flexDirection: 'row',
@@ -47,7 +47,7 @@ export default function LanguagePicker() {
         ))}
       </Card>
       <View>
-        <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        <Button label={t('common.back')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </View>
     </Screen>
   );

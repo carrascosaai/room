@@ -11,7 +11,7 @@ import { newId, useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { Icon, type IconName } from '@/ui/Icon';
-import { Header } from '@/ui/kit';
+import { Header, goBack } from '@/ui/kit';
 import { colors, radius, space } from '@/ui/theme';
 
 /** Crear o editar una carpeta propia: nombre, icono y color. Al borrarla, lo de dentro pasa a «Otros». */
@@ -35,7 +35,7 @@ export default function Carpeta() {
     const limit = parseAmount(limitText) ?? 0;
     if (builtin) {
       dispatch({ type: 'setBudget', category: builtin.id, amount: limit });
-      router.back();
+      goBack('/carpetas');
       return;
     }
     const name = label.trim();
@@ -49,7 +49,7 @@ export default function Carpeta() {
       dispatch({ type: 'addFolder', folder: { id: folderId, label: name, icon, color } });
     }
     if (limit !== initialLimit) dispatch({ type: 'setBudget', category: folderId, amount: limit });
-    router.back();
+    goBack('/carpetas');
   };
 
   const limitField = (
@@ -90,7 +90,7 @@ export default function Carpeta() {
     if (!editing) return;
     confirm(t('s2.deleteFolderConfirm', { count }), t('common.cancel'), t('common.delete'), () => {
       dispatch({ type: 'deleteFolder', id: editing.id });
-      router.back();
+      goBack('/carpetas');
     });
   };
 

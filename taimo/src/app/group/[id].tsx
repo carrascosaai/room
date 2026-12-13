@@ -415,7 +415,7 @@ export default function GroupDetail() {
         onPress={() =>
           confirm(group.remote ? t('group.leaveConfirm') : t('group.deleteConfirm'), t('common.cancel'), group.remote ? t('group.leave') : t('common.delete'), () => {
             dispatch({ type: 'deleteGroup', id: group.id });
-            router.back();
+            (router.canGoBack() ? router.back() : router.replace('/'));
           })
         }
       />

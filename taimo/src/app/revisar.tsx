@@ -35,7 +35,7 @@ export default function Revisar() {
           <Empty emoji="🎉" text={`${t('rev.done')}\n${t('rev.doneText')}`} />
         </Card>
         {note ? <Muted style={{ textAlign: 'center' }}>{note}</Muted> : null}
-        <BigButton label={t('common.backHome')} onPress={() => router.back()} />
+        <BigButton label={t('common.backHome')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Screen>
     );
   }

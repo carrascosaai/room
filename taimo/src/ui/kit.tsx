@@ -12,6 +12,12 @@ import { CategoryBadge, useFontScale } from './components';
 import { Icon, type IconName } from './Icon';
 import { colors, radius, space } from './theme';
 
+/** Volver atrás; si la pantalla se abrió directamente (widget, aviso, enlace), ir al inicio. */
+export function goBack(fallback: '/' | '/carpetas' = '/') {
+  if (router.canGoBack()) router.back();
+  else router.replace(fallback);
+}
+
 /**
  * Piezas del diseño de Taimo: cabecera, botones redondos con icono, listas en
  * tarjeta con separadores finos y la fila de un gasto. Sobrio, sin emojis.
@@ -60,7 +66,7 @@ export function Header({ title, left, right, back = false }: { title?: string; l
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: space.sm }}>
       {back ? (
-        <IconButton icon="arrowLeft" label={t('common.back')} variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <IconButton icon="arrowLeft" label={t('common.back')} variant="plain" onPress={() => goBack()} />
       ) : (
         left
       )}

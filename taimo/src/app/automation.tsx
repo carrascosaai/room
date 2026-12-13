@@ -152,7 +152,11 @@ function CaptureCheck() {
 
   function logIt(item: PendingItem) {
     const r = parsePastedPayment(`${item.title ?? ''}\n${item.text ?? ''}`, { home: state.profile.currency, learned: state.learnedCategories });
-    router.push({ pathname: '/add', params: r ? { amount: String(r.amount), merchant: r.merchant ?? '', currency: r.currency } : {} });
+    if (!r || r.currency === state.profile.currency) {
+      router.push({ pathname: '/gasto', params: r ? { amount: String(r.amount), merchant: r.merchant ?? '' } : {} });
+    } else {
+      router.push({ pathname: '/add', params: { amount: String(r.amount), merchant: r.merchant ?? '', currency: r.currency } });
+    }
   }
 
   function send(item: PendingItem) {

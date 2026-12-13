@@ -67,7 +67,7 @@ export default function NewGroup() {
             </Card>
           </Pressable>
         ))}
-        <Button label={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Screen>
     );
   }
