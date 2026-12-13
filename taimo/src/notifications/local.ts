@@ -1,12 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { monthRecap } from '@/domain/insights';
 import type { AppState } from '@/domain/types';
 import type { I18n } from '@/i18n';
 import { weeklySummaryText } from '@/ui/messages';
 
 const WEEKLY_ID = 'taimo-weekly-summary';
 const NIGHTLY_ID = 'taimo-nightly';
+const MONTHLY_ID = 'taimo-monthly-recap';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -38,6 +40,30 @@ export async function scheduleWeeklySummary(state: Pick<AppState, 'expenses' | '
     identifier: WEEKLY_ID,
     content: { title: i18n.t('notif.weeklyTitle'), body: weeklySummaryText(i18n, state) },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 20, minute: 0 },
+  });
+}
+
+/**
+ * El día 1 a las 10:00, el resumen del mes que acaba de terminar: «Tu noviembre
+ * en Taimo — Gastaste 640 €. Donde más: Supermercado (210 €)». Se reprograma al
+ * abrir la app y al apuntar gastos, para que lleve los números al día. Al
+ * tocarlo se abre el resumen completo.
+ */
+export async function scheduleMonthlyRecap(state: AppState, i18n: I18n, now: Date = new Date()) {
+  if (Platform.OS === 'web') return;
+  const perm = await Notifications.getPermissionsAsync();
+  if (!perm.granted) return;
+  await Notifications.cancelScheduledNotificationAsync(MONTHLY_ID).catch(() => {});
+  const r = monthRecap(state, now, now);
+  if (r.count === 0) return;
+  const month = i18n.date(r.month, { month: 'long' });
+  const parts = [i18n.t('recap.spent', { amount: i18n.money(r.spent) })];
+  if (r.top) parts.push(i18n.t('recap.top', { category: i18n.t(`cat.${r.top.category}`), amount: i18n.money(r.top.total) }));
+  const key = `${r.month.getFullYear()}-${String(r.month.getMonth() + 1).padStart(2, '0')}`;
+  await Notifications.scheduleNotificationAsync({
+    identifier: MONTHLY_ID,
+    content: { title: i18n.t('recap.title', { month }), body: parts.join('. '), data: { url: `/recap?month=${key}` } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(now.getFullYear(), now.getMonth() + 1, 1, 10, 0) },
   });
 }
 

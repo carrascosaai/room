@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, Text, View } from 'react-native';
+import { Platform, ScrollView, Share, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { category } from '@/domain/categories';
 import { monthRecap } from '@/domain/insights';
@@ -9,8 +10,10 @@ import { changePct } from '@/domain/stats';
 import { isRecapSeason } from '@/domain/yearRecap';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
-import { Button, Card, Muted, Notice, Screen } from '@/ui/components';
-import { colors, radius, space } from '@/ui/theme';
+import { Button, CategoryBadge, Muted, Notice } from '@/ui/components';
+import type { IconName } from '@/ui/Icon';
+import { BigAmount, Header, ListGroup, ListRow } from '@/ui/kit';
+import { colors, space } from '@/ui/theme';
 
 /** «Tu octubre en Taimo»: el resumen del mes para verlo y compartirlo. */
 export default function Recap() {
@@ -26,12 +29,13 @@ export default function Recap() {
   const change = changePct(r.spent, r.previous || null);
   const dm = (d: Date) => date(d, { day: 'numeric', month: 'short' });
 
-  const lines: { emoji: string; text: string; big?: boolean }[] = [
-    { emoji: '💸', text: t('recap.spent', { amount: money(r.spent) }), big: true },
+  // Cada línea lleva un emoji (para el texto que se comparte) y un icono (para la pantalla).
+  const lines: { emoji: string; icon: IconName; text: string; top?: boolean }[] = [
     ...(change !== null
       ? [
           {
             emoji: change > 0 ? '📈' : '📉',
+            icon: 'activity' as IconName,
             // Mes sin terminar: contra los mismos días del anterior («frente a 1–14 sept»), como en Resumen.
             text: r.partial
               ? t('ins.vsRange', { change: `${change > 0 ? '+' : ''}${change}%`, range: `${dm(r.previousRange.start)}–${dm(new Date(r.previousRange.end.getTime() - 1))}` })
@@ -39,26 +43,26 @@ export default function Recap() {
           },
         ]
       : []),
-    ...(r.top ? [{ emoji: category(r.top.category).emoji, text: t('recap.top', { category: t(`cat.${r.top.category}`), amount: money(r.top.total) }) }] : []),
-    ...(r.biggestDay ? [{ emoji: '📅', text: t('recap.day', { date: date(r.biggestDay.date, { weekday: 'long', day: 'numeric' }), amount: money(r.biggestDay.total) }) }] : []),
+    ...(r.top ? [{ emoji: category(r.top.category).emoji, icon: 'folder' as IconName, top: true, text: t('recap.top', { category: t(`cat.${r.top.category}`), amount: money(r.top.total) }) }] : []),
+    ...(r.biggestDay ? [{ emoji: '📅', icon: 'list' as IconName, text: t('recap.day', { date: date(r.biggestDay.date, { weekday: 'long', day: 'numeric' }), amount: money(r.biggestDay.total) }) }] : []),
     // Hasta que no acaba el mes no se celebra: se dice lo que queda.
     ...(r.budget > 0
       ? [r.spent <= r.budget
           ? r.partial
-            ? { emoji: '💰', text: t('fixa.budgetLeftSoFar', { amount: money(r.budget - r.spent) }) }
-            : { emoji: '🏆', text: t('recap.under', { amount: money(r.budget - r.spent) }) }
+            ? { emoji: '💰', icon: 'check' as IconName, text: t('fixa.budgetLeftSoFar', { amount: money(r.budget - r.spent) }) }
+            : { emoji: '🏆', icon: 'check' as IconName, text: t('recap.under', { amount: money(r.budget - r.spent) }) }
           : r.partial
-            ? { emoji: '⚠️', text: t('fixa.budgetOverSoFar', { amount: money(r.spent - r.budget) }) }
-            : { emoji: '⚠️', text: t('recap.over', { amount: money(r.spent - r.budget) }) }]
+            ? { emoji: '⚠️', icon: 'info' as IconName, text: t('fixa.budgetOverSoFar', { amount: money(r.spent - r.budget) }) }
+            : { emoji: '⚠️', icon: 'info' as IconName, text: t('recap.over', { amount: money(r.spent - r.budget) }) }]
       : []),
-    ...(r.shared > 0 ? [{ emoji: '👥', text: t('recap.shared', { amount: money(r.shared) }) }] : []),
-    { emoji: '🧾', text: t('recap.count', { count: r.count }) },
-    ...(r.auto > 0 ? [{ emoji: '📲', text: t('recap.auto', { count: r.auto }) }] : []),
+    ...(r.shared > 0 ? [{ emoji: '👥', icon: 'users' as IconName, text: t('recap.shared', { amount: money(r.shared) }) }] : []),
+    { emoji: '🧾', icon: 'receipt' as IconName, text: t('recap.count', { count: r.count }) },
+    ...(r.auto > 0 ? [{ emoji: '📲', icon: 'zap' as IconName, text: t('recap.auto', { count: r.auto }) }] : []),
   ];
   const title = t('recap.title', { month: monthName });
 
   async function share() {
-    const message = [title, '', ...lines.map((l) => `${l.emoji} ${l.text}`), '', t('pay.madeWith')].join('\n');
+    const message = [title, '', `💸 ${t('recap.spent', { amount: money(r.spent) })}`, ...lines.map((l) => `${l.emoji} ${l.text}`), '', t('pay.madeWith')].join('\n');
     if (Platform.OS === 'web') {
       await Clipboard.setStringAsync(message).catch(() => {});
       setCopied(true);
@@ -66,26 +70,30 @@ export default function Recap() {
   }
 
   return (
-    <Screen>
-      <Stack.Screen options={{ title: '' }} />
-      <View style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark, borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.lg }}>
-        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{title}</Text>
-        {lines.map((l) => (
-          <View key={l.text} style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-            <Text style={{ fontSize: l.big ? 30 : 22 }}>{l.emoji}</Text>
-            <Text style={{ color: colors.text, flex: 1, fontSize: l.big ? 22 : 16, fontWeight: l.big ? '800' : '500' }}>{l.text}</Text>
-          </View>
-        ))}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={{ paddingHorizontal: space.lg }}>
+        <Header back title={title} />
       </View>
-      <Button label={`📤 ${t('recap.share')}`} onPress={() => share().catch(() => {})} />
-      {copied ? <Notice text={t('fixa.messageCopied')} /> : null}
-      {/* En diciembre y enero, el resumen del año entero está a un toque. */}
-      {isRecapSeason() ? <Button label={`✨ ${t('year.moreTitle')}`} variant="secondary" onPress={() => router.push('/tu-ano')} /> : null}
-      {r.count === 0 ? (
-        <Card>
+      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl }}>
+        <View style={{ gap: space.xs }}>
+          <Text style={{ color: colors.textMuted, fontSize: 15 }}>{t('s2.spentIn', { month: monthName })}</Text>
+          <BigAmount text={money(r.spent)} />
+        </View>
+        {r.count > 0 ? (
+          <ListGroup>
+            {lines.map((l) => (
+              <ListRow key={l.text} icon={l.icon} leading={l.top && r.top ? <CategoryBadge id={r.top.category} size={36} /> : undefined} title={l.text} />
+            ))}
+          </ListGroup>
+        ) : (
           <Muted>{t('home.empty')}</Muted>
-        </Card>
-      ) : null}
-    </Screen>
+        )}
+        <Button label={t('recap.share')} onPress={() => share().catch(() => {})} />
+        {copied ? <Notice text={t('fixa.messageCopied')} /> : null}
+        {/* En diciembre y enero, el resumen del año entero está a un toque. */}
+        {isRecapSeason() ? <Button label={t('year.moreTitle')} variant="secondary" onPress={() => router.push('/tu-ano')} /> : null}
+      </ScrollView>
+    </SafeAreaView>
   );
 }

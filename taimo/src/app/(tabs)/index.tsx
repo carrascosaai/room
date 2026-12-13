@@ -7,12 +7,13 @@ import { hasNotificationAccess, nativeCaptureAvailable } from 'taimo-capture';
 import { BetaAsk } from '@/beta/BetaAsk';
 import { homeOf, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
+import { detectSubscriptions } from '@/domain/insights';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
-import { BigAmount, IconButton, ListGroup, SectionLabel, TxRow } from '@/ui/kit';
+import { BigAmount, IconButton, ListGroup, ListRow, SectionLabel, TxRow } from '@/ui/kit';
 import { colors, radius, space } from '@/ui/theme';
 
 const PAGE = 60;
@@ -53,7 +54,11 @@ export default function Home() {
   const home = homeOf(state);
   const cost = useCallback((e: Expense) => myShare(e, state.groups, home), [state.groups, home]);
 
-  const inMonth = useMemo(() => state.expenses.filter((e) => monthOf(new Date(e.date)) === month), [state.expenses, month]);
+  // De más nuevo a más antiguo, aunque un pago se apunte tarde o con otro día.
+  const inMonth = useMemo(
+    () => state.expenses.filter((e) => monthOf(new Date(e.date)) === month).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [state.expenses, month],
+  );
   const total = inMonth.reduce((s, e) => s + cost(e), 0);
   const byFolder = useMemo(() => {
     const m = new Map<string, number>();
@@ -153,6 +158,9 @@ export default function Home() {
           </ScrollView>
         ) : null}
 
+        {/* Suscripciones encontradas solas: lo que suman al mes y al año */}
+        {offset === 0 && !folder ? <SubscriptionsRow /> : null}
+
         <BetaAsk />
 
         {/* Pagos por días */}
@@ -173,6 +181,25 @@ export default function Home() {
         {shown.length > limit ? <Button label={t('s2.more')} variant="secondary" onPress={() => setLimit(limit + PAGE)} /> : null}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function SubscriptionsRow() {
+  const { state } = useStore();
+  const { t, money } = useI18n();
+  const subs = useMemo(() => detectSubscriptions(state.expenses), [state.expenses]);
+  if (!subs.length) return null;
+  const monthly = subs.reduce((s, x) => s + x.monthly, 0);
+  return (
+    <ListGroup>
+      <ListRow
+        icon="repeat"
+        iconColor="#7C3AED"
+        title={`${t('ins.subsTitle')} · ${subs.length}`}
+        subtitle={t('ins.subsTotal', { month: money(monthly), year: money(monthly * 12) })}
+        onPress={() => router.push('/suscripciones')}
+      />
+    </ListGroup>
   );
 }
 

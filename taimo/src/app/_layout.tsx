@@ -18,7 +18,7 @@ import { splitByWeights, splitEqually } from '@/domain/groups';
 import { useAutoRefreshRates } from '@/fx/useRates';
 import { useWidgetSync } from '@/widget/useWidgetSync';
 import { useI18n } from '@/i18n';
-import { onNotificationOpen, scheduleNightlyReminder, scheduleSubscriptionAlerts, scheduleWeeklySummary } from '@/notifications/local';
+import { onNotificationOpen, scheduleNightlyReminder, scheduleSubscriptionAlerts, scheduleWeeklySummary, scheduleMonthlyRecap } from '@/notifications/local';
 import { StoreProvider, useStore } from '@/store/store';
 import { useGroupSync } from '@/sync/useGroupSync';
 import { applyTheme, colors } from '@/ui/theme';
@@ -73,6 +73,7 @@ function BackgroundWork() {
   const summaryKey = `${state.expenses.length}:${JSON.stringify(state.budgets)}:${i18n.lang}:${i18n.currency}`;
   useEffect(() => {
     if (state.onboarded) scheduleWeeklySummary(state, i18n).catch(() => {});
+    if (state.onboarded) scheduleMonthlyRecap(state, i18n).catch(() => {});
   }, [summaryKey, state.onboarded]);
 
   // Recordatorio de cada noche (iPhone, tarjeta de plástico) y abrir la pantalla al tocar un aviso.
@@ -111,6 +112,7 @@ function RootStack() {
           <Stack.Screen name="add" options={{ presentation: 'modal' }} />
           <Stack.Screen name="gasto" options={{ presentation: 'modal' }} />
           <Stack.Screen name="carpetas" />
+          <Stack.Screen name="suscripciones" />
           <Stack.Screen name="carpeta" options={{ presentation: 'modal' }} />
           <Stack.Screen name="ajustes" />
           <Stack.Screen name="capture" options={{ presentation: 'modal' }} />
