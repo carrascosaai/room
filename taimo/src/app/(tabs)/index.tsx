@@ -5,15 +5,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { hasNotificationAccess, nativeCaptureAvailable } from 'taimo-capture';
 
 import { BetaAsk } from '@/beta/BetaAsk';
-import { homeOf, myShare } from '@/domain/budget';
+import { homeOf, monthSummary, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
+import { findMoneyBack, foundTotal } from '@/domain/moneyback';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
-import { BigAmount, IconButton, ListGroup, ListRow, SectionLabel, TxRow } from '@/ui/kit';
+import { FoundCard, HeroCard, moneyBackTitle, plainText, QuickActions } from '@/ui/hero';
+import { IconButton, ListGroup, ListRow, SectionLabel, TxRow } from '@/ui/kit';
+import { livesInSpain } from '@/ui/region';
 import { colors, radius, space } from '@/ui/theme';
 
 const PAGE = 60;
@@ -95,47 +98,76 @@ export default function Home() {
   const folderTotal = folder ? byFolder.get(folder) ?? 0 : total;
   // Límite de la carpeta elegida (si tiene); solo en el mes actual.
   const budget = folder && offset === 0 ? state.budgets[folder] ?? 0 : 0;
+  const summary = monthSummary(state);
+  // Límite que se ve en la tarjeta: el de la carpeta elegida, o el total del mes (solo el mes actual).
+  const limitNow = folder ? budget : offset === 0 ? summary.budget : 0;
+  const spain = livesInSpain(state.profile.currency, i18n.lang);
+  const found = useMemo(() => findMoneyBack(state, new Date(), { spain }), [state, spain]);
+  const foundMoney = foundTotal(found);
+  const foundFirst = found.length ? moneyBackTitle(found[0], i18n) : '';
   const overIds = new Set(offset === 0 ? Object.entries(state.budgets).filter(([id, b]) => b && (byFolder.get(id) ?? 0) > b).map(([id]) => id) : []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 120, gap: space.lg }}>
-        {/* Cabecera: perfil y ajustes a la izquierda, añadir a la derecha */}
+        {/* Cabecera: tu inicial y saludo (abre Ajustes) y, a la derecha, Ajustes */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('s2.settings')}
             onPress={() => router.push('/ajustes')}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, opacity: pressed ? 0.6 : 1, minHeight: 44 })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: pressed ? 0.6 : 1, minHeight: 44, flexShrink: 1 })}
           >
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: fs(15) }}>{initial}</Text>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: fs(16) }}>{initial}</Text>
             </View>
+            <Text numberOfLines={1} style={{ color: colors.text, fontSize: fs(18), fontWeight: '700', flexShrink: 1 }}>
+              {plainText(state.profile.name ? t('home.hello', { name: state.profile.name }) : t('home.helloAnon'))}
+            </Text>
           </Pressable>
-          <IconButton icon="plus" label={t('s2.add')} variant="primary" size={38} onPress={() => router.push('/gasto')} />
+          <IconButton icon="sliders" label={t('s2.settings')} variant="soft" size={40} onPress={() => router.push('/ajustes')} />
         </View>
 
-        {/* Total del mes, con flechas para ver meses anteriores */}
-        <View style={{ gap: space.xs }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginLeft: -space.sm }}>
-            <IconButton icon="chevronLeft" label={t('s2.prevMonth')} variant="plain" size={28} onPress={() => { setOffset(offset + 1); setLimit(PAGE); }} />
-            <Text style={{ color: colors.textMuted, fontSize: fs(15), fontWeight: '500' }}>
-              {folder ? `${t(`cat.${folder}`)} · ${monthName}` : t('s2.spentIn', { month: monthName })}
-            </Text>
-            {offset > 0 ? <IconButton icon="chevronRight" label={t('s2.nextMonth')} variant="plain" size={28} onPress={() => { setOffset(offset - 1); setLimit(PAGE); }} /> : null}
-          </View>
-          <BigAmount text={money(folderTotal)} size={46} />
-          {budget ? (
-            <View style={{ gap: space.sm, marginTop: space.xs }}>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.min(100, (folderTotal / budget) * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: folderTotal > budget ? colors.danger : folderTotal >= budget * 0.8 ? colors.warning : colors.primary }} />
-              </View>
-              <Text style={{ color: folderTotal > budget ? colors.danger : colors.textMuted, fontSize: fs(14) }}>
-                {folderTotal > budget ? t('s2.over', { amount: money(folderTotal - budget), budget: money(budget) }) : t('s2.left', { amount: money(budget - folderTotal), budget: money(budget) })}
+        {/* La tarjeta del mes: lo gastado, el anillo del límite y lo que puedes gastar hoy */}
+        <HeroCard
+          top={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginLeft: -space.sm, marginBottom: -space.sm }}>
+              <MonthArrow icon="chevronLeft" label={t('s2.prevMonth')} onPress={() => { setOffset(offset + 1); setLimit(PAGE); }} />
+              <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: fs(14.5), fontWeight: '600' }}>
+                {folder ? `${t(`cat.${folder}`)} · ${monthName}` : t('s2.spentIn', { month: monthName })}
               </Text>
+              {offset > 0 ? <MonthArrow icon="chevronRight" label={t('s2.nextMonth')} onPress={() => { setOffset(offset - 1); setLimit(PAGE); }} /> : null}
             </View>
-          ) : null}
-        </View>
+          }
+          label={null}
+          amount={money(folderTotal)}
+          progress={limitNow ? folderTotal / limitNow : null}
+          ringLabel={limitNow ? t('hm.ofBudget', { budget: money(limitNow), left: money(Math.max(0, limitNow - folderTotal)) }) : undefined}
+          sub={limitNow ? (folderTotal > limitNow ? t('hm.overBudget', { amount: money(folderTotal - limitNow), budget: money(limitNow) }) : t('hm.ofBudget', { budget: money(limitNow), left: money(limitNow - folderTotal) })) : undefined}
+          footer={offset === 0 && !folder ? (summary.budget > 0 ? (summary.remaining > 0 ? t('hm.canSpend', { amount: money(summary.dailyAllowance) }) : t('hm.overBudget', { amount: money(-summary.remaining), budget: money(summary.budget) })) : t('hm.setLimit')) : undefined}
+          footerRight={offset === 0 && !folder && summary.budget > 0 && summary.remaining > 0 ? t('hm.daysLeft', { count: summary.daysLeft }) : undefined}
+          onFooterPress={offset === 0 && !folder && summary.budget <= 0 ? () => router.push('/carpetas') : undefined}
+        />
+
+        {offset === 0 && !folder ? (
+          <QuickActions
+            items={[
+              { icon: 'plus', label: t('hm.qaAdd'), onPress: () => router.push('/gasto'), strong: true },
+              { icon: 'users', label: t('hm.qaSplit'), onPress: () => router.push('/mesa-nueva') },
+              { icon: 'camera', label: t('hm.qaTicket'), onPress: () => router.push('/mesa-nueva?scan=1') },
+              { icon: 'folder', label: t('hm.qaFolders'), onPress: () => router.push('/carpetas') },
+            ]}
+          />
+        ) : null}
+
+        {/* «Taimo te ha encontrado…»: dinero a tu favor */}
+        {offset === 0 && !folder && found.length ? (
+          <FoundCard
+            title={t('hm.foundTitle', { count: found.length })}
+            subtitle={foundMoney > 0 ? `${money(foundMoney)} · ${foundFirst}` : foundFirst}
+            onPress={() => router.push('/devuelve')}
+          />
+        ) : null}
 
         <AutoStatus on={auto} />
 
@@ -181,6 +213,14 @@ export default function Home() {
         {shown.length > limit ? <Button label={t('s2.more')} variant="secondary" onPress={() => setLimit(limit + PAGE)} /> : null}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function MonthArrow({ icon, label, onPress }: { icon: 'chevronLeft' | 'chevronRight'; label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => ({ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
+      <Icon name={icon} size={18} color="rgba(255,255,255,0.75)" />
+    </Pressable>
   );
 }
 

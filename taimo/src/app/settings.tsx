@@ -315,7 +315,7 @@ export default function Settings() {
         <H2>{t('theme.title')}</H2>
         <Row style={{ flexWrap: 'wrap' }}>
           {(['auto', 'light', 'dark'] as const).map((th) => (
-            <Chip key={th} label={t(`theme.${th}`)} selected={(state.profile.theme ?? 'auto') === th} onPress={() => dispatch({ type: 'setTheme', theme: th })} />
+            <Chip key={th} label={t(`theme.${th}`)} selected={(state.profile.theme ?? 'dark') === th} onPress={() => dispatch({ type: 'setTheme', theme: th })} />
           ))}
         </Row>
       </Card>

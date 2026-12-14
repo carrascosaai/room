@@ -90,7 +90,7 @@ export default function Ajustes() {
             <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '500' }}>{t('s2.theme')}</Text>
             <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 3 }}>
               {(['auto', 'light', 'dark'] as const).map((m) => {
-                const sel = (state.profile.theme ?? 'auto') === m;
+                const sel = (state.profile.theme ?? 'dark') === m;
                 return (
                   <Pressable
                     key={m}

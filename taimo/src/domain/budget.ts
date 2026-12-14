@@ -56,7 +56,8 @@ export function spentByCategory(state: ShareState, month: string): Record<Catego
   const totals = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0])) as Record<CategoryId, Cents>;
   const home = homeOf(state);
   for (const e of expensesInMonth(state.expenses, month)) {
-    totals[e.category] += myShare(e, state.groups, home);
+    // Carpetas propias (f_…) no están en la lista fija: empiezan en 0.
+    totals[e.category] = (totals[e.category] ?? 0) + myShare(e, state.groups, home);
   }
   return totals;
 }

@@ -7,7 +7,8 @@ import type { AppState, Cents, Expense } from './types';
  * puedes recuperar o dejar de perder. Todo se calcula en el móvil con lo que
  * Taimo ya ve (pagos y tickets); no se manda nada a ningún sitio.
  */
-export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty';
+export type TaxKind = 'taxDonation' | 'taxNursery' | 'taxSchool' | 'taxSport' | 'taxRent';
+export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | TaxKind;
 
 export interface MoneyBack {
   /** Estable entre aperturas (para poder descartarlo o marcarlo como recuperado). */
@@ -24,6 +25,9 @@ export interface MoneyBack {
   now?: Cents;
   /** Suscripción nueva que parece anual (un cobro grande): no se multiplica por 12. */
   yearly?: boolean;
+  /** Renta: lo pagado en el año en ese tipo de gasto, y el año de la declaración. */
+  paid?: Cents;
+  year?: number;
 }
 
 export interface MoneyBackState {
@@ -190,12 +194,69 @@ function purchases(expenses: Expense[], today: Date): MoneyBack[] {
   return [...out, ...flights.sort(newest).slice(0, FLIGHT_MAX_ITEMS), ...warranties.sort(newest).slice(0, WARRANTY_MAX)];
 }
 
-const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 5 };
+/**
+ * Cazador de la Renta (España): pagos que pueden desgravar en la declaración.
+ * Los donativos a ONG desgravan en toda España (80 % de los primeros 250 € y
+ * 40 % del resto); lo demás depende de la comunidad, así que solo avisamos de
+ * lo pagado y mandamos a comprobarlo en Renta Web.
+ */
+const TAX_WORDS: [TaxKind, string[]][] = [
+  ['taxDonation', ['cruz roja', 'caritas', 'unicef', 'medicos sin fronteras', 'msf', 'save the children', 'acnur', 'oxfam', 'intermon', 'greenpeace', 'amnistia internacional', 'manos unidas', 'wwf', 'aldeas infantiles', 'vicente ferrer', 'ayuda en accion', 'plan international', 'accion contra el hambre', 'donativo', 'donacion', 'asociacion espanola contra el cancer', 'aecc', 'banco de alimentos', 'mensajeros de la paz']],
+  ['taxNursery', ['guarderia', 'escuela infantil', 'escola bressol', 'escoleta', 'haurreskola', 'jardin de infancia', 'kindergarten', 'nursery']],
+  ['taxSchool', ['academia', 'idiomas', 'british council', 'kids us', 'berlitz', 'wall street english', 'vaughan', 'material escolar', 'libros de texto', 'colegio', 'escuela de idiomas', 'eoi', 'clases particulares', 'refuerzo escolar']],
+  ['taxSport', ['gimnasio', 'gym', 'basic fit', 'mcfit', 'altafit', 'go fit', 'anytime fitness', 'synergym', 'vivagym', 'holmes place', 'metropolitan', 'fitness park', 'crossfit', 'polideportivo', 'piscina municipal', 'club de tenis', 'padel', 'snap fitness', 'dir']],
+  ['taxRent', ['alquiler', 'arrendamiento', 'arrendador', 'renta piso', 'casero']],
+];
+/** Gastos de menos de esto en el año no merecen aviso (salvo donativos, que siempre suman). */
+const TAX_MIN = 5000;
+
+/** Lo que Hacienda devuelve por donativos (estatal; algunas comunidades suman más). */
+export function donationRefund(paid: Cents): Cents {
+  const first = Math.min(paid, 25000);
+  return Math.round(first * 0.8 + (paid - first) * 0.4);
+}
+
+/** De enero a junio se prepara la declaración del año anterior; de julio en adelante se va llenando la del año en curso. */
+export const taxYear = (today: Date) => (today.getMonth() < 6 ? today.getFullYear() - 1 : today.getFullYear());
+
+function taxKindOf(e: Expense): TaxKind | null {
+  const key = normalizeMerchant(`${e.merchant} ${e.note ?? ''}`);
+  for (const [kind, words] of TAX_WORDS) {
+    if (kind === 'taxRent' && e.category !== 'casa') continue;
+    if (has(key, words.map(normalizeMerchant))) return kind;
+  }
+  return null;
+}
+
+function taxHints(expenses: Expense[], today: Date): MoneyBack[] {
+  const year = taxYear(today);
+  const sums = new Map<TaxKind, Cents>();
+  for (const e of expenses) {
+    if (e.groupId || e.amount <= 0 || new Date(e.date).getFullYear() !== year) continue;
+    const kind = taxKindOf(e);
+    if (kind) sums.set(kind, (sums.get(kind) ?? 0) + e.amount);
+  }
+  const out: MoneyBack[] = [];
+  for (const [kind, paid] of sums) {
+    if (kind !== 'taxDonation' && paid < TAX_MIN) continue;
+    out.push({ id: `${kind}-${year}`, kind, merchant: '', amount: kind === 'taxDonation' ? donationRefund(paid) : paid, paid, year });
+  }
+  return out;
+}
+
+export const isTaxKind = (k: MoneyBackKind): k is TaxKind => k.startsWith('tax');
+
+const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
 
 /** Todo lo que Taimo ha encontrado, lo más urgente primero. Quita lo descartado y lo ya recuperado. */
-export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: MoneyBackState }, today: Date = new Date()): MoneyBack[] {
+export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: MoneyBackState }, today: Date = new Date(), opts: { spain?: boolean } = {}): MoneyBack[] {
   const hidden = new Set([...(state.moneyBack?.dismissed ?? []), ...(state.moneyBack?.recovered ?? []).map((r) => r.id)]);
-  const all = [...doubles(state.expenses, today.getTime() - 60 * DAY), ...subscriptionAlerts(state.expenses, today), ...purchases(state.expenses, today)];
+  const all = [
+    ...doubles(state.expenses, today.getTime() - 60 * DAY),
+    ...subscriptionAlerts(state.expenses, today),
+    ...purchases(state.expenses, today),
+    ...(opts.spain ? taxHints(state.expenses, today) : []),
+  ];
   return all
     .filter((m) => !hidden.has(m.id))
     .sort((a, b) => URGENCY[a.kind] - URGENCY[b.kind] || (a.until ?? '').localeCompare(b.until ?? '') || b.amount - a.amount);
@@ -222,4 +283,16 @@ export function claimText(item: MoneyBack, expense: Expense | undefined, format:
     .replace('{merchant}', item.merchant)
     .replace('{amount}', format(item.amount))
     .replace('{date}', expense ? expense.date.slice(0, 10) : '');
+}
+
+/**
+ * Lo que Taimo ha encontrado a tu favor, en dinero: cobros repetidos, compras
+ * que aún puedes devolver, lo que te ahorras al año si cancelas una suscripción
+ * que sube o que acaba de empezar, y lo que Hacienda te devuelve por donativos.
+ * (Vuelos, garantías y otros gastos de la Renta no suman: no son dinero seguro.)
+ */
+export function foundTotal(items: MoneyBack[]): Cents {
+  return items
+    .filter((m) => m.kind === 'double' || m.kind === 'returnWindow' || m.kind === 'priceUp' || m.kind === 'newSub' || m.kind === 'taxDonation')
+    .reduce((s, m) => s + m.amount, 0);
 }

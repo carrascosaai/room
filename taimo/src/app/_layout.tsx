@@ -228,7 +228,7 @@ function LockGate({ children }: { children: ReactNode }) {
 function ThemedRoot() {
   const { state } = useStore();
   const system = useColorScheme();
-  const pref = state.profile.theme ?? 'auto';
+  const pref = state.profile.theme ?? 'dark';
   const mode = pref === 'auto' ? (system === 'light' ? 'light' : 'dark') : pref;
   applyTheme(mode);
   return (

@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/ui/Icon';
 import { colors } from '@/ui/theme';
 
 function icon(name: IconName) {
-  return ({ focused }: { focused: boolean }) => <Icon name={name} size={24} color={focused ? colors.primary : colors.textFaint} />;
+  return ({ focused }: { focused: boolean }) => <Icon name={name} size={24} color={focused ? colors.text : colors.textFaint} />;
 }
 
 export default function TabsLayout() {
@@ -33,9 +33,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textFaint,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 74, paddingTop: 8, paddingBottom: 14 },
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border, height: 76, paddingTop: 8, paddingBottom: 14 },
         tabBarLabelStyle: { fontSize: fs(12.5), fontWeight: '600' },
         sceneStyle: { backgroundColor: colors.bg },
       }}

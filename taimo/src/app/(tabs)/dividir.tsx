@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon, type IconName } from '@/ui/Icon';
+import { Glow } from '@/ui/hero';
 import { Header, ListGroup, ListRow, SectionLabel } from '@/ui/kit';
 import { colors, radius, space } from '@/ui/theme';
 
@@ -29,7 +30,8 @@ export default function Dividir() {
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: 120 }}>
         <Header title={t('s2.splitTitle')} />
 
-        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, gap: space.lg }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 28, padding: space.xl, gap: space.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+          <Glow />
           <View style={{ gap: space.md }}>
             <Step icon="camera" title={t('s2.step1')} text={t('s2.step1Text')} />
             <Step icon="qr" title={t('s2.step2')} text={t('s2.step2Text')} />

@@ -1,13 +1,19 @@
 // Paleta de Taimo: sobria y profesional. Grises neutros, un solo color de acento
 // (azul) y verde/rojo solo para lo que significa algo (bien / mal).
 const dark = {
-  bg: '#0B0C0F',
-  surface: '#16181D',
-  surfaceAlt: '#1F2229',
-  border: '#272B34',
+  bg: '#07080B',
+  surface: '#121419',
+  surfaceAlt: '#1B1E25',
+  border: '#23262E',
   primary: '#5B8CFF',
   primaryDark: '#3F6FE8',
-  primarySoft: '#172238',
+  primarySoft: '#141D33',
+  /** Verde lima de Taimo: lo que es bueno para tu bolsillo (anillo del mes, dinero encontrado). */
+  accent: '#C6F24E',
+  /** Texto encima del verde lima. */
+  onAccent: '#0A0B0E',
+  /** Tarjeta principal (negra, con brillo azul). */
+  hero: '#0E1016',
   /** Texto encima del color principal. */
   onPrimary: '#FFFFFF',
   text: '#F4F5F7',
@@ -26,13 +32,16 @@ export type Palette = typeof dark;
 export type Scheme = 'dark' | 'light';
 
 const light: Palette = {
-  bg: '#F3F4F7',
+  bg: '#E9ECF2',
   surface: '#FFFFFF',
   surfaceAlt: '#ECEEF2',
   border: '#E1E4EA',
   primary: '#2558F0',
   primaryDark: '#1B46C7',
   primarySoft: '#E8EEFE',
+  accent: '#3F8F00',
+  onAccent: '#FFFFFF',
+  hero: '#0E1016',
   onPrimary: '#FFFFFF',
   text: '#0B0D12',
   textMuted: '#555C6B',
