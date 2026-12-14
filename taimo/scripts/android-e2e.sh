@@ -123,6 +123,14 @@ adb shell am start -W -a android.intent.action.VIEW -d "taimo:///" "$PKG" >/dev/
 sleep 6
 adb exec-out screencap -p > "$OUT/3-lista-de-pagos.png"
 dump_ui "$OUT/pantalla.xml"
+# Con la tarjeta del mes arriba, la lista empieza más abajo: se desliza y se junta lo que se ve.
+if ! { grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; }; then
+  adb shell input swipe 500 1500 500 500 300
+  sleep 2
+  adb exec-out screencap -p > "$OUT/3b-lista-de-pagos.png"
+  dump_ui "$OUT/pantalla-abajo.xml"
+  cat "$OUT/pantalla-abajo.xml" >> "$OUT/pantalla.xml"
+fi
 if grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; then ok "Los pagos aparecen en la lista de la app"; else ko "Los pagos no aparecen en la lista de la app"; fi
 if grep -qi "zara\|cajero\|amazon" "$OUT/pantalla.xml"; then ko "Aparece en la lista algo que no era un pago"; else ok "En la lista no hay nada que no sea un pago"; fi
 
