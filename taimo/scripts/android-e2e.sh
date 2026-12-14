@@ -25,6 +25,14 @@ dump_ui() {
   done
   echo "   En pantalla: $(grep -o 'text="[^"]\+"' "$1" | sed 's/text=//' | head -25 | tr '\n' ' ')"
 }
+# Desliza la pantalla hacia arriba según el tamaño real de la pantalla del emulador.
+swipe_up() {
+  local size w h
+  size=$(adb shell wm size | grep -o '[0-9]\+x[0-9]\+' | tail -1)
+  w=${size%x*}; h=${size#*x}
+  [ -n "$w" ] && [ -n "$h" ] || { w=1080; h=1920; }
+  adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $((h / 4)) 400
+}
 # Toca el elemento de la pantalla cuyo texto (o pista, o descripción) es exactamente $1. Devuelve 1 si no está.
 tap_text() {
   dump_ui "$OUT/ui-tmp.xml"
@@ -45,7 +53,7 @@ PY
 )
   if [ -z "$xy" ] && [ "${2:-}" != "noscroll" ]; then
     # Puede estar más abajo: se desliza hacia arriba y se vuelve a mirar.
-    adb shell input swipe 500 1500 500 500 300
+    swipe_up
     sleep 1
     tap_text "$1" noscroll
     return $?
@@ -125,7 +133,8 @@ adb exec-out screencap -p > "$OUT/3-lista-de-pagos.png"
 dump_ui "$OUT/pantalla.xml"
 # Con la tarjeta del mes arriba, la lista empieza más abajo: se desliza y se junta lo que se ve.
 if ! { grep -qi "mercadona" "$OUT/pantalla.xml" && grep -qi "burger king" "$OUT/pantalla.xml"; }; then
-  adb shell input swipe 500 1500 500 500 300
+  echo "   Tamaño de pantalla: $(adb shell wm size | tail -1)"
+  swipe_up
   sleep 2
   adb exec-out screencap -p > "$OUT/3b-lista-de-pagos.png"
   dump_ui "$OUT/pantalla-abajo.xml"
