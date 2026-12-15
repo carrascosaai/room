@@ -20,6 +20,8 @@ export interface CapturePayload {
   currency?: string;
   /** App de Android que avisó del pago. */
   app?: string;
+  /** Cuenta o tarjeta del pago («BBVA ··1234»): sirve para saber si es tuya, a medias o de la empresa. */
+  account?: string;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -49,7 +51,7 @@ export function parseCaptureParams(
     if (notice.length > CAPTURE_MAX_NOTICE) return null;
     const r = parseBankNotice(notice, first(params.app) ?? '', { learned, home, now, defaultMerchant });
     if (!r || r.amount <= 0 || r.amount > CAPTURE_MAX_AMOUNT) return null;
-    return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency };
+    return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency, account: r.account };
   }
   // Wallet manda el importe ya formateado en la moneda del pago: "¥3,000", "$12.34", "12,34 €".
   const rawAmount = first(params.amount) ?? '';

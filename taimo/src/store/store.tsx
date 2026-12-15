@@ -17,7 +17,7 @@ import { isRecurringInstanceId, withRecurringSkipped } from '@/domain/groupInsig
 import { changeGroupCurrency, groupExpenseToPersonal } from '@/domain/currencyChange';
 import { applySnapshot, groupFromSnapshot, type GroupSnapshot } from '@/domain/sync';
 import { applyTableClaim, startTable, type TableBill, type TableClaim } from '@/domain/table';
-import type { AppState, CategoryId, Cents, Expense, Folder, Goal, Group, Member, PaymentInfo, Settlement, Tombstone } from '@/domain/types';
+import type { AppState, CategoryId, Cents, Expense, Folder, Goal, Group, Member, PaymentInfo, Settlement, Tombstone, Whose } from '@/domain/types';
 import { MAX_FOLDERS, sanitizeFolder, setCustomFolders } from '@/domain/categories';
 import { FALLBACK, rateBetween } from '@/fx/fx';
 
@@ -67,6 +67,7 @@ export type Action =
   | { type: 'setBudget'; category: CategoryId; amount: Cents }
   | { type: 'addExpense'; expense: Expense }
   | { type: 'updateExpense'; expense: Expense }
+  | { type: 'setAccountWhose'; account: string; whose?: Whose }
   | { type: 'deleteExpense'; id: string }
   | { type: 'addGroup'; group: Group }
   | { type: 'updateGroup'; groupId: string; changes: Partial<Omit<Group, 'id' | 'members' | 'remote'>> }
@@ -221,6 +222,22 @@ export function reducer(state: AppState, action: Action): AppState {
       const known = new Set(state.expenses.map((e) => e.id));
       const fresh = action.expenses.filter((e) => !known.has(e.id)).map((e) => ({ ...e, updatedAt: e.updatedAt ?? now() }));
       return { ...state, expenses: [...fresh, ...state.expenses].sort((a, b) => b.date.localeCompare(a.date)) };
+    }
+    case 'setAccountWhose': {
+      const stamp = now();
+      const info = { ...(state.accounts?.[action.account] ?? {}) };
+      if (action.whose) info.whose = action.whose;
+      else delete info.whose;
+      const accounts = { ...(state.accounts ?? {}), [action.account]: info };
+      const next = { ...state, accounts };
+      // Los pagos que ya salieron de esa cuenta pasan a ser de quien digas.
+      const expenses = state.expenses.map((e) => {
+        if (e.account !== action.account || e.groupId) return e;
+        const { whose: _old, ...rest } = e;
+        const w = whoseFor(next, e.merchant, e.account).whose;
+        return w ? { ...rest, whose: w, updatedAt: stamp } : { ...rest, updatedAt: stamp };
+      });
+      return { ...next, expenses };
     }
     case 'updateExpense': {
       const prev = state.expenses.find((e) => e.id === action.expense.id);
@@ -496,6 +513,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     tombstones: arr(s.tombstones),
     learnedCategories: s.learnedCategories && typeof s.learnedCategories === 'object' ? s.learnedCategories : {},
     learnedWhose: s.learnedWhose && typeof s.learnedWhose === 'object' && !Array.isArray(s.learnedWhose) ? s.learnedWhose : undefined,
+    accounts: s.accounts && typeof s.accounts === 'object' && !Array.isArray(s.accounts) ? s.accounts : undefined,
     cash: migrateCash(s.cash),
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
@@ -523,6 +541,13 @@ function migrateCash(c: CashWallet | undefined): CashWallet | undefined {
 }
 
 /** Crea el gasto a partir de una captura, o devuelve el que ya existía si es un duplicado. */
+/** De quién es un pago nuevo: manda la cuenta (si le dijiste de quién es) y si no, lo que recuerda del comercio. */
+function whoseFor(state: AppState, merchant: string, account?: string): { whose?: Whose } {
+  const byAccount = account ? state.accounts?.[account]?.whose : undefined;
+  if (byAccount) return { whose: byAccount };
+  return state.learnedWhose?.[merchantKey(merchant)] === 'half' ? { whose: 'half' } : {};
+}
+
 export function expenseFromCapture(state: AppState, payload: CapturePayload): { expense: Expense; duplicate: boolean } {
   const dup = findDuplicate(state.expenses, payload);
   if (dup) return { expense: dup, duplicate: true };
@@ -542,7 +567,8 @@ export function expenseFromCapture(state: AppState, payload: CapturePayload): { 
       note: payload.card ? `💳 ${payload.card}` : undefined,
       original: foreign && rate ? { amount: payload.amount, currency: foreign, rate } : undefined,
       app: payload.app,
-      ...(state.learnedWhose?.[merchantKey(payload.merchant)] === 'half' ? { whose: 'half' as const } : {}),
+      ...(payload.account ? { account: payload.account } : {}),
+      ...whoseFor(state, payload.merchant, payload.account),
     },
   };
 }

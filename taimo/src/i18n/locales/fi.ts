@@ -1302,6 +1302,14 @@ const fi: Translation = {
     workHint: "Ei lasketa kuukauden kuluihin.",
     halfTag: "Puoliksi · yhteensä {amount}",
     workTag: "Työ",
+    yourPart: "sinun osuutesi {amount}",
+    accountsTitle: "Tilisi",
+    thisMonth: "Tässä kuussa",
+    allTogether: "Kaikki yhdessä",
+    yourAccounts: "Tilit ja kortit",
+    noAccounts: "Ne ilmestyvät itsestään, kun Taimo kirjaa maksun pankistasi.",
+    accountsHelp: "Kerro Taimolle, kenen kukin tili tai kortti on. Työtilin maksut eivät lasketa; jaetusta lasketaan vain sinun puolikkaasi. Koskee myös jo kirjattuja maksuja.",
+    accountsSub: "Sinun, puoliksi tai työ",
   },
 };
 

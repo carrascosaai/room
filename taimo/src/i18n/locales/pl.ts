@@ -1332,6 +1332,14 @@ const pl: Translation = {
     workHint: "Nie liczy się do wydatków w tym miesiącu.",
     halfTag: "Po połowie · razem {amount}",
     workTag: "Firma",
+    yourPart: "twoja część {amount}",
+    accountsTitle: "Twoje konta",
+    thisMonth: "W tym miesiącu",
+    allTogether: "Wszystko razem",
+    yourAccounts: "Konta i karty",
+    noAccounts: "Pojawiają się same, gdy Taimo zapisze płatność z twojego banku.",
+    accountsHelp: "Powiedz Taimo, czyje jest każde konto lub karta. Płatności z konta firmowego się nie liczą; ze wspólnego liczy się tylko twoja połowa. Dotyczy też zapisanych już płatności.",
+    accountsSub: "Twoje, po połowie lub firma",
   },
 };
 

@@ -37,6 +37,23 @@ const BANK_APP = new RegExp(rules.bankApp, 'i');
 const MERCHANT_HINT = new RegExp(rules.merchantHint, 'mu');
 const AMBIGUOUS: Record<string, string[]> = rules.ambiguous;
 
+/**
+ * Los 4 últimos dígitos de la tarjeta o cuenta, si el aviso los dice:
+ * «tarjeta ***1234», «terminada en 1234», «Visa ··1234», «ending in 1234», «cuenta ES12 …5678».
+ */
+const CARD_END = /(?:[*•·x]{2,}\s?|(?:terminada|acabada|finalizada)\s+en\s+|ending(?:\s+in)?\s+|endet\s+auf\s+|se\s+termine\s+par\s+|\btarjeta\s+(?:n[º°.]?\s*)?|\bcard\s+|\bcuenta\s+)(\d{4})(?![.,]?\d)/iu;
+export function cardEnding(text: string): string | undefined {
+  return text.match(CARD_END)?.[1];
+}
+
+/** Nombre de la cuenta para «Tus cuentas»: banco o cartera y, si se sabe, los 4 últimos dígitos («BBVA ··1234»). */
+export function accountName(bank: string | undefined, text: string): string | undefined {
+  const name = (bank ?? '').trim().slice(0, 32);
+  if (!name) return undefined;
+  const end = cardEnding(text);
+  return end ? `${name} ··${end}` : name;
+}
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const SYMBOLS = new Map<string, string>(rules.symbols.map(([s, c]) => [s, c]));
 for (const [word, code] of [
@@ -190,6 +207,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
     source: 'notificacion',
     date: n.postedAt,
     app: n.package,
+    account: accountName(PAYMENT_APPS[n.package] ?? n.title, full),
   };
 }
 
@@ -275,6 +293,7 @@ export function parseBankNotice(
     source: 'notificacion',
     date: opts.postedAt ?? (opts.now ?? new Date()).toISOString(),
     app: bank ? `ios:${bank}` : undefined,
+    account: accountName(bank, text),
   };
 }
 

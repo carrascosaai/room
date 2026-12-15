@@ -68,6 +68,8 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - Diseño (dic. 2026, 2.ª versión): oscuro por defecto (Fernando no quiere fondo blanco). Tarjeta negra del mes con brillo azul y anillo verde lima (`src/ui/hero.tsx`: `HeroCard`, `QuickActions`, `FoundCard`, `Glow`). Colores `accent` (lima) y `hero` en `theme.ts`.
 - «Taimo te encuentra dinero» (`src/domain/moneyback.ts`, pantalla `devuelve.tsx`): cobros repetidos, subidas, devoluciones, vuelos, garantías y, en España, cazador de la Renta (donativos, guardería, estudios, deporte, alquiler). Textos nuevos en el espacio `hm` de los 20 idiomas.
 - «¿De quién es?» en cada pago (`gasto.tsx`): Mío / A medias (cuenta la mitad; se recuerda por comercio en `learnedWhose`) / De la empresa (no cuenta, no se recuerda). Al cambiar la carpeta de un pago, Taimo la recuerda para ese comercio sin números de tienda (`merchantKey`) y mueve también los otros pagos de ese comercio.
+- «Tus cuentas» (`cuentas.tsx`, desde Ajustes y el inicio): cada aviso guarda la cuenta o tarjeta («BBVA ··1234», `cardEnding`/`accountName` en `notifications.ts`). Dices si cada cuenta es tuya, a medias o de la empresa y se aplica a sus pagos (también a los de antes). Arriba: el mes separado y «Todo junto».
+- Comercios de España por carpeta en `src/domain/merchants-es.ts` (marcas primero, luego las palabras genéricas de `categorize.ts`). Una prueba comprueba que cada marca cae en su carpeta.
 
 ## Pendiente (de Fernando y su socio)
 

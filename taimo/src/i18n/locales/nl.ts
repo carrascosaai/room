@@ -1302,6 +1302,14 @@ const nl: Translation = {
     workHint: "Telt niet mee in je maanduitgaven.",
     halfTag: "Half-half · totaal {amount}",
     workTag: "Werk",
+    yourPart: "jouw deel {amount}",
+    accountsTitle: "Je rekeningen",
+    thisMonth: "Deze maand",
+    allTogether: "Alles samen",
+    yourAccounts: "Rekeningen en kaarten",
+    noAccounts: "Ze verschijnen vanzelf als Taimo een betaling van je bank noteert.",
+    accountsHelp: "Vertel Taimo van wie elke rekening of kaart is. Betalingen van een werkrekening tellen niet mee; van een gedeelde telt alleen jouw helft. Geldt ook voor al genoteerde betalingen.",
+    accountsSub: "Van jou, half-half of werk",
   },
 };
 

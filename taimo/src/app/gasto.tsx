@@ -157,7 +157,7 @@ export default function Gasto() {
           {auto ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="zap" size={14} color={colors.primary} />
-              <Text style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{editing?.app ? t('s2.autoFrom', { app: editing.app }) : t('s2.autoSaved')}</Text>
+              <Text style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{editing?.account || editing?.app ? t('s2.autoFrom', { app: editing.account ?? editing.app ?? '' }) : t('s2.autoSaved')}</Text>
             </View>
           ) : null}
         </View>

@@ -1317,6 +1317,14 @@ const ro: Translation = {
     workHint: "Nu intră în cheltuielile lunii.",
     halfTag: "Pe jumătate · total {amount}",
     workTag: "Firmă",
+    yourPart: "partea ta {amount}",
+    accountsTitle: "Conturile tale",
+    thisMonth: "Luna aceasta",
+    allTogether: "Totul împreună",
+    yourAccounts: "Conturi și carduri",
+    noAccounts: "Apar singure când Taimo notează o plată de la banca ta.",
+    accountsHelp: "Spune-i lui Taimo al cui e fiecare cont sau card. Plățile din contul firmei nu se numără; dintr-unul pe jumătate, doar jumătatea ta. Se aplică și plăților deja notate.",
+    accountsSub: "Al tău, pe jumătate sau firmă",
   },
 };
 

@@ -1302,6 +1302,14 @@ const ca: Translation = {
     workHint: "No compta en les teves despeses del mes.",
     halfTag: "A mitges · total {amount}",
     workTag: "Empresa",
+    yourPart: "la teva part {amount}",
+    accountsTitle: "Els teus comptes",
+    thisMonth: "Aquest mes",
+    allTogether: "Tot junt",
+    yourAccounts: "Comptes i targetes",
+    noAccounts: "Apareixen sols quan Taimo apunta un pagament del teu banc.",
+    accountsHelp: "Digues a Taimo de qui és cada compte o targeta. Els pagaments d'un compte de l'empresa no compten; d'un a mitges, només compta la teva meitat. També s'aplica als pagaments ja apuntats.",
+    accountsSub: "Teu, a mitges o de l'empresa",
   },
 };
 

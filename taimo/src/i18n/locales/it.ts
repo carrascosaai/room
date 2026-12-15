@@ -1302,6 +1302,14 @@ const it: Translation = {
     workHint: "Non conta nelle tue spese del mese.",
     halfTag: "A metà · totale {amount}",
     workTag: "Azienda",
+    yourPart: "la tua parte {amount}",
+    accountsTitle: "I tuoi conti",
+    thisMonth: "Questo mese",
+    allTogether: "Tutto insieme",
+    yourAccounts: "Conti e carte",
+    noAccounts: "Compaiono da soli quando Taimo registra un pagamento della tua banca.",
+    accountsHelp: "Di' a Taimo di chi è ogni conto o carta. I pagamenti di un conto aziendale non contano; di uno condiviso, conta solo la tua metà. Vale anche per i pagamenti già registrati.",
+    accountsSub: "Tuo, a metà o aziendale",
   },
 };
 

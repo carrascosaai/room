@@ -1,3 +1,4 @@
+import { CHAINS_ES } from './merchants-es';
 import type { CategoryId } from './types';
 
 /** "  MERCADONA, S.A.  " -> "mercadona s a" */
@@ -37,8 +38,9 @@ const RULES: [CategoryId, string[]][] = [
 ];
 
 // Las palabras clave pasan por la misma normalización que el comercio (tildes, katakana…).
+// Primero las marcas de España (más concretas), después las palabras genéricas.
 let normalized: [CategoryId, string[]][] | null = null;
-const normalizedRules = () => (normalized ??= RULES.map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
+const normalizedRules = () => (normalized ??= [...CHAINS_ES, ...RULES].map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
 
 /**
  * Devuelve la categoría más probable para un comercio. Primero mira lo que el

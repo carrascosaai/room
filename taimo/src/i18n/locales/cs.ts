@@ -1332,6 +1332,14 @@ const cs: Translation = {
     workHint: "Nepočítá se do výdajů za měsíc.",
     halfTag: "Napůl · celkem {amount}",
     workTag: "Firma",
+    yourPart: "tvůj díl {amount}",
+    accountsTitle: "Tvoje účty",
+    thisMonth: "Tento měsíc",
+    allTogether: "Všechno dohromady",
+    yourAccounts: "Účty a karty",
+    noAccounts: "Objeví se samy, když Taimo zapíše platbu z tvé banky.",
+    accountsHelp: "Řekni Taimu, čí je každý účet nebo karta. Platby z firemního účtu se nepočítají; ze společného jen tvoje polovina. Platí i pro už zapsané platby.",
+    accountsSub: "Tvoje, napůl nebo firma",
   },
 };
 

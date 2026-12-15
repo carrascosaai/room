@@ -1302,6 +1302,14 @@ const da: Translation = {
     workHint: "Tæller ikke med i månedens udgifter.",
     halfTag: "Halvt · i alt {amount}",
     workTag: "Arbejde",
+    yourPart: "din del {amount}",
+    accountsTitle: "Dine konti",
+    thisMonth: "Denne måned",
+    allTogether: "Alt samlet",
+    yourAccounts: "Konti og kort",
+    noAccounts: "De dukker selv op, når Taimo noterer en betaling fra din bank.",
+    accountsHelp: "Fortæl Taimo, hvem hver konto eller kort tilhører. Betalinger fra en arbejdskonto tæller ikke; fra en delt tæller kun din halvdel. Gælder også allerede noterede betalinger.",
+    accountsSub: "Din, halvt eller arbejde",
   },
 };
 

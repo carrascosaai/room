@@ -187,6 +187,7 @@ export default function Home() {
               />
             ))}
             <FolderChip label={t('s2.folders')} icon="folder" onPress={() => router.push('/carpetas')} />
+            <FolderChip label={t('wh.accountsTitle')} icon="card" onPress={() => router.push('/cuentas')} />
           </ScrollView>
         ) : null}
 

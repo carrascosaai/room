@@ -1342,6 +1342,14 @@ const en = {
     workHint: "It won't count in your monthly spending.",
     halfTag: "50/50 · total {amount}",
     workTag: "Work",
+    yourPart: "your part {amount}",
+    accountsTitle: "Your accounts",
+    thisMonth: "This month",
+    allTogether: "All together",
+    yourAccounts: "Accounts and cards",
+    noAccounts: "They show up on their own when Taimo logs a payment from your bank.",
+    accountsHelp: "Tell Taimo whose each account or card is. Payments from a work account don't count in your spending; from a shared one, only your half counts. It also applies to the payments already logged.",
+    accountsSub: "Yours, 50/50 or work",
   },
 } as const;
 

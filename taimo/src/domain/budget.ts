@@ -203,3 +203,31 @@ export function monthlyTotals(
   }
   return result;
 }
+
+/**
+ * Lo del mes según de quién es (solo gastos personales, sin grupos):
+ * lo tuyo, lo que va a medias (total y tu parte), lo de la empresa y todo junto.
+ */
+export function ownerTotals(expenses: Expense[], month: string): { mine: Cents; halfTotal: Cents; halfMine: Cents; work: Cents; all: Cents } {
+  const t = { mine: 0, halfTotal: 0, halfMine: 0, work: 0, all: 0 };
+  for (const e of expenses) {
+    if (e.groupId || e.date.slice(0, 7) !== month) continue;
+    t.all += e.amount;
+    if (e.whose === 'work') t.work += e.amount;
+    else if (e.whose === 'half') {
+      t.halfTotal += e.amount;
+      t.halfMine += Math.round(e.amount / 2);
+    } else t.mine += e.amount;
+  }
+  return t;
+}
+
+/** Las cuentas y tarjetas que Taimo ha visto en los avisos, con cuántos pagos tiene cada una (las más usadas primero). */
+export function knownAccounts(state: Pick<AppState, 'expenses' | 'accounts'>): { name: string; count: number; whose?: Expense['whose'] }[] {
+  const count = new Map<string, number>();
+  for (const k of Object.keys(state.accounts ?? {})) count.set(k, 0);
+  for (const e of state.expenses) if (e.account && !e.groupId) count.set(e.account, (count.get(e.account) ?? 0) + 1);
+  return [...count.entries()]
+    .map(([name, n]) => ({ name, count: n, whose: state.accounts?.[name]?.whose }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}

@@ -79,6 +79,14 @@ export interface Expense {
   reviewed?: boolean;
   /** De quién es (gastos personales): 'half' = a medias con otra persona (cuenta la mitad), 'work' = de la empresa (no cuenta). */
   whose?: Whose;
+  /** Cuenta o tarjeta de la que salió (pagos apuntados solos): «BBVA ··1234». */
+  account?: string;
+}
+
+/** Lo que sabe Taimo de cada cuenta o tarjeta: de quién es y, si quieres, un nombre tuyo. */
+export interface AccountInfo {
+  whose?: Whose;
+  name?: string;
 }
 
 /** De quién es un gasto personal: a medias o de la empresa. Sin valor: es tuyo entero. */
@@ -209,6 +217,8 @@ export interface AppState {
   learnedCategories: Record<string, CategoryId>;
   /** Lo que recuerda Taimo de cada comercio: si es a medias o de la empresa. */
   learnedWhose?: Record<string, Whose>;
+  /** Cuentas y tarjetas vistas en los avisos, con de quién es cada una (clave: «BBVA ··1234»). */
+  accounts?: Record<string, AccountInfo>;
   tombstones: Tombstone[];
   /** Últimos tipos de cambio descargados (base EUR). */
   fx?: { date: string; fetchedAt: string; rates: Record<string, number>; source: 'online' | 'fallback' };

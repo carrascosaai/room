@@ -1302,6 +1302,14 @@ const pt: Translation = {
     workHint: "Não conta nos teus gastos do mês.",
     halfTag: "A meias · total {amount}",
     workTag: "Empresa",
+    yourPart: "a tua parte {amount}",
+    accountsTitle: "As tuas contas",
+    thisMonth: "Este mês",
+    allTogether: "Tudo junto",
+    yourAccounts: "Contas e cartões",
+    noAccounts: "Aparecem sozinhas quando o Taimo regista um pagamento do teu banco.",
+    accountsHelp: "Diz ao Taimo de quem é cada conta ou cartão. Pagamentos de uma conta da empresa não contam; de uma a meias, só conta a tua metade. Também se aplica aos pagamentos já registados.",
+    accountsSub: "Tua, a meias ou da empresa",
   },
 };
 

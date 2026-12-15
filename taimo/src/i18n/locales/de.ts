@@ -1302,6 +1302,14 @@ const de: Translation = {
     workHint: "Zählt nicht zu deinen Monatsausgaben.",
     halfTag: "Halbe-halbe · gesamt {amount}",
     workTag: "Firma",
+    yourPart: "dein Anteil {amount}",
+    accountsTitle: "Deine Konten",
+    thisMonth: "Diesen Monat",
+    allTogether: "Alles zusammen",
+    yourAccounts: "Konten und Karten",
+    noAccounts: "Sie erscheinen von selbst, wenn Taimo eine Zahlung deiner Bank erfasst.",
+    accountsHelp: "Sag Taimo, wem jedes Konto oder jede Karte gehört. Zahlungen vom Firmenkonto zählen nicht zu deinen Ausgaben; bei geteilten zählt nur deine Hälfte. Gilt auch für bereits erfasste Zahlungen.",
+    accountsSub: "Deins, halbe-halbe oder Firma",
   },
 };
 

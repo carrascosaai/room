@@ -50,3 +50,20 @@ describe('carpeta correcta', () => {
     expect(merchantKey('MERCADONA 4521 MADRID')).toBe('mercadona madrid');
   });
 });
+
+describe('comercios de España', () => {
+  it('cada marca de la lista cae en su carpeta', async () => {
+    const { CHAINS_ES } = await import('../src/domain/merchants-es');
+    for (const [cat, words] of CHAINS_ES) for (const w of words) expect([w, categorize(w)]).toEqual([w, cat]);
+  });
+
+  it('avisos reales de bancos españoles', () => {
+    const cases: [string, string][] = [
+      ['CAFETERIA LA PLAZA', 'comer'], ['METROPOLITAN ABASCAL', 'deporte'], ['METRO DE MADRID', 'transporte'],
+      ['CARREFOUR VIAJES', 'ocio'], ['CARREFOUR EXPRESS', 'super'], ['UBER EATS', 'comer'], ['UBER BV', 'transporte'],
+      ['REPSOL LUZ Y GAS', 'casa'], ['REPSOL 2345', 'transporte'], ['PELUQUERIA ANA', 'compras'], ['AMAZON PRIME', 'suscripciones'],
+      ['BARCELONA SOUVENIRS', 'otros'], ['SUSPENSION', 'otros'], ['MERCADO LIBRE', 'compras'], ['FRUTAS Y VERDURAS PEPI', 'super'],
+    ];
+    for (const [m, cat] of cases) expect([m, categorize(m)]).toEqual([m, cat]);
+  });
+});

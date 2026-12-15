@@ -58,6 +58,7 @@ export default function Ajustes() {
         <ListGroup>
           <ListRow icon="zap" title={t('s2.autoTitle')} subtitle={Platform.OS === 'ios' ? t('s2.autoIos') : t('s2.autoSub')} onPress={() => router.push('/automation')} />
           <ListRow icon="folder" title={t('s2.folders')} subtitle={t('s2.foldersSub')} onPress={() => router.push('/carpetas')} />
+          <ListRow icon="card" title={t('wh.accountsTitle')} subtitle={t('wh.accountsSub')} onPress={() => router.push('/cuentas')} />
         </ListGroup>
 
         {/* Que nadie que coja tu móvil vea tu dinero. */}

@@ -1302,6 +1302,14 @@ const sv: Translation = {
     workHint: "Räknas inte in i månadens utgifter.",
     halfTag: "Hälften var · totalt {amount}",
     workTag: "Jobb",
+    yourPart: "din del {amount}",
+    accountsTitle: "Dina konton",
+    thisMonth: "Den här månaden",
+    allTogether: "Allt tillsammans",
+    yourAccounts: "Konton och kort",
+    noAccounts: "De dyker upp av sig själva när Taimo bokför en betalning från din bank.",
+    accountsHelp: "Berätta för Taimo vems varje konto eller kort är. Betalningar från ett jobbkonto räknas inte; från ett delat räknas bara din hälft. Gäller även redan bokförda betalningar.",
+    accountsSub: "Din, hälften var eller jobb",
   },
 };
 

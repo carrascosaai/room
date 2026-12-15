@@ -1302,6 +1302,14 @@ const eu: Translation = {
     workHint: "Ez da hileko gastuetan kontatzen.",
     halfTag: "Erdibana · guztira {amount}",
     workTag: "Enpresa",
+    yourPart: "zure zatia {amount}",
+    accountsTitle: "Zure kontuak",
+    thisMonth: "Hilabete honetan",
+    allTogether: "Dena batera",
+    yourAccounts: "Kontuak eta txartelak",
+    noAccounts: "Bakarrik agertzen dira Taimok zure bankuko ordainketa bat idazten duenean.",
+    accountsHelp: "Esan Taimori norena den kontu edo txartel bakoitza. Enpresaren kontuko ordainketak ez dira kontatzen; erdibanakoetan, zure erdia bakarrik. Idatzitako ordainketei ere aplikatzen zaie.",
+    accountsSub: "Zurea, erdibana edo enpresarena",
   },
 };
 

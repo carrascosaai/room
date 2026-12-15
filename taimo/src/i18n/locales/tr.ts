@@ -1302,6 +1302,14 @@ const tr: Translation = {
     workHint: "Aylık harcamalarına sayılmaz.",
     halfTag: "Yarı yarıya · toplam {amount}",
     workTag: "Şirket",
+    yourPart: "senin payın {amount}",
+    accountsTitle: "Hesapların",
+    thisMonth: "Bu ay",
+    allTogether: "Hepsi bir arada",
+    yourAccounts: "Hesaplar ve kartlar",
+    noAccounts: "Taimo bankandan bir ödeme kaydettiğinde kendiliğinden görünürler.",
+    accountsHelp: "Taimo'ya her hesabın veya kartın kime ait olduğunu söyle. Şirket hesabından ödemeler sayılmaz; ortak olandan sadece senin yarın sayılır. Daha önce kaydedilen ödemelere de uygulanır.",
+    accountsSub: "Senin, yarı yarıya veya şirket",
   },
 };
 
