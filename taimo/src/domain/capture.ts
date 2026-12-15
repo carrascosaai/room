@@ -1,7 +1,7 @@
 import { categorize, normalizeMerchant } from './categorize';
 import { isCategoryId } from './categories';
 import { parseAmount } from './money';
-import { findMoney } from './notifications';
+import { findMoney, parseBankNotice } from './notifications';
 import type { CategoryId, Cents, Expense, ExpenseSource } from './types';
 
 /**
@@ -28,6 +28,7 @@ type Params = Record<string, string | string[] | undefined>;
 export const CAPTURE_MAX_MERCHANT = 48;
 export const CAPTURE_MAX_CARD = 32;
 const CAPTURE_MAX_AMOUNT_TEXT = 40;
+const CAPTURE_MAX_NOTICE = 600;
 /** 1.000.000,00 en céntimos (el mismo tope que el servidor de grupos). */
 export const CAPTURE_MAX_AMOUNT = 100_000_000;
 
@@ -42,6 +43,14 @@ export function parseCaptureParams(
   defaultMerchant = 'Card payment',
   home = 'EUR',
 ): CapturePayload | null {
+  // iPhone (iOS 27+): el Atajo «Cuando recibo una notificación de [banco]» manda el texto del aviso tal cual.
+  const notice = first(params.text);
+  if (notice !== undefined && first(params.amount) === undefined) {
+    if (notice.length > CAPTURE_MAX_NOTICE) return null;
+    const r = parseBankNotice(notice, first(params.app) ?? '', { learned, home, now, defaultMerchant });
+    if (!r || r.amount <= 0 || r.amount > CAPTURE_MAX_AMOUNT) return null;
+    return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency };
+  }
   // Wallet manda el importe ya formateado en la moneda del pago: "¥3,000", "$12.34", "12,34 €".
   const rawAmount = first(params.amount) ?? '';
   const money = findMoney(rawAmount, home);
