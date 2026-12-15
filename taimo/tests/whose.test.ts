@@ -62,7 +62,7 @@ describe('comercios de España', () => {
       ['CAFETERIA LA PLAZA', 'comer'], ['METROPOLITAN ABASCAL', 'deporte'], ['METRO DE MADRID', 'transporte'],
       ['CARREFOUR VIAJES', 'ocio'], ['CARREFOUR EXPRESS', 'super'], ['UBER EATS', 'comer'], ['UBER BV', 'transporte'],
       ['REPSOL LUZ Y GAS', 'casa'], ['REPSOL 2345', 'transporte'], ['PELUQUERIA ANA', 'compras'], ['AMAZON PRIME', 'suscripciones'],
-      ['BARCELONA SOUVENIRS', 'otros'], ['SUSPENSION', 'otros'], ['MERCADO LIBRE', 'compras'], ['FRUTAS Y VERDURAS PEPI', 'super'],
+      ['BARCELONA SOUVENIRS', 'otros'], ['SUSPENSION', 'otros'], ['MERCADO LIBRE', 'compras'], ['FRUTAS Y VERDURAS PEPI', 'super'], ['DEZA', 'super'], ['SUPERMERCADOS DEZA 12 CORDOBA', 'super'], ['DEZA CALIDAD SA', 'super'],
     ];
     for (const [m, cat] of cases) expect([m, categorize(m)]).toEqual([m, cat]);
   });
