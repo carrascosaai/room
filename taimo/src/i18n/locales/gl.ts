@@ -1293,6 +1293,16 @@ const gl: Translation = {
     taxCheck: "Comprobar en Renta Web",
     taxNote: "As deducións cambian segundo a túa comunidade e a túa situación. Taimo avísate; a última palabra tena Facenda.",
   },
+  wh: {
+    title: "De quen é?",
+    mine: "Meu",
+    half: "A medias",
+    work: "Da empresa",
+    halfHint: "Só conta a metade: {amount}. Lembrareino para {merchant}.",
+    workHint: "Non conta nos teus gastos do mes.",
+    halfTag: "A medias · total {amount}",
+    workTag: "Empresa",
+  },
 };
 
 export default gl;

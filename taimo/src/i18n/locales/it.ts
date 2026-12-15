@@ -1293,6 +1293,16 @@ const it: Translation = {
     taxCheck: "Controlla su Renta Web",
     taxNote: "Le detrazioni cambiano secondo la regione e la tua situazione. Taimo ti avvisa; l'ultima parola spetta al fisco.",
   },
+  wh: {
+    title: "Di chi è?",
+    mine: "Mio",
+    half: "A metà",
+    work: "Azienda",
+    halfHint: "Conta solo la metà: {amount}. Lo ricorderò per {merchant}.",
+    workHint: "Non conta nelle tue spese del mese.",
+    halfTag: "A metà · totale {amount}",
+    workTag: "Azienda",
+  },
 };
 
 export default it;

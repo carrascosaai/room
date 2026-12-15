@@ -1293,6 +1293,16 @@ const nl: Translation = {
     taxCheck: "Controleren in Renta Web",
     taxNote: "Aftrekposten hangen af van je regio en situatie. Taimo waarschuwt je; de belastingdienst heeft het laatste woord.",
   },
+  wh: {
+    title: "Van wie is het?",
+    mine: "Van mij",
+    half: "Half-half",
+    work: "Werk",
+    halfHint: "Alleen de helft telt: {amount}. Ik onthoud het voor {merchant}.",
+    workHint: "Telt niet mee in je maanduitgaven.",
+    halfTag: "Half-half · totaal {amount}",
+    workTag: "Werk",
+  },
 };
 
 export default nl;

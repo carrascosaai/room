@@ -1293,6 +1293,16 @@ const pt: Translation = {
     taxCheck: "Confirmar no Renta Web",
     taxNote: "As deduções mudam conforme a tua comunidade e situação. O Taimo avisa; a última palavra é das Finanças.",
   },
+  wh: {
+    title: "De quem é?",
+    mine: "Meu",
+    half: "A meias",
+    work: "Da empresa",
+    halfHint: "Só conta metade: {amount}. Vou lembrar-me para {merchant}.",
+    workHint: "Não conta nos teus gastos do mês.",
+    halfTag: "A meias · total {amount}",
+    workTag: "Empresa",
+  },
 };
 
 export default pt;

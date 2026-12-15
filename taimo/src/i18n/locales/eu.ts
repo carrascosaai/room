@@ -1293,6 +1293,16 @@ const eu: Translation = {
     taxCheck: "Egiaztatu Renta Web-en",
     taxNote: "Kenkariak zure erkidegoaren eta egoeraren arabera aldatzen dira. Taimok abisatzen dizu; azken hitza Ogasunak du.",
   },
+  wh: {
+    title: "Norena da?",
+    mine: "Nirea",
+    half: "Erdibana",
+    work: "Enpresarena",
+    halfHint: "Erdia bakarrik kontatzen da: {amount}. {merchant}-rentzat gogoratuko dut.",
+    workHint: "Ez da hileko gastuetan kontatzen.",
+    halfTag: "Erdibana · guztira {amount}",
+    workTag: "Enpresa",
+  },
 };
 
 export default eu;

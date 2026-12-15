@@ -1323,6 +1323,16 @@ const cs: Translation = {
     taxCheck: "Ověřit v Renta Web",
     taxNote: "Odpočty se liší podle regionu a tvé situace. Taimo tě upozorní; poslední slovo má finanční úřad.",
   },
+  wh: {
+    title: "Čí to je?",
+    mine: "Moje",
+    half: "Napůl",
+    work: "Firma",
+    halfHint: "Počítá se jen polovina: {amount}. Zapamatuji si to pro {merchant}.",
+    workHint: "Nepočítá se do výdajů za měsíc.",
+    halfTag: "Napůl · celkem {amount}",
+    workTag: "Firma",
+  },
 };
 
 export default cs;

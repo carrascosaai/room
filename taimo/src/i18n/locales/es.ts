@@ -1327,6 +1327,16 @@ const es: Translation = {
     taxCheck: "Comprobar en Renta Web",
     taxNote: "Las deducciones cambian según tu comunidad y tu situación. Taimo te avisa; la última palabra la tiene Hacienda.",
   },
+  wh: {
+    title: "¿De quién es?",
+    mine: "Mío",
+    half: "A medias",
+    work: "De la empresa",
+    halfHint: "Solo cuenta la mitad: {amount}. Lo recordaré para {merchant}.",
+    workHint: "No cuenta en tus gastos del mes.",
+    halfTag: "A medias · total {amount}",
+    workTag: "Empresa",
+  },
 };
 
 export default es;

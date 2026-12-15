@@ -1293,6 +1293,16 @@ const nb: Translation = {
     taxCheck: "Sjekk i Renta Web",
     taxNote: "Fradrag avhenger av region og situasjon. Taimo gir deg beskjed; skattemyndighetene har siste ord.",
   },
+  wh: {
+    title: "Hvem sin er den?",
+    mine: "Min",
+    half: "Halvt",
+    work: "Jobb",
+    halfHint: "Bare halvparten teller: {amount}. Jeg husker det for {merchant}.",
+    workHint: "Teller ikke med i månedens utgifter.",
+    halfTag: "Halvt · totalt {amount}",
+    workTag: "Jobb",
+  },
 };
 
 export default nb;

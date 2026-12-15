@@ -1293,6 +1293,16 @@ const fr: Translation = {
     taxCheck: "Vérifier sur Renta Web",
     taxNote: "Les déductions dépendent de ta région et de ta situation. Taimo te prévient ; le dernier mot revient au fisc.",
   },
+  wh: {
+    title: "C'est à qui ?",
+    mine: "À moi",
+    half: "Moitié-moitié",
+    work: "Entreprise",
+    halfHint: "Seule la moitié compte : {amount}. Je m'en souviendrai pour {merchant}.",
+    workHint: "Ne compte pas dans tes dépenses du mois.",
+    halfTag: "Moitié-moitié · total {amount}",
+    workTag: "Entreprise",
+  },
 };
 
 export default fr;

@@ -1293,6 +1293,16 @@ const de: Translation = {
     taxCheck: "In Renta Web prüfen",
     taxNote: "Abzüge hängen von deiner Region und deiner Lage ab. Taimo gibt dir einen Hinweis; das letzte Wort hat das Finanzamt.",
   },
+  wh: {
+    title: "Wem gehört das?",
+    mine: "Meins",
+    half: "Halbe-halbe",
+    work: "Firma",
+    halfHint: "Nur die Hälfte zählt: {amount}. Ich merke es mir für {merchant}.",
+    workHint: "Zählt nicht zu deinen Monatsausgaben.",
+    halfTag: "Halbe-halbe · gesamt {amount}",
+    workTag: "Firma",
+  },
 };
 
 export default de;

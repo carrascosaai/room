@@ -1323,6 +1323,16 @@ const uk: Translation = {
     taxCheck: "Перевірити в Renta Web",
     taxNote: "Відрахування залежать від регіону та твоєї ситуації. Taimo підкаже; останнє слово за податковою.",
   },
+  wh: {
+    title: "Чиє це?",
+    mine: "Моє",
+    half: "Навпіл",
+    work: "Робота",
+    halfHint: "Рахується лише половина: {amount}. Запам'ятаю для {merchant}.",
+    workHint: "Не входить у витрати за місяць.",
+    halfTag: "Навпіл · разом {amount}",
+    workTag: "Робота",
+  },
 };
 
 export default uk;

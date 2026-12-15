@@ -1293,6 +1293,16 @@ const fi: Translation = {
     taxCheck: "Tarkista Renta Webistä",
     taxNote: "Vähennykset riippuvat alueestasi ja tilanteestasi. Taimo vinkkaa; viimeinen sana on veroviranomaisella.",
   },
+  wh: {
+    title: "Kenen tämä on?",
+    mine: "Minun",
+    half: "Puoliksi",
+    work: "Työ",
+    halfHint: "Vain puolet lasketaan: {amount}. Muistan sen kohteelle {merchant}.",
+    workHint: "Ei lasketa kuukauden kuluihin.",
+    halfTag: "Puoliksi · yhteensä {amount}",
+    workTag: "Työ",
+  },
 };
 
 export default fi;

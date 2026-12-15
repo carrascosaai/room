@@ -36,7 +36,11 @@ function meIn(group: Group | undefined): string | undefined {
  * la compra del piso y me deben 50 €, mi presupuesto refleja 50 €, no 100 €.
  */
 export function myShare(expense: Expense, groups: Group[], home: HomeCurrency = {}): Cents {
-  if (!expense.groupId) return expense.amount;
+  if (!expense.groupId) {
+    if (expense.whose === 'work') return 0;
+    if (expense.whose === 'half') return Math.round(expense.amount / 2);
+    return expense.amount;
+  }
   const group = groups.find((g) => g.id === expense.groupId);
   const me = meIn(group);
   if (!me || !expense.shares) return 0;

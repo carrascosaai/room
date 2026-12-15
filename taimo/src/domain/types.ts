@@ -77,7 +77,12 @@ export interface Expense {
   updatedAt?: string;
   /** Ya lo has mirado en «Revisión rápida» (solo gastos apuntados solos). */
   reviewed?: boolean;
+  /** De quién es (gastos personales): 'half' = a medias con otra persona (cuenta la mitad), 'work' = de la empresa (no cuenta). */
+  whose?: Whose;
 }
+
+/** De quién es un gasto personal: a medias o de la empresa. Sin valor: es tuyo entero. */
+export type Whose = 'half' | 'work';
 
 export interface Member {
   id: string;
@@ -202,6 +207,8 @@ export interface AppState {
   settlements: Settlement[];
   /** Comercio normalizado -> categoría, aprendido de las correcciones del usuario. */
   learnedCategories: Record<string, CategoryId>;
+  /** Lo que recuerda Taimo de cada comercio: si es a medias o de la empresa. */
+  learnedWhose?: Record<string, Whose>;
   tombstones: Tombstone[];
   /** Últimos tipos de cambio descargados (base EUR). */
   fx?: { date: string; fetchedAt: string; rates: Record<string, number>; source: 'online' | 'fallback' };

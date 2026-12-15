@@ -10,7 +10,7 @@ import { adjusted, withWithdrawal, type CashWallet } from '@/domain/cash';
 import { findDuplicate, type CapturePayload } from '@/domain/capture';
 import type { Challenge } from '@/domain/challenges';
 import type { Wish } from '@/domain/habits';
-import { normalizeMerchant } from '@/domain/categorize';
+import { merchantKey, normalizeMerchant } from '@/domain/categorize';
 import { withRollover } from '@/domain/rollover';
 import { isAutomatic } from '@/domain/review';
 import { isRecurringInstanceId, withRecurringSkipped } from '@/domain/groupInsights';
@@ -115,9 +115,26 @@ export type Action =
 const now = () => new Date().toISOString();
 
 function learn(state: AppState, merchant: string, category: CategoryId): AppState['learnedCategories'] {
-  const key = normalizeMerchant(merchant);
+  const key = merchantKey(merchant);
   if (!key) return state.learnedCategories;
-  return { ...state.learnedCategories, [key]: category };
+  // Se guarda sin números de tienda («Mercadona 4521» → «mercadona»): vale para todas sus tiendas.
+  const learned = { ...state.learnedCategories, [key]: category };
+  const full = normalizeMerchant(merchant);
+  if (full !== key) delete learned[full];
+  return learned;
+}
+
+/**
+ * «A medias» se recuerda por comercio (la luz, el agua, el alquiler…). «De la empresa» no:
+ * que un pedido de Amazon sea del trabajo no significa que lo sean todos.
+ */
+function learnWhose(state: AppState, merchant: string, whose: Expense['whose']): AppState['learnedWhose'] {
+  const key = merchantKey(merchant);
+  if (!key) return state.learnedWhose;
+  const next = { ...(state.learnedWhose ?? {}) };
+  if (whose === 'half') next[key] = 'half';
+  else delete next[key];
+  return next;
 }
 
 export function reducer(state: AppState, action: Action): AppState {
@@ -230,12 +247,31 @@ export function reducer(state: AppState, action: Action): AppState {
         // Al pasar a otro grupo es un gasto nuevo allí (el id viejo queda borrado en el otro).
         if (action.expense.groupId) next = { ...next, id: newId() };
       }
+      // Los demás pagos del mismo comercio que estaban en la carpeta de antes se mueven también.
+      const key = merchantKey(action.expense.merchant);
+      const moveCat = prev && prev.category !== action.expense.category && !action.expense.groupId && key ? prev.category : undefined;
+      const whoseChanged = prev && (prev.whose ?? null) !== (action.expense.whose ?? null);
+      const learnedWhose = whoseChanged ? learnWhose(state, action.expense.merchant, action.expense.whose) : state.learnedWhose;
+      // «A medias» (o dejar de estarlo) también se aplica a los otros pagos de ese comercio.
+      const spreadWhose = whoseChanged && action.expense.whose !== 'work' && prev?.whose !== 'work' && !action.expense.groupId && key;
+      const expenses = state.expenses.map((e) => {
+        if (e.id === action.expense.id) return next;
+        if (e.groupId || merchantKey(e.merchant) !== key) return e;
+        let other = e;
+        if (moveCat && e.category === moveCat) other = { ...other, category: action.expense.category, updatedAt: stamp };
+        if (spreadWhose && e.whose !== 'work' && e.whose !== action.expense.whose) {
+          const { whose: _old, ...rest } = other;
+          other = action.expense.whose ? { ...rest, whose: action.expense.whose, updatedAt: stamp } : { ...rest, updatedAt: stamp };
+        }
+        return other;
+      });
       return {
         ...state,
         learnedCategories,
+        learnedWhose,
         groups,
         tombstones,
-        expenses: byDate(state.expenses.map((e) => (e.id === action.expense.id ? next : e))),
+        expenses: byDate(expenses),
       };
     }
     case 'deleteExpense': {
@@ -459,6 +495,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     settlements: arr(s.settlements),
     tombstones: arr(s.tombstones),
     learnedCategories: s.learnedCategories && typeof s.learnedCategories === 'object' ? s.learnedCategories : {},
+    learnedWhose: s.learnedWhose && typeof s.learnedWhose === 'object' && !Array.isArray(s.learnedWhose) ? s.learnedWhose : undefined,
     cash: migrateCash(s.cash),
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
@@ -505,6 +542,7 @@ export function expenseFromCapture(state: AppState, payload: CapturePayload): { 
       note: payload.card ? `💳 ${payload.card}` : undefined,
       original: foreign && rate ? { amount: payload.amount, currency: foreign, rate } : undefined,
       app: payload.app,
+      ...(state.learnedWhose?.[merchantKey(payload.merchant)] === 'half' ? { whose: 'half' as const } : {}),
     },
   };
 }

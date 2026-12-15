@@ -185,7 +185,8 @@ export function TxRow({ expense }: { expense: Expense }) {
   const folder = i18n.t(`cat.${expense.category}`);
   const time = i18n.date(expense.date, { hour: '2-digit', minute: '2-digit' });
   const group = expense.groupId ? state.groups.find((g) => g.id === expense.groupId) : undefined;
-  const sub = [folder, group ? group.name : null, time].filter(Boolean).join(' · ');
+  const whose = !group && expense.whose ? (expense.whose === 'half' ? i18n.t('wh.halfTag', { amount: i18n.money(expense.amount) }) : i18n.t('wh.workTag')) : null;
+  const sub = [folder, group ? group.name : null, whose, time].filter(Boolean).join(' · ');
   return (
     <Pressable
       accessibilityRole="button"

@@ -1308,6 +1308,16 @@ const ro: Translation = {
     taxCheck: "Verifică în Renta Web",
     taxNote: "Deducerile depind de regiunea și situația ta. Taimo te anunță; ultimul cuvânt îl are fiscul.",
   },
+  wh: {
+    title: "Al cui este?",
+    mine: "Al meu",
+    half: "Pe jumătate",
+    work: "Firmă",
+    halfHint: "Se numără doar jumătate: {amount}. Îmi amintesc pentru {merchant}.",
+    workHint: "Nu intră în cheltuielile lunii.",
+    halfTag: "Pe jumătate · total {amount}",
+    workTag: "Firmă",
+  },
 };
 
 export default ro;

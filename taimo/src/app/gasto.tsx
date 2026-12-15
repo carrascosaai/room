@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { allCategories, category, FOLDER_COLORS, MAX_FOLDERS } from '@/domain/categories';
 import { categorize } from '@/domain/categorize';
 import { currencyDecimals, parseAmount } from '@/domain/money';
-import type { CategoryId, Expense } from '@/domain/types';
+import type { CategoryId, Expense, Whose } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { relativeTime } from '@/i18n/core';
 import { newId, useStore } from '@/store/store';
@@ -53,6 +53,7 @@ export default function Gasto() {
     return n >= 0 && n < 7 ? n : null;
   });
   const [dayTouched, setDayTouched] = useState(false);
+  const [whose, setWhose] = useState<Whose | undefined>(editing?.whose);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const amountRef = useRef<TextInput>(null);
@@ -97,12 +98,14 @@ export default function Gasto() {
         category: chosen,
         date: !dayTouched || dayOffset === null ? editing.date : dateFor(dayOffset),
       };
+      if (whose) next.whose = whose;
+      else delete next.whose;
       dispatch({ type: 'updateExpense', expense: next });
       if (editing.category !== chosen && editing.merchant) toast(t('s2.learned', { merchant: editing.merchant, folder: t(`cat.${chosen}`) }));
     } else {
       dispatch({
         type: 'addExpense',
-        expense: { id: newId(), amount: amount!, merchant: name, category: chosen, date: dateFor(dayOffset ?? 0), source: 'manual', reviewed: true },
+        expense: { id: newId(), amount: amount!, merchant: name, category: chosen, date: dateFor(dayOffset ?? 0), source: 'manual', reviewed: true, ...(whose ? { whose } : {}) },
       });
     }
     goBack();
@@ -234,6 +237,24 @@ export default function Gasto() {
             <Text style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{t('s2.willLearn', { merchant: editing.merchant })}</Text>
           ) : null}
         </View>
+
+        {editing?.groupId ? null : (
+          <View style={{ gap: space.sm }}>
+            <Label>{t('wh.title')}</Label>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {([undefined, 'half', 'work'] as const).map((w) => (
+                <DayChip key={w ?? 'mine'} label={t(w === 'half' ? 'wh.half' : w === 'work' ? 'wh.work' : 'wh.mine')} selected={whose === w} onPress={() => setWhose(w)} />
+              ))}
+            </View>
+            {whose ? (
+              <Text style={{ color: colors.textMuted, fontSize: fs(13.5) }}>
+                {whose === 'half'
+                  ? t('wh.halfHint', { amount: i18n.money(Math.round((amount ?? 0) / 2)), merchant: merchant.trim() || t(`cat.${chosen}`) })
+                  : t('wh.workHint')}
+              </Text>
+            ) : null}
+          </View>
+        )}
 
         <View style={{ gap: space.sm }}>
           <Label>{t('s2.day')}</Label>

@@ -1323,6 +1323,16 @@ const pl: Translation = {
     taxCheck: "Sprawdź w Renta Web",
     taxNote: "Ulgi zależą od regionu i twojej sytuacji. Taimo daje znać; ostatnie słowo ma urząd skarbowy.",
   },
+  wh: {
+    title: "Czyje to jest?",
+    mine: "Moje",
+    half: "Po połowie",
+    work: "Firma",
+    halfHint: "Liczy się tylko połowa: {amount}. Zapamiętam to dla {merchant}.",
+    workHint: "Nie liczy się do wydatków w tym miesiącu.",
+    halfTag: "Po połowie · razem {amount}",
+    workTag: "Firma",
+  },
 };
 
 export default pl;

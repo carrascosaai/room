@@ -67,6 +67,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - Para volver atrás usar `goBack()` de `src/ui/kit.tsx` (si la pantalla se abrió desde el widget o un aviso, va al inicio).
 - Diseño (dic. 2026, 2.ª versión): oscuro por defecto (Fernando no quiere fondo blanco). Tarjeta negra del mes con brillo azul y anillo verde lima (`src/ui/hero.tsx`: `HeroCard`, `QuickActions`, `FoundCard`, `Glow`). Colores `accent` (lima) y `hero` en `theme.ts`.
 - «Taimo te encuentra dinero» (`src/domain/moneyback.ts`, pantalla `devuelve.tsx`): cobros repetidos, subidas, devoluciones, vuelos, garantías y, en España, cazador de la Renta (donativos, guardería, estudios, deporte, alquiler). Textos nuevos en el espacio `hm` de los 20 idiomas.
+- «¿De quién es?» en cada pago (`gasto.tsx`): Mío / A medias (cuenta la mitad; se recuerda por comercio en `learnedWhose`) / De la empresa (no cuenta, no se recuerda). Al cambiar la carpeta de un pago, Taimo la recuerda para ese comercio sin números de tienda (`merchantKey`) y mueve también los otros pagos de ese comercio.
 
 ## Pendiente (de Fernando y su socio)
 

@@ -1333,6 +1333,16 @@ const en = {
     taxCheck: "Check in Renta Web",
     taxNote: "Deductions depend on your region and situation. Taimo gives you a heads-up; the tax office has the final word.",
   },
+  wh: {
+    title: "Whose is it?",
+    mine: "Mine",
+    half: "Split 50/50",
+    work: "Work",
+    halfHint: "Only half counts: {amount}. I'll remember it for {merchant}.",
+    workHint: "It won't count in your monthly spending.",
+    halfTag: "50/50 · total {amount}",
+    workTag: "Work",
+  },
 } as const;
 
 export default en;

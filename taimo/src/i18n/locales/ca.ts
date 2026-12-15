@@ -1293,6 +1293,16 @@ const ca: Translation = {
     taxCheck: "Comprovar a Renta Web",
     taxNote: "Les deduccions canvien segons la teva comunitat i la teva situació. El Taimo t'avisa; l'última paraula la té Hisenda.",
   },
+  wh: {
+    title: "De qui és?",
+    mine: "Meu",
+    half: "A mitges",
+    work: "De l'empresa",
+    halfHint: "Només compta la meitat: {amount}. Ho recordaré per a {merchant}.",
+    workHint: "No compta en les teves despeses del mes.",
+    halfTag: "A mitges · total {amount}",
+    workTag: "Empresa",
+  },
 };
 
 export default ca;

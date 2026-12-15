@@ -1293,6 +1293,16 @@ const sv: Translation = {
     taxCheck: "Kolla i Renta Web",
     taxNote: "Avdrag beror på region och situation. Taimo säger till; skatteverket har sista ordet.",
   },
+  wh: {
+    title: "Vems är det?",
+    mine: "Min",
+    half: "Hälften var",
+    work: "Jobb",
+    halfHint: "Bara hälften räknas: {amount}. Jag kommer ihåg det för {merchant}.",
+    workHint: "Räknas inte in i månadens utgifter.",
+    halfTag: "Hälften var · totalt {amount}",
+    workTag: "Jobb",
+  },
 };
 
 export default sv;

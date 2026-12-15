@@ -1293,6 +1293,16 @@ const tr: Translation = {
     taxCheck: "Renta Web'de kontrol et",
     taxNote: "İndirimler bölgene ve durumuna göre değişir. Taimo haber verir; son sözü vergi idaresi söyler.",
   },
+  wh: {
+    title: "Kimin?",
+    mine: "Benim",
+    half: "Yarı yarıya",
+    work: "Şirket",
+    halfHint: "Sadece yarısı sayılır: {amount}. {merchant} için hatırlayacağım.",
+    workHint: "Aylık harcamalarına sayılmaz.",
+    halfTag: "Yarı yarıya · toplam {amount}",
+    workTag: "Şirket",
+  },
 };
 
 export default tr;
