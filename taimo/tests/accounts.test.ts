@@ -51,3 +51,12 @@ describe('de qué cuenta o tarjeta es cada pago', () => {
     expect(p?.account).toMatch(/··2222$/);
   });
 });
+
+describe('anuncios del banco no son pagos', () => {
+  it('la promo de Revolut «La recompensa de 70 € te espera» se ignora (aviso real en iPhone)', () => {
+    const t = 'La recompensa de 70 € te espera\nInvita a tus amigos a unirse a Revolut y llévate 70 € por cada registro válido hasta el 3 de enero. Sujeto a los Términos y Condiciones de Invitaciones';
+    expect(parseBankNotice(t, 'Revolut')).toBeNull();
+    expect(parsePaymentNotification({ package: 'com.revolut.revolut', title: 'La recompensa de 70 € te espera', text: t, postedAt: day })).toBeNull();
+    expect(parseBankNotice('Has pagado 12,40 € en Deza', 'Revolut')?.amount).toBe(1240);
+  });
+});

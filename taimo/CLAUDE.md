@@ -20,7 +20,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - iPhone: automatización de Atajos «Transacción» para Apple Pay. Con **iOS 27** se suma
     «Cuando recibo una notificación de [app del banco]» → acción «Registrar aviso del banco
     en Taimo», que cubre también la tarjeta física, online y apps.
-  - Falta probar en un iPhone real.
+  - **Probado en iPhone real con iOS 27 (17-12-2026):** la automatización «Al recibir una notificación de [BBVA, Revolut, Santander]» pasa el título y el texto completos del aviso (variable «Notificación»). Falta enlazarla a Taimo (necesita la app nativa: cuenta Apple Developer).
 - **«Paga tu parte»**
   - Quien paga enseña un QR; los demás lo abren en el navegador **sin instalar nada**, marcan lo suyo
     y le pagan con Bizum, IBAN, PayPal o Revolut.
@@ -78,7 +78,6 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - Datos de la empresa para los textos legales (`launch/privacy-policy-*.md`, `terms-es.md`).
 - Proyecto de Supabase (las migraciones están en `supabase/migrations`, probadas en local, sin aplicar).
 - Probar con bancos reales (beta con 20–30 personas: `launch/beta-testers.md`).
-- Probar en un iPhone con iOS 27 si la automatización de notificaciones pasa el texto del aviso del banco.
 - Registrar la marca «Taimo» y «Paga tu parte» (OEPM/EUIPO).
 - Más adelante:
   - Acuerdo con Visa/Mastercard (o Fidel API) para avisos de cada pago con tarjeta: completaría el iPhone.
