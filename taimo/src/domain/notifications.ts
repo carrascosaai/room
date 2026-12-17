@@ -27,6 +27,12 @@ const WALLETS = new Set(rules.wallets);
 const DENY = new Set(rules.deny);
 const PURCHASE = new RegExp(rules.purchase, 'iu');
 const NOT_PURCHASE = new RegExp(rules.notPurchase, 'iu');
+/** «tarjeta», «card»…: sueltas no prueban un pago (un anuncio dice «pide tu tarjeta»). */
+const CARD_WORDS = new RegExp(rules.cardWords, 'giu');
+/** Dice que ya has pagado algo (sin contar las palabras de tarjeta sueltas). */
+const saysPaid = (text: string) => PURCHASE.test(text.replace(CARD_WORDS, ' '));
+/** «Starbucks\n-4,50 €»: un importe en negativo es dinero que sale. */
+const NEGATIVE_AMOUNT = /(?:^|[\s(])[-−](?:\p{Sc}\s?)?\d/mu;
 /** Mensajes de dinero que te llega o que no son un pago: el aviso de «Paga tu parte», códigos… */
 const NOT_SPENT = /mesa-pagado|te he pagado|i['’]ve paid you|paid you|\bc[oó]digo\b|\bcode\b|\bpin\b|\botp\b|contraseña/iu;
 const BALANCE = new RegExp(`(${rules.balance})[^\\d]{0,25}$`, 'iu');
@@ -193,7 +199,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
   if (!money) return null;
   const known = n.package in PAYMENT_APPS || BANK_APP.test(n.package);
   if (known) {
-    if (!WALLETS.has(n.package) && !PURCHASE.test(full) && !MERCHANT_HINT.test(full)) return null;
+    if (!WALLETS.has(n.package) && !saysPaid(full) && !MERCHANT_HINT.test(full) && !NEGATIVE_AMOUNT.test(full)) return null;
   } else if (!PURCHASE.test(full) || !CARD_HINT.test(full)) {
     return null;
   }
@@ -277,6 +283,9 @@ export function parseBankNotice(
   app: string,
   opts: ParseOptions & { now?: Date; postedAt?: string } = {},
 ): (CapturePayload & { currency: string }) | null {
+  // Llega solo, sin que nadie lo elija: tiene que decir que ya has pagado.
+  // Un anuncio («La recompensa de 70 € te espera») no es un pago.
+  if (!saysPaid(text) && !MERCHANT_HINT.test(text) && !NEGATIVE_AMOUNT.test(text)) return null;
   const r = parsePastedPayment(text, opts);
   if (!r) return null;
   const bank = app.trim().slice(0, 32);

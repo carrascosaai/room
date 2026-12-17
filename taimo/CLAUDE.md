@@ -21,6 +21,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
     «Cuando recibo una notificación de [app del banco]» → acción «Registrar aviso del banco
     en Taimo», que cubre también la tarjeta física, online y apps.
   - **Probado en iPhone real con iOS 27 (17-12-2026):** la automatización «Al recibir una notificación de [BBVA, Revolut, Santander]» pasa el título y el texto completos del aviso (variable «Notificación»). Falta enlazarla a Taimo (necesita la app nativa: cuenta Apple Developer).
+- **Anuncios del banco no son pagos** (Fernando, 17-12-2026: «no quiero que cualquier notificación de dinero se apunte»). Solo se apunta un aviso que diga que ya has pagado (palabra de pago sin contar «tarjeta» suelta, «en COMERCIO» o importe en negativo); recompensas, ofertas, intereses, renovaciones, etc. van en `notPurchase`. Prueba: `tests/bank-ads.test.ts`.
 - **«Paga tu parte»**
   - Quien paga enseña un QR; los demás lo abren en el navegador **sin instalar nada**, marcan lo suyo
     y le pagan con Bizum, IBAN, PayPal o Revolut.
