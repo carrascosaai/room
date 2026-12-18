@@ -25,7 +25,7 @@ const ASK_DAYS = 14;
 export const MAX_INCOMING = 30;
 
 /** «… de LAURA GARCIA», «LAURA te ha enviado…», «Ordenante: Laura». */
-const FROM_LABEL = /(?:ordenante|remitente|emisor|enviado por|from)\s*:?\s*(\p{L}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|$)/iu;
+const FROM_LABEL = /(?:ordenante|remitente|emisor|enviado por|from|paid by|\bby)\s*:?\s*(\p{L}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|$)/iu;
 const FROM_DE = /\bde\s+(\p{Lu}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|\s+(?:por|con|concepto|via|vía)\b|$)/u;
 const FROM_START = /(?:^|\n)\s*(\p{Lu}[\p{L} .'’-]{1,40}?)\s+(?:te\s+ha(?:n)?\s+(?:enviado|mandado|hecho)|sent you)/u;
 

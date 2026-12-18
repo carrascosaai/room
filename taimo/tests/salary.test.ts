@@ -14,6 +14,8 @@ describe('Nómina', () => {
       'Te hemos ingresado la nómina. Importe: 1.850,00 €',
       'Abono de nómina 1.850,00€',
       'Your salary of €1,850.00 has been credited',
+      'Transferencia entrante\n+1.850,00 € Nómina diciembre EMPRESA SL',
+      'Has recibido la nómina: 1.850,00 €',
     ]) expect(parseSalary({ text, postedAt: at }), text).toEqual({ amount: 185000, date: at });
   });
 

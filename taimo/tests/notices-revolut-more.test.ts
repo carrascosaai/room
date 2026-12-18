@@ -29,6 +29,7 @@ describe('Revolut: recargas, pagos programados y peticiones', () => {
     expect(parseBankNotice('Apple\nYou paid €0.99 at Apple ⚒️\n⚠️ Pocket EUR balance: €27.97', 'Revolut', { home: 'EUR' })).toMatchObject({ amount: 99, merchant: 'Apple' });
     expect(parseIncoming({ text: 'Laura García sent you €15' }, 'a')).toMatchObject({ amount: 1500 });
     expect(parseIncoming({ text: 'You received €20 from Laura García' }, 'b')).toMatchObject({ amount: 2000, from: 'Laura García' });
+    expect(parseIncoming({ text: 'You got paid 20 EUR by Laura García' }, 'c')).toMatchObject({ amount: 2000, from: 'Laura García' });
     expect(parseBankNotice('Laura García sent you €15', 'Revolut', { home: 'EUR' })).toBeNull();
   });
 });
