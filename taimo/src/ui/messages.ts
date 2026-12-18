@@ -39,7 +39,7 @@ export function formatWhen(i18n: I18n, iso: string, now = new Date()): string {
 
 /** Usuario limpio a partir de lo que pegue la gente: "@ana", "paypal.me/ana", "https://revolut.me/ana". */
 export function handle(value: string): string {
-  return value.trim().replace(/^https?:\/\//, '').replace(/^(www\.)?(paypal\.me|revolut\.me)\//i, '').replace(/^@/, '').split(/[/?\s]/)[0];
+  return value.trim().replace(/^https?:\/\//, '').replace(/^(www\.)?(paypal\.me|revolut\.me)\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0].replace(/[^\w.-]/g, '');
 }
 
 /** Líneas para que te paguen: Bizum, IBAN y enlaces de PayPal y Revolut con el importe. */

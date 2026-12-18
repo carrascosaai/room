@@ -103,6 +103,7 @@ describe('cómo te pagan', () => {
   it('limpia usuarios y crea enlaces con el importe', () => {
     expect(handle('https://www.paypal.me/ana/10')).toBe('ana');
     expect(handle('@fer')).toBe('fer');
+    expect(handle('ana%2F.."<x>#y')).toBe('ana2F..x');
     expect(paymentLines({ bizum: '600111222', iban: 'es9121000418450200051332', paypal: 'paypal.me/fer', revolut: '@fer' }, 1250, 'EUR')).toEqual([
       'Bizum: 600111222',
       'IBAN: ES91 2100 0418 4502 0005 1332',
