@@ -77,6 +77,9 @@ export function HeroCard({
   footerRight,
   onFooterPress,
   top,
+  hidden,
+  onToggleHide,
+  hideLabel,
 }: {
   label: ReactNode;
   amount: string;
@@ -88,13 +91,32 @@ export function HeroCard({
   footerRight?: string;
   onFooterPress?: () => void;
   top?: ReactNode;
+  /** Modo discreto: el ojo de arriba a la derecha oculta o enseña las cantidades. */
+  hidden?: boolean;
+  onToggleHide?: () => void;
+  hideLabel?: string;
 }) {
   const fs = useFontScale();
   return (
     <View style={{ borderRadius: 28, backgroundColor: colors.hero, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' }}>
       <Glow />
       <View style={{ padding: space.xl, paddingBottom: space.lg, gap: space.lg }}>
-        {top}
+        {top || onToggleHide ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>{top}</View>
+            {onToggleHide ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={hideLabel}
+                onPress={onToggleHide}
+                hitSlop={8}
+                style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm, marginTop: -space.sm, opacity: pressed ? 0.6 : 1 })}
+              >
+                <Icon name={hidden ? 'eyeOff' : 'eye'} size={20} color="rgba(255,255,255,0.75)" />
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1, gap: 4 }}>
             {typeof label === 'string' ? <Text style={{ color: 'rgba(255,255,255,0.68)', fontSize: fs(14), fontWeight: '600' }}>{label}</Text> : label}

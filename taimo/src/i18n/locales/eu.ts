@@ -1271,6 +1271,8 @@ const eu: Translation = {
   hm: {
     foundTitle: { one: "Taimok zure aldeko gauza 1 aurkitu du", other: "Taimok zure aldeko {count} gauza aurkitu ditu" },
     foundRecovered: "Dagoeneko {amount} berreskuratzen lagundu dizu",
+    hideAmounts: "Zenbatekoak ezkutatu",
+    showAmounts: 'Zenbatekoak erakutsi',
     canSpend: "Egunean {amount} gasta ditzakezu",
     daysLeft: { one: "{count} egun", other: "{count} egun" },
     setLimit: "Jarri hileko muga bat eta egunero zenbat gasta dezakezun esango dizut",

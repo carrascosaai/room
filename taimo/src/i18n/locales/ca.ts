@@ -1271,6 +1271,8 @@ const ca: Translation = {
   hm: {
     foundTitle: { one: "El Taimo ha trobat 1 cosa a favor teu", other: "El Taimo ha trobat {count} coses a favor teu" },
     foundRecovered: "Ja t'ha ajudat a recuperar {amount}",
+    hideAmounts: "Amagar imports",
+    showAmounts: 'Mostrar imports',
     canSpend: "Pots gastar {amount} al dia",
     daysLeft: { one: "{count} dia", other: "{count} dies" },
     setLimit: "Posa't un límit al mes i et dic quant pots gastar cada dia",

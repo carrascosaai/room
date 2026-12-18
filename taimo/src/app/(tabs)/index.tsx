@@ -41,10 +41,16 @@ const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
  * Inicio: lo gastado en el mes, si la detección automática está activa, tus
  * carpetas y la lista de pagos por días. Nada más.
  */
+/** Lo que se ve en vez de una cantidad en modo discreto. */
+const hideMoney = (_cents: number) => '••••';
+
 export default function Home() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const i18n = useI18n();
-  const { t, money, date } = i18n;
+  const { t, date } = i18n;
+  // Modo discreto: «••••» en vez de cantidades; se cambia con el ojo de la tarjeta.
+  const hidden = !!state.profile.hideAmounts;
+  const money = hidden ? hideMoney : i18n.money;
   const fs = useFontScale();
   const auto = useAutoCapture();
   const [offset, setOffset] = useState(0);
@@ -141,6 +147,9 @@ export default function Home() {
           }
           label={null}
           amount={money(folderTotal)}
+          hidden={hidden}
+          onToggleHide={() => dispatch({ type: 'setHideAmounts', on: !hidden })}
+          hideLabel={hidden ? t('hm.showAmounts') : t('hm.hideAmounts')}
           progress={limitNow ? folderTotal / limitNow : null}
           ringLabel={limitNow ? t('hm.ofBudget', { budget: money(limitNow), left: money(Math.max(0, limitNow - folderTotal)) }) : undefined}
           sub={limitNow ? (folderTotal > limitNow ? t('hm.overBudget', { amount: money(folderTotal - limitNow), budget: money(limitNow) }) : t('hm.ofBudget', { budget: money(limitNow), left: money(limitNow - folderTotal) })) : undefined}
@@ -202,10 +211,10 @@ export default function Home() {
         ) : (
           days.map((d) => (
             <View key={d.key} style={{ gap: space.md }}>
-              <SectionLabel right={<Text style={{ color: colors.textMuted, fontSize: fs(14) }}>−{money(d.sum)}</Text>}>{dayLabel(d.key)}</SectionLabel>
+              <SectionLabel right={<Text style={{ color: colors.textMuted, fontSize: fs(14) }}>{hidden ? money(d.sum) : `−${money(d.sum)}`}</Text>}>{dayLabel(d.key)}</SectionLabel>
               <ListGroup>
                 {d.items.map((e) => (
-                  <TxRow key={e.id} expense={e} />
+                  <TxRow key={e.id} expense={e} hidden={hidden} />
                 ))}
               </ListGroup>
             </View>
@@ -227,7 +236,9 @@ function MonthArrow({ icon, label, onPress }: { icon: 'chevronLeft' | 'chevronRi
 
 function SubscriptionsRow() {
   const { state } = useStore();
-  const { t, money } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const money = state.profile.hideAmounts ? hideMoney : i18n.money;
   const subs = useMemo(() => detectSubscriptions(state.expenses), [state.expenses]);
   if (!subs.length) return null;
   const monthly = subs.reduce((s, x) => s + x.monthly, 0);

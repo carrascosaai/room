@@ -176,7 +176,7 @@ export function openExpense(e: Expense) {
 }
 
 /** Una fila de gasto: icono de la carpeta, comercio, carpeta · hora, importe. */
-export function TxRow({ expense }: { expense: Expense }) {
+export function TxRow({ expense, hidden }: { expense: Expense; /** Modo discreto: sin cantidades. */ hidden?: boolean }) {
   const i18n = useI18n();
   const { state } = useStore();
   const fs = useFontScale();
@@ -185,12 +185,13 @@ export function TxRow({ expense }: { expense: Expense }) {
   const folder = i18n.t(`cat.${expense.category}`);
   const time = i18n.date(expense.date, { hour: '2-digit', minute: '2-digit' });
   const group = expense.groupId ? state.groups.find((g) => g.id === expense.groupId) : undefined;
-  const whose = !group && expense.whose ? (expense.whose === 'half' ? i18n.t('wh.halfTag', { amount: i18n.money(expense.amount) }) : i18n.t('wh.workTag')) : null;
+  const show = (c: number) => (hidden ? '••••' : i18n.money(c));
+  const whose = !group && expense.whose ? (expense.whose === 'half' ? i18n.t('wh.halfTag', { amount: show(expense.amount) }) : i18n.t('wh.workTag')) : null;
   const sub = [folder, group ? group.name : null, whose, time].filter(Boolean).join(' · ');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${expense.merchant}, ${i18n.money(amount)}, ${folder}`}
+      accessibilityLabel={hidden ? `${expense.merchant}, ${folder}` : `${expense.merchant}, ${i18n.money(amount)}, ${folder}`}
       onPress={() => openExpense(expense)}
       style={({ pressed }) => ({ backgroundColor: pressed ? colors.surfaceAlt : 'transparent' })}
     >
@@ -207,7 +208,7 @@ export function TxRow({ expense }: { expense: Expense }) {
           <Text numberOfLines={1} style={{ color: colors.text, fontSize: fs(16), fontWeight: '500' }}>{expense.merchant || folder}</Text>
           <Text numberOfLines={1} style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{sub}</Text>
         </View>
-        <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '600' }}>−{i18n.money(amount)}</Text>
+        <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '600' }}>{hidden ? '••••' : `−${i18n.money(amount)}`}</Text>
       </View>
     </Pressable>
   );

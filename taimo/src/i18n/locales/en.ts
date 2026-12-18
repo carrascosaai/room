@@ -1311,6 +1311,8 @@ const en = {
   hm: {
     foundTitle: { one: "Taimo found 1 thing in your favour", other: "Taimo found {count} things in your favour" },
     foundRecovered: "It has already helped you get back {amount}",
+    hideAmounts: "Hide amounts",
+    showAmounts: 'Show amounts',
     canSpend: "You can spend {amount} a day",
     daysLeft: { one: "{count} day", other: "{count} days" },
     setLimit: "Set a monthly limit and I'll tell you how much you can spend each day",

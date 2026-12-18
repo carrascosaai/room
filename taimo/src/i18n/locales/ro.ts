@@ -1286,6 +1286,8 @@ const ro: Translation = {
   hm: {
     foundTitle: { one: "Taimo a găsit 1 lucru în favoarea ta", other: "Taimo a găsit {count} lucruri în favoarea ta" },
     foundRecovered: "Te-a ajutat deja să recuperezi {amount}",
+    hideAmounts: "Ascunde sumele",
+    showAmounts: 'Arată sumele',
     canSpend: "Poți cheltui {amount} pe zi",
     daysLeft: { one: "{count} zi", other: "{count} zile" },
     setLimit: "Pune o limită lunară și îți spun cât poți cheltui în fiecare zi",

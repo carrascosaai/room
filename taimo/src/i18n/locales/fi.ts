@@ -1271,6 +1271,8 @@ const fi: Translation = {
   hm: {
     foundTitle: { one: "Taimo löysi 1 asian eduksesi", other: "Taimo löysi {count} asiaa eduksesi" },
     foundRecovered: "Se on jo auttanut sinua saamaan takaisin {amount}",
+    hideAmounts: "Piilota summat",
+    showAmounts: 'Näytä summat',
     canSpend: "Voit käyttää {amount} päivässä",
     daysLeft: { one: "{count} päivä", other: "{count} päivää" },
     setLimit: "Aseta kuukausiraja, niin kerron, paljonko voit käyttää päivässä",

@@ -1271,6 +1271,8 @@ const nb: Translation = {
   hm: {
     foundTitle: { one: "Taimo har funnet 1 ting i din favør", other: "Taimo har funnet {count} ting i din favør" },
     foundRecovered: "Den har allerede hjulpet deg å få tilbake {amount}",
+    hideAmounts: "Skjul beløp",
+    showAmounts: 'Vis beløp',
     canSpend: "Du kan bruke {amount} om dagen",
     daysLeft: { one: "{count} dag", other: "{count} dager" },
     setLimit: "Sett en månedsgrense, så sier jeg hvor mye du kan bruke hver dag",

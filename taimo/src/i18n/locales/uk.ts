@@ -1301,6 +1301,8 @@ const uk: Translation = {
   hm: {
     foundTitle: { one: "Taimo знайшов 1 річ на твою користь", other: "Taimo знайшов {count} речей на твою користь" },
     foundRecovered: "Він уже допоміг тобі повернути {amount}",
+    hideAmounts: "Сховати суми",
+    showAmounts: 'Показати суми',
     canSpend: "Можна витрачати {amount} на день",
     daysLeft: { one: "{count} день", other: "{count} днів" },
     setLimit: "Встанови місячний ліміт, і я скажу, скільки можна витрачати щодня",

@@ -1271,6 +1271,8 @@ const tr: Translation = {
   hm: {
     foundTitle: { one: "Taimo lehine 1 şey buldu", other: "Taimo lehine {count} şey buldu" },
     foundRecovered: "Şimdiden {amount} geri almana yardım etti",
+    hideAmounts: "Tutarları gizle",
+    showAmounts: 'Tutarları göster',
     canSpend: "Günde {amount} harcayabilirsin",
     daysLeft: { one: "{count} gün", other: "{count} gün" },
     setLimit: "Aylık bir limit koy, her gün ne kadar harcayabileceğini söyleyeyim",

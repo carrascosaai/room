@@ -1271,6 +1271,8 @@ const sv: Translation = {
   hm: {
     foundTitle: { one: "Taimo har hittat 1 sak till din fördel", other: "Taimo har hittat {count} saker till din fördel" },
     foundRecovered: "Den har redan hjälpt dig få tillbaka {amount}",
+    hideAmounts: "Dölj belopp",
+    showAmounts: 'Visa belopp',
     canSpend: "Du kan spendera {amount} om dagen",
     daysLeft: { one: "{count} dag", other: "{count} dagar" },
     setLimit: "Sätt en månadsgräns så säger jag hur mycket du kan spendera varje dag",

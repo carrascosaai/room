@@ -1301,6 +1301,8 @@ const pl: Translation = {
   hm: {
     foundTitle: { one: "Taimo znalazło 1 rzecz na twoją korzyść", other: "Taimo znalazło {count} rzeczy na twoją korzyść" },
     foundRecovered: "Pomogło ci już odzyskać {amount}",
+    hideAmounts: "Ukryj kwoty",
+    showAmounts: 'Pokaż kwoty',
     canSpend: "Możesz wydać {amount} dziennie",
     daysLeft: { one: "{count} dzień", other: "{count} dni" },
     setLimit: "Ustaw miesięczny limit, a powiem ci, ile możesz wydać każdego dnia",

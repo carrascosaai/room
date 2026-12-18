@@ -187,6 +187,8 @@ export interface Profile {
   nightly?: boolean;
   /** Modo sencillo: letra más grande y solo lo esencial (para quien quiere lo mínimo). */
   simple?: boolean;
+  /** Modo discreto: el inicio enseña «••••» en vez de las cantidades (por si alguien mira el móvil). */
+  hideAmounts?: boolean;
   /** «Antes de pagar, comprueba»: persona a la que llamar si algo huele a estafa. */
   trusted?: { name: string; phone: string };
   /** Apariencia: la del móvil, clara u oscura. */

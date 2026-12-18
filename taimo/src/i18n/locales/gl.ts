@@ -1271,6 +1271,8 @@ const gl: Translation = {
   hm: {
     foundTitle: { one: "Taimo atopou 1 cousa ao teu favor", other: "Taimo atopou {count} cousas ao teu favor" },
     foundRecovered: "Xa che axudou a recuperar {amount}",
+    hideAmounts: "Ocultar cantidades",
+    showAmounts: 'Amosar cantidades',
     canSpend: "Podes gastar {amount} ao día",
     daysLeft: { one: "{count} día", other: "{count} días" },
     setLimit: "Ponte un límite ao mes e dígoche canto podes gastar cada día",
