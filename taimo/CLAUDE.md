@@ -22,6 +22,12 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
     en Taimo», que cubre también la tarjeta física, online y apps.
   - **Probado en iPhone real con iOS 27 (17-12-2026):** la automatización «Al recibir una notificación de [BBVA, Revolut, Santander]» pasa el título y el texto completos del aviso (variable «Notificación»). Falta enlazarla a Taimo (necesita la app nativa: cuenta Apple Developer).
 - **Anuncios del banco no son pagos** (Fernando, 17-12-2026: «no quiero que cualquier notificación de dinero se apunte»). Solo se apunta un aviso que diga que ya has pagado (palabra de pago sin contar «tarjeta» suelta, «en COMERCIO» o importe en negativo); recompensas, ofertas, intereses, renovaciones, etc. van en `notPurchase`. Prueba: `tests/bank-ads.test.ts`.
+- **Revisión a fondo (18-12-2026)**, para no deshacerla:
+  - Duplicados: el mismo pago avisado por el banco y por Google Wallet/Apple Pay (apps distintas, menos de 45 min) cuenta una vez (`findDuplicate` en `capture.ts`). Android ignora el aviso «resumen» de grupo y el mismo aviso repetido en 10 min (`PendingStore.firstTime`).
+  - No son pagos: ofertas para aplazar o financiar, resúmenes («has gastado X € esta semana»), inversiones, cambio de divisa, recargas, movimientos a tu hucha, aviso de fraude, «te he pagado». Pruebas: `tests/notices-*.test.ts`.
+  - Carpetas: una palabra de `categorize.ts` solo cuenta como palabra entera o inicio de palabra (las de `WHOLE_WORD`, solo enteras) y gana la que sale antes en el nombre. Prueba: `tests/categorize-clashes.test.ts`.
+  - Nombres genéricos («Pago con tarjeta», «Bizum», nombres de carpeta…) no se aprenden ni mueven otros pagos (`genericMerchant.ts`).
+  - Datos guardados: en trozos si son grandes (`store/persist.ts`); si no se pueden leer, no se pisan y se guarda aparte (`RESCUE_KEY`); al cargar se limpian los gastos rotos. Lo que llega de otro móvil del grupo también se limpia (`cleanSnapshot` en `sync.ts`).
 - **«Paga tu parte»**
   - Quien paga enseña un QR; los demás lo abren en el navegador **sin instalar nada**, marcan lo suyo
     y le pagan con Bizum, IBAN, PayPal o Revolut.
