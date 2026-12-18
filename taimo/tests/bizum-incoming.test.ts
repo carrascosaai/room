@@ -88,4 +88,16 @@ describe('saldar la deuda del grupo con el Bizum', () => {
     s = reducer(s, { type: 'addIncoming', incoming: { id: 'i2', amount: 2500, from: 'Laura', date: at } });
     expect(s.incoming).toHaveLength(1);
   });
+  it('transferencias normales que te llegan', () => {
+    for (const [text, from] of [
+      ['Has recibido una transferencia de 25,00 € de LAURA GARCIA', 'LAURA GARCIA'],
+      ['Transferencia recibida de LAURA GARCIA por 25,00 €', 'LAURA GARCIA'],
+      ['Laura García te ha hecho una transferencia de 25 €', 'Laura García'],
+      ['Ingreso por transferencia de LAURA GARCIA 25,00 €', 'LAURA GARCIA'],
+      ['Transferencia inmediata recibida\n25,00 € de Laura García', 'Laura García'],
+      ['You received a transfer of €25.00 from Laura Garcia', 'Laura Garcia'],
+    ]) expect(parseIncoming({ text }, 'x'), text).toMatchObject({ amount: 2500, from });
+    expect(parseIncoming({ text: 'Transferencia emitida a LAURA GARCIA 25,00 €' }, 'x')).toBeNull();
+    expect(parseIncoming({ text: 'Has enviado una transferencia de 25 € a LAURA' }, 'x')).toBeNull();
+  });
 });
