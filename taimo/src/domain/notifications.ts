@@ -203,6 +203,7 @@ export interface ParseOptions {
  * Fecha que trae el propio aviso («Compra del 31/12 a las 23:50»). Solo se usa si
  * es de un día anterior a cuando llegó el aviso y como mucho de 7 días antes: así
  * una compra del 31 de diciembre avisada el 1 de enero cuenta en diciembre.
+ * (`findDate` es para texto pegado a mano: pide el año y no mira la hora.)
  */
 export function noticeDate(text: string, postedAt: string): string {
   const arrived = new Date(postedAt);
