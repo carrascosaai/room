@@ -1,5 +1,6 @@
 import { normalizeMerchant } from './categorize';
 import { detectSubscriptions, nextCharge } from './insights';
+import { accountName, findBalance } from './notifications';
 import type { AppState, Cents } from './types';
 
 /**
@@ -57,4 +58,34 @@ export function lowBalances(state: Pick<AppState, 'expenses' | 'accounts' | 'che
     out.push({ id, account, balance: b.amount, due: coming.reduce((sum, c) => sum + c.s.monthly, 0), date: first.toISOString(), names: coming.map((c) => c.s.merchant) });
   }
   return out;
+}
+
+/**
+ * Nuevo saldo de una cuenta tras un aviso que no es un pago (nómina, Bizum
+ * recibido, cajero). Si el aviso dice el saldo, ese; si no, el último conocido
+ * más (o menos) el importe. La cuenta del aviso («BBVA») vale para la única
+ * tarjeta de ese banco que conoces («BBVA ··1234»).
+ */
+export function balanceAfter(
+  accounts: AppState['accounts'],
+  bank: string | undefined,
+  text: string,
+  delta: Cents,
+  date: string,
+  home = 'EUR',
+): { account: string; amount: Cents } | null {
+  const name = accountName(bank, text);
+  if (!name) return null;
+  let account: string | undefined = accounts?.[name] ? name : undefined;
+  if (!account) {
+    const same = Object.keys(accounts ?? {}).filter((k) => k === name || k.toLowerCase().startsWith(`${name.toLowerCase()} ··`));
+    if (same.length === 1) account = same[0];
+  }
+  const said = findBalance(text, home);
+  if (said && said.currency === home) return { account: account ?? name, amount: said.amount };
+  const prev = account ? accounts?.[account]?.balance : undefined;
+  if (!account || !prev) return null;
+  // Más viejo que el saldo que ya sabes, o el mismo aviso repetido (el Atajo se dispara dos veces): no se toca.
+  if (new Date(date).getTime() - new Date(prev.date).getTime() < 10 * 60_000) return null;
+  return { account, amount: prev.amount + delta };
 }

@@ -9,7 +9,8 @@ import { budgetCrossings } from '@/domain/insights';
 import { parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
-import { parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
+import { PAYMENT_APPS, parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
+import { balanceAfter } from '@/domain/lowBalance';
 import { discreetI18n, type I18n } from '@/i18n';
 import { notifyNow } from '@/notifications/local';
 import { expenseFromCapture, newId, reducer, useStore } from '@/store/store';
@@ -20,6 +21,11 @@ import { purchaseMessage } from '@/ui/messages';
  * cerrado: en iPhone los deja la acción "Log payment in Taimo" de Atajos, en
  * Android el lector de notificaciones. Se ejecuta al abrir la app y al volver.
  */
+/** Nombre del banco de un aviso de Android (como en «Tus cuentas»). */
+function androidBank(item: { package?: string; title?: string }): string | undefined {
+  return (item.package && PAYMENT_APPS[item.package]) || item.title?.trim().slice(0, 32) || undefined;
+}
+
 export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => void) {
   const defaultMerchant = i18n.t('capture.defaultMerchant');
   const { state, dispatch } = useStore();
@@ -32,6 +38,14 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
     const before = stateRef.current;
     let current = before;
     let added = 0;
+    // Nómina, Bizum recibido o cajero: el saldo de esa cuenta cambia aunque no sea un pago.
+    const bump = (bank: string | undefined, text: string, delta: number, date: string) => {
+      const r = balanceAfter(current.accounts, bank, text, delta, date, current.profile.currency);
+      if (!r) return;
+      const action = { type: 'setAccountBalance', account: r.account, amount: r.amount, date } as const;
+      dispatch(action);
+      current = reducer(current, action);
+    };
     for (const item of items) {
       const kind = pendingKind(item, Platform.OS);
       // Siri: «50 euros en comida» (sobre todo pagos en efectivo).
@@ -58,6 +72,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
           const action = { type: 'addIncoming', incoming: inc } as const;
           dispatch(action);
           current = reducer(current, action);
+          bump(androidBank(item), `${item.title ?? ''}\n${item.text ?? ''}`, inc.amount, inc.date);
         }
         continue;
       }
@@ -68,12 +83,15 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
           const action = { type: 'setSalary', salary: pay } as const;
           dispatch(action);
           current = reducer(current, action);
+          bump(androidBank(item), `${item.title ?? ''}\n${item.text ?? ''}`, pay.amount, pay.date);
         }
         continue;
       }
       // Dinero sacado del cajero: al monedero, solo si ya usas el monedero de efectivo.
       if (kind === 'cash') {
-        const w = current.cash ? parseCashWithdrawal(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency) : null;
+        const got = parseCashWithdrawal(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency);
+        if (got) bump(androidBank(item), `${item.title ?? ''}\n${item.text ?? ''}`, -got.amount, got.date);
+        const w = current.cash ? got : null;
         if (w) {
           const action = { type: 'cashWithdraw', id: newId(), amount: w.amount, date: w.date } as const;
           dispatch(action);
@@ -98,12 +116,15 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
             const action = { type: 'setSalary', salary: pay } as const;
             dispatch(action);
             current = reducer(current, action);
+            bump(item.app, raw.text, pay.amount, pay.date);
             continue;
           }
           const inc = parseIncoming(raw, newId());
-          const w0 = inc || !current.cash ? null : parseCashWithdrawal(raw, current.profile.currency);
+          const w0 = inc ? null : parseCashWithdrawal(raw, current.profile.currency);
           // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
-          const w = w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;
+          const w = current.cash && w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;
+          if (inc) bump(item.app, raw.text, inc.amount, inc.date);
+          else if (w0 && (!current.cash || w)) bump(item.app, raw.text, -w0.amount, w0.date);
           const action = inc ? ({ type: 'addIncoming', incoming: inc } as const) : w ? ({ type: 'cashWithdraw', id: newId(), amount: w.amount, date: w.date } as const) : null;
           if (action) {
             dispatch(action);
@@ -139,6 +160,13 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
       dispatch(action);
       current = reducer(current, action);
       added++;
+      // Sin saldo en el aviso: se resta el pago del último saldo conocido de esa cuenta.
+      const known = payload.account ? current.accounts?.[payload.account]?.balance : undefined;
+      if (payload.balance === undefined && known && payload.account && (payload.currency ?? current.profile.currency) === current.profile.currency && new Date(known.date).getTime() < new Date(expense.date).getTime()) {
+        const b = { type: 'setAccountBalance', account: payload.account, amount: known.amount - payload.amount, date: expense.date } as const;
+        dispatch(b);
+        current = reducer(current, b);
+      }
     }
     if (added === 0) return;
     onCaptured?.(added);

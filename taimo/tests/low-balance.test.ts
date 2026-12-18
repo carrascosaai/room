@@ -32,3 +32,21 @@ describe('Saldo que no llega para los cobros que vienen', () => {
     expect(lowBalances({ expenses, accounts: { 'BBVA ··1234': { balance: { amount: 2000, date: '2026-12-18T07:23:00' } } } }, today)).toEqual([]);
   });
 });
+
+import { balanceAfter } from '../src/domain/lowBalance';
+
+describe('El saldo también cambia con la nómina, un Bizum recibido o el cajero', () => {
+  const accounts = { 'BBVA ··1234': { balance: { amount: 2000, date: '2026-12-18T08:00:00.000Z' } } };
+  it('suma lo recibido a la única tarjeta de ese banco', () => {
+    expect(balanceAfter(accounts, 'BBVA', 'Has recibido tu nómina de 1.850,00 €', 185000, '2026-12-19T08:00:00.000Z')).toEqual({ account: 'BBVA ··1234', amount: 187000 });
+    expect(balanceAfter(accounts, 'BBVA', 'Retirada de efectivo de 50 € en cajero', -5000, '2026-12-19T08:00:00.000Z')).toEqual({ account: 'BBVA ··1234', amount: -3000 });
+  });
+  it('si el aviso dice el saldo, manda el aviso', () => {
+    expect(balanceAfter(accounts, 'BBVA', 'Ingreso de nómina 1.850,00 €. Saldo disponible: 2.100,00 €', 185000, '2026-12-19T08:00:00.000Z')).toEqual({ account: 'BBVA ··1234', amount: 210000 });
+  });
+  it('no toca nada si no sabe la cuenta, si es más viejo o si es el mismo aviso repetido', () => {
+    expect(balanceAfter(accounts, 'Santander', 'Has recibido tu nómina de 1.850,00 €', 185000, '2026-12-19T08:00:00.000Z')).toBeNull();
+    expect(balanceAfter(accounts, 'BBVA', 'Has recibido tu nómina de 1.850,00 €', 185000, '2026-12-17T08:00:00.000Z')).toBeNull();
+    expect(balanceAfter(accounts, 'BBVA', 'Has recibido tu nómina de 1.850,00 €', 185000, '2026-12-18T08:05:00.000Z')).toBeNull();
+  });
+});
