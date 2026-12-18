@@ -32,6 +32,10 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - SMS y apps que no son de banco: además de palabra de pago y «tarjeta», el aviso tiene que traer algo que solo pone un banco (`cardDigits`: «*1234», «terminada en 1234», Apple Pay… o el comercio en mayúsculas). Un SMS de un amigo «he pagado la cena con la tarjeta» no se apunta. Prueba: `tests/notices-sms.test.ts`.
   - Carpetas: una palabra de `categorize.ts` solo cuenta como palabra entera o inicio de palabra (las de `WHOLE_WORD`, solo enteras) y gana la que sale antes en el nombre. Prueba: `tests/categorize-clashes.test.ts`.
   - Nombres genéricos («Pago con tarjeta», «Bizum», nombres de carpeta…) no se aprenden ni mueven otros pagos (`genericMerchant.ts`).
+  - Devoluciones («te han devuelto…»), «¿Has hecho tú esta compra?» y operaciones denegadas o anuladas no son gastos: `tests/notices-refunds.test.ts`.
+  - Comprobar estafas (`scam.ts`): multas falsas de la DGT, devoluciones falsas de Hacienda y «introduzca su tarjeta» son alarma alta; un aviso de envío normal («tu pedido llega mañana») no. Prueba: `tests/scam-es.test.ts`.
+  - Modo discreto: el ojo de la tarjeta del mes oculta las cantidades del inicio y del widget (`profile.hideAmounts`).
+  - Comercios: unas 2000 marcas y abreviaturas del extracto («REST.», «CAFET.»). Prueba: `tests/merchants-more.test.ts`.
   - Datos guardados: en trozos si son grandes (`store/persist.ts`); si no se pueden leer, no se pisan y se guarda aparte (`RESCUE_KEY`); al cargar se limpian los gastos rotos. Lo que llega de otro móvil del grupo también se limpia (`cleanSnapshot` en `sync.ts`).
 - **«Paga tu parte»**
   - Quien paga enseña un QR; los demás lo abren en el navegador **sin instalar nada**, marcan lo suyo
@@ -67,7 +71,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
     notificaciones bloqueado («ajuste restringido»). La app explica cómo desbloquearlo:
     Ajustes → Apps → Taimo → ⋮ → «Permitir ajustes restringidos».
   - La solución buena es la prueba interna de Google Play.
-- **Pruebas:** `npx vitest run` (unos 1750 tests) y `npx tsc --noEmit`, siempre antes de subir.
+- **Pruebas:** `npx vitest run` (unos 1840 tests) y `npx tsc --noEmit`, siempre antes de subir.
 - **Textos:** 20 idiomas en `src/i18n/locales/*.ts` (`en.ts` es la base de tipos). Cualquier texto nuevo va en los 20.
 
 ## Diseño y estructura (dic. 2026)
