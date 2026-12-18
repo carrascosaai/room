@@ -18,9 +18,18 @@ export function homeOf(state: Partial<Pick<AppState, 'profile' | 'fx'>>): HomeCu
 
 /** Mes en formato "2026-10". */
 export function monthKey(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  if (typeof date !== 'string') return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  // Se llama miles de veces por pantalla con las mismas fechas: se recuerda el resultado.
+  let key = MONTH_CACHE.get(date);
+  if (key === undefined) {
+    if (MONTH_CACHE.size > 50_000) MONTH_CACHE.clear();
+    const d = new Date(date);
+    key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    MONTH_CACHE.set(date, key);
+  }
+  return key;
 }
+const MONTH_CACHE = new Map<string, string>();
 
 export function daysInMonth(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();

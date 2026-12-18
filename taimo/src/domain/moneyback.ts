@@ -91,7 +91,13 @@ const VARIABLE_BILLS = ['iberdrola', 'endesa', 'naturgy', 'holaluz', 'repsol', '
 const YEARLY_FROM = 3000;
 
 /** Palabra entera (o varias seguidas): «cos» no casa con «cosmetics», ni «swiss» con «swissotel». */
-const has = (key: string, words: string[]) => words.some((w) => ` ${key} `.includes(` ${w.trim()} `));
+const PADDED = new WeakMap<string[], string[]>();
+function has(key: string, words: string[]): boolean {
+  let padded = PADDED.get(words);
+  if (!padded) PADDED.set(words, (padded = words.map((w) => ` ${w.trim()} `)));
+  const k = ` ${key} `;
+  return padded.some((w) => k.includes(w));
+}
 
 function returnDays(key: string): number | null {
   for (const [shops, days] of RETURN_DAYS) if (has(key, shops)) return days;
@@ -126,11 +132,19 @@ function doubles(expenses: Expense[], since: number): MoneyBack[] {
 function subscriptionAlerts(expenses: Expense[], today: Date): MoneyBack[] {
   const out: MoneyBack[] = [];
   const personal = expenses.filter((e) => !e.groupId && e.amount > 0);
+  // Cada comercio se limpia una sola vez (con años de gastos, hacerlo en cada vuelta se notaba).
+  const byKey = new Map<string, Expense[]>();
+  for (const e of personal) {
+    const k = normalizeMerchant(e.merchant);
+    const list = byKey.get(k);
+    if (list) list.push(e);
+    else byKey.set(k, [e]);
+  }
   for (const sub of detectSubscriptions(personal, today)) {
     const key = normalizeMerchant(sub.merchant);
     // Luz, agua, teléfono…: cambian cada mes, no es una subida.
     if (sub.category === 'casa' || has(key, VARIABLE_BILLS)) continue;
-    const charges = personal.filter((e) => normalizeMerchant(e.merchant) === key).sort((a, b) => a.date.localeCompare(b.date));
+    const charges = [...(byKey.get(key) ?? [])].sort((a, b) => a.date.localeCompare(b.date));
     const last = charges[charges.length - 1];
     const before = charges.slice(0, -1).map((e) => e.amount);
     const prev = before[before.length - 1];
@@ -141,11 +155,6 @@ function subscriptionAlerts(expenses: Expense[], today: Date): MoneyBack[] {
   }
   // Primer cargo de algo que parece una suscripción, en los últimos 10 días.
   const recent = today.getTime() - 10 * DAY;
-  const byKey = new Map<string, Expense[]>();
-  for (const e of personal) {
-    const k = normalizeMerchant(e.merchant);
-    byKey.set(k, [...(byKey.get(k) ?? []), e]);
-  }
   for (const [k, list] of byKey) {
     if (list.length !== 1) continue;
     const e = list[0];
@@ -207,6 +216,9 @@ const TAX_WORDS: [TaxKind, string[]][] = [
   ['taxSport', ['gimnasio', 'gym', 'basic fit', 'mcfit', 'altafit', 'go fit', 'anytime fitness', 'synergym', 'vivagym', 'holmes place', 'metropolitan', 'fitness park', 'crossfit', 'polideportivo', 'piscina municipal', 'club de tenis', 'padel', 'snap fitness', 'dir']],
   ['taxRent', ['alquiler', 'arrendamiento', 'arrendador', 'renta piso', 'casero']],
 ];
+// Se limpian una vez (tildes, mayúsculas) para compararlas con el comercio ya limpio.
+for (const entry of TAX_WORDS) entry[1] = entry[1].map(normalizeMerchant);
+
 /** Gastos de menos de esto en el año no merecen aviso (salvo donativos, que siempre suman). */
 const TAX_MIN = 5000;
 
@@ -223,7 +235,7 @@ function taxKindOf(e: Expense): TaxKind | null {
   const key = normalizeMerchant(`${e.merchant} ${e.note ?? ''}`);
   for (const [kind, words] of TAX_WORDS) {
     if (kind === 'taxRent' && e.category !== 'casa') continue;
-    if (has(key, words.map(normalizeMerchant))) return kind;
+    if (has(key, words)) return kind;
   }
   return null;
 }
