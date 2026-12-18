@@ -25,3 +25,14 @@ describe('más comercios de España', () => {
   ];
   for (const [m, cat] of untouched) it(`${m} sigue en ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Así salen muchos comercios en el aviso de la tarjeta: abreviados y con prefijos de TPV.
+describe('nombres abreviados del extracto', () => {
+  const cases: [string, string][] = [
+    ['REST. CASA PEPE', 'comer'], ['CAFET. LUNA', 'comer'], ['CERVEC. EL GRIFO', 'comer'], ['PANAD. LA ESPIGA', 'comer'],
+    ['FRUT. MARI', 'super'], ['CARNIC. JOSE', 'super'], ['ALIM. HERMANOS', 'super'],
+    ['PELUQ. ANA', 'compras'], ['FERRET. LOPEZ', 'casa'], ['SEUR', 'compras'], ['HBOMAX', 'suscripciones'],
+    ['SUMUP *BAR PACO', 'comer'], ['UBER *EATS', 'comer'], ['UBER *TRIP', 'transporte'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
