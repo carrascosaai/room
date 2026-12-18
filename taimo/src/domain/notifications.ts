@@ -146,6 +146,8 @@ function cleanName(c: string | undefined): string | undefined {
   const afterLabel = c.includes(':') ? c.slice(c.lastIndexOf(':') + 1) : c;
   const out = (afterLabel.trim() ? afterLabel : c)
     .replace(/\s*\((?:[A-Z]{2,3})\)\s*$/u, '')
+    // «AMAZON.COM (23,10 €)»: el importe convertido entre paréntesis no es parte del nombre.
+    .replace(/\s*\(\s*[\d\p{Sc}][^)]*\)?\s*$/u, '')
     .replace(/[\s:;,.\-–·|]+$/u, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
