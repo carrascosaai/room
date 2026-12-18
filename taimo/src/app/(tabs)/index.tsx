@@ -10,6 +10,7 @@ import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
 import { findMoneyBack, foundTotal } from '@/domain/moneyback';
 import { incomingMatch, sinceSalary } from '@/domain/incoming';
+import { lowBalances } from '@/domain/lowBalance';
 import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
@@ -188,6 +189,7 @@ export default function Home() {
           />
         ) : null}
 
+        {offset === 0 && !folder ? <LowBalanceCard /> : null}
         {offset === 0 && !folder ? <TransferCheck /> : null}
         {offset === 0 && !folder ? <IncomingCheck /> : null}
 
@@ -248,6 +250,36 @@ function MonthArrow({ icon, label, onPress }: { icon: 'chevronLeft' | 'chevronRi
 }
 
 /** «¿Has comprobado este Bizum?»: mucho dinero a alguien a quien nunca habías pagado. */
+/** «Revolut: no te llega para lo que viene» (saldo del último aviso frente a los cobros fijos de esa cuenta). */
+function LowBalanceCard() {
+  const { state, dispatch } = useStore();
+  const i18n = useI18n();
+  const fs = useFontScale();
+  const low = useMemo(() => lowBalances(state)[0], [state.expenses, state.accounts, state.checkedTransfers]);
+  if (!low) return null;
+  const money = state.profile.hideAmounts ? () => '••••' : i18n.money;
+  return (
+    <View style={{ padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${colors.warning}66` }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: `${colors.warning}22`, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="wallet" size={20} color={colors.warning} />
+        </View>
+        <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>{i18n.t('hm.lowTitle', { account: low.account })}</Text>
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>
+        {i18n.t('hm.lowBody', { balance: money(low.balance), date: i18n.date(low.date, { day: 'numeric', month: 'long' }), names: low.names.join(', '), due: money(low.due) })}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => dispatch({ type: 'checkTransfer', id: low.id })}
+        style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+      >
+        <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.lowOk')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function TransferCheck() {
   const { state, dispatch } = useStore();
   const i18n = useI18n();
