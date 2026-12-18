@@ -129,11 +129,13 @@ export function findMoney(text: string, home = 'EUR'): Money | null {
 
 // "en MERCADONA", "at Starbucks", "chez Carrefour", "bei REWE", "presso Esselunga", "em Pingo Doce", "bij Albert Heijn"…
 const AT_MERCHANT =
-  /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu;
+  /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|coa|cunha|amb|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu;
 // "Starbucks · 4,50 €" / "MERCADONA - 12,40 €"
 const DASH_MERCHANT = /^([^\n·|]+?)\s*[·|–-]\s*(?=\S*\d)/mu;
 // Bizum y recibos: "… a Lucía", "… de ENDESA", "… to Pret" (con mayúscula, para no coger "de 12 €").
-const TO_MERCHANT = /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|\s+(?:con|por|vía|via|with|using|by)\b|$)/gmu;
+const TO_MERCHANT = /(?:^|\s)(?:a|de|to|from|à|an|von)\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|\s+(?:con|coa|amb|por|vía|via|with|using|by)\b|$)/gmu;
+// Euskera: «EROSKI-n», «BAR TXIKI-an» (el comercio en mayúsculas con la terminación «-n»).
+const BASQUE_MERCHANT = /(?:^|\s)(\p{Lu}[\p{Lu}\d&'’. ]{1,40}?)-(?:n|an|en|ean)(?=[\s.,;:!]|$)/gu;
 // «Destinatario: Lucía», «Beneficiario: ENDESA», «Recipient: Tom».
 const LABEL_MERCHANT = /(?:destinatari[oa]|beneficiari[oa]|comercio|recipient|payee|empfänger|bénéficiaire)\s*:\s*([^\n.,;]{2,40})/iu;
 /** «terminada en 1234 en BAR PEPE»: si un trozo no vale, se prueba con lo que va tras el último «en». */
@@ -183,7 +185,7 @@ function extractMerchant(title: string, text: string, raw: string): string | nul
     if (before && isName(before)) return before.slice(0, 48);
   }
   // «a Lucía», «de ENDESA»: solo en el texto (el título suele ser el banco, «Caja de Ingenieros»).
-  const to = firstName(LABEL_MERCHANT, text) ?? firstName(TO_MERCHANT, text.replace(raw, ' '));
+  const to = firstName(LABEL_MERCHANT, text) ?? firstName(TO_MERCHANT, text.replace(raw, ' ')) ?? firstName(BASQUE_MERCHANT, text);
   if (to) return to;
   // En Google Wallet el título suele ser el comercio y el texto el importe.
   const t = title.trim();
