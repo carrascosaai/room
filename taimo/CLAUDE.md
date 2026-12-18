@@ -37,6 +37,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - Modo discreto: el ojo de la tarjeta del mes oculta las cantidades del inicio y del widget (`profile.hideAmounts`).
   - Bizum grande (100 € o más) enviado a alguien a quien nunca habías pagado: el inicio pregunta «¿Lo has comprobado?» (`transfersToCheck` en `scam.ts`, `expense.bizum`).
   - Bizum recibidos: Android los guarda aparte (`kind: "incoming"`, regla `incoming` del JSON) y nunca son gastos. Si el nombre encaja con alguien que te debe en un grupo, el inicio propone marcarlo como pagado (`src/domain/incoming.ts`). Prueba: `tests/bizum-incoming.test.ts`.
+  - Cajero → monedero: en Android, un aviso del banco de retirada en cajero (regla `atm`, sin comisiones ni denegadas: `atmNot`) se guarda aparte (`kind: "cash"`, `parseCashWithdrawal` en `incoming.ts`) y, si usas el monedero de efectivo, se suma solo. Nunca es un gasto. Prueba: `tests/atm-wallet.test.ts`.
   - Comercios: unas 2000 marcas y abreviaturas del extracto («REST.», «CAFET.»). Prueba: `tests/merchants-more.test.ts`.
   - Datos guardados: en trozos si son grandes (`store/persist.ts`); si no se pueden leer, no se pisan y se guarda aparte (`RESCUE_KEY`); al cargar se limpian los gastos rotos. Lo que llega de otro móvil del grupo también se limpia (`cleanSnapshot` en `sync.ts`).
 - **«Paga tu parte»**
