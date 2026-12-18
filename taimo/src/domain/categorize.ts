@@ -61,6 +61,12 @@ export function categorize(
   if (learned[key]) return learned[key];
   const short = merchantKey(merchant);
   if (learned[short]) return learned[short];
+  // «BAR PACO VALENCIA» cuando ya sabías que «BAR PACO» es Comer: vale el nombre más largo que lo empieza.
+  let prefix = '';
+  for (const k in learned) {
+    if (k.length >= 5 && k.length > prefix.length && short.startsWith(`${k} `)) prefix = k;
+  }
+  if (prefix) return learned[prefix];
   // Espacios alrededor para que palabras cortas ("bar ", "dia ") no coincidan
   // dentro de otras ("barcelona", "diario"). Las largas valen también al principio
   // de una palabra («SUPERMERCADOSDEZA», «MERCADONAVALENCIA»), pero nunca en medio:
