@@ -24,6 +24,7 @@ const ICON: Record<MoneyBack['kind'], IconName> = {
   returnWindow: 'bag',
   flight: 'plane',
   warranty: 'check',
+  bankFee: 'card',
   taxDonation: 'heart',
   taxNursery: 'baby',
   taxSchool: 'graduation',
@@ -130,6 +131,12 @@ export default function Devuelve() {
                 <>
                   <Button label={t('back.howCancel')} onPress={() => search(t('back.searchCancel', { merchant: m.merchant }))} />
                   <Button label={plain(t('back.cancelled'))} variant="secondary" onPress={() => recovered(m)} />
+                </>
+              ) : null}
+              {m.kind === 'bankFee' ? (
+                <>
+                  <Button label={t('back.howClaim')} onPress={() => search(t('back.searchFee', { merchant: m.merchant }))} />
+                  <Button label={plain(t('back.feeBack'))} variant="secondary" onPress={() => recovered(m)} />
                 </>
               ) : null}
               {m.kind === 'returnWindow' ? <Button label={plain(t('back.returned'))} variant="secondary" onPress={() => recovered(m)} /> : null}

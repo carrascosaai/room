@@ -8,7 +8,7 @@ import type { AppState, Cents, Expense } from './types';
  * Taimo ya ve (pagos y tickets); no se manda nada a ningún sitio.
  */
 export type TaxKind = 'taxDonation' | 'taxNursery' | 'taxSchool' | 'taxSport' | 'taxRent';
-export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | TaxKind;
+export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | 'bankFee' | TaxKind;
 
 export interface MoneyBack {
   /** Estable entre aperturas (para poder descartarlo o marcarlo como recuperado). */
@@ -256,9 +256,29 @@ function taxHints(expenses: Expense[], today: Date): MoneyBack[] {
   return out;
 }
 
+/** Comisiones del banco: mantenimiento, tarjeta, descubierto, cajero, transferencias… */
+const FEE = /\b(?:comision(?:es)?(?! obreras)|cuota (?:de )?(?:mantenimiento|tarjeta|anual|de la tarjeta)|mantenimiento (?:de )?(?:la )?cuenta|gastos (?:de )?mantenimiento|descubierto|intereses (?:de )?descubierto|reclamacion (?:de )?(?:posiciones )?deudoras?|bank fee|account fee|maintenance fee|overdraft|kontofuhrung|frais (?:de )?tenue)\b/;
+
+/**
+ * Lo que tu banco te ha cobrado en comisiones en los últimos 12 meses (si hay
+ * alguna en los últimos 60 días). Muchos bancos las devuelven si lo pides, y hay
+ * cuentas sin comisiones. Un solo aviso por año.
+ */
+export function bankFees(expenses: Expense[], today: Date = new Date()): MoneyBack[] {
+  const from = isoDay(new Date(today.getTime() - 365 * DAY));
+  const recent = isoDay(new Date(today.getTime() - 60 * DAY));
+  const to = isoDay(today);
+  const fees = expenses.filter((e) => e.amount > 0 && e.date.slice(0, 10) >= from && e.date.slice(0, 10) <= to && FEE.test(normalizeMerchant(`${e.merchant} ${e.note ?? ''}`)));
+  if (!fees.length) return [];
+  const last = fees.reduce((a, b) => (b.date > a.date ? b : a));
+  if (last.date.slice(0, 10) < recent) return [];
+  const total = fees.reduce((s, e) => s + e.amount, 0);
+  return [{ id: `fee-${today.getFullYear()}`, kind: 'bankFee', merchant: last.merchant, amount: total, expenseId: last.id }];
+}
+
 export const isTaxKind = (k: MoneyBackKind): k is TaxKind => k.startsWith('tax');
 
-const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
+const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, bankFee: 4, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
 
 /** Todo lo que Taimo ha encontrado, lo más urgente primero. Quita lo descartado y lo ya recuperado. */
 export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: MoneyBackState }, today: Date = new Date(), opts: { spain?: boolean } = {}): MoneyBack[] {
@@ -267,6 +287,7 @@ export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: 
     ...doubles(state.expenses, today.getTime() - 60 * DAY),
     ...subscriptionAlerts(state.expenses, today),
     ...purchases(state.expenses, today),
+    ...bankFees(state.expenses, today),
     ...(opts.spain ? taxHints(state.expenses, today) : []),
   ];
   return all
