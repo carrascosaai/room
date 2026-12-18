@@ -1301,6 +1301,7 @@ const ro: Translation = {
     bizumInBody: "Este datoria din „{group}”? Dacă da, o marcăm ca plătită.",
     bizumInYes: "Da, e plătită",
     bizumInNo: "Nu",
+    sinceSalary: "De la salariul din {date}: ai cheltuit {amount}",
     canSpend: "Poți cheltui {amount} pe zi",
     daysLeft: { one: "{count} zi", other: "{count} zile" },
     setLimit: "Pune o limită lunară și îți spun cât poți cheltui în fiecare zi",

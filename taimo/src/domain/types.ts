@@ -246,6 +246,8 @@ export interface AppState {
   checkedTransfers?: string[];
   /** Bizum que te han mandado (para marcar pagada una deuda de grupo). Se borran a los 30 días. */
   incoming?: import('./incoming').IncomingTransfer[];
+  /** La última nómina que ha avisado el banco (importe y fecha). */
+  salary?: import('./incoming').Salary;
   /** Monedero de efectivo: lo sacado del cajero y el último recuento. */
   cash?: import('./cash').CashWallet;
   /**

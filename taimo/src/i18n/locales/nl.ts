@@ -1286,6 +1286,7 @@ const nl: Translation = {
     bizumInBody: "Is dit wat je tegoed had in ‘{group}’? Dan zetten we het op betaald.",
     bizumInYes: "Ja, betaald",
     bizumInNo: "Nee",
+    sinceSalary: "Sinds je salaris op {date}: {amount} uitgegeven",
     canSpend: "Je kunt {amount} per dag uitgeven",
     daysLeft: { one: "{count} dag", other: "{count} dagen" },
     setLimit: "Stel een maandlimiet in en ik vertel je hoeveel je per dag kunt uitgeven",

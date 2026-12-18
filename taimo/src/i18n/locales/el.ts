@@ -1286,6 +1286,7 @@ const el: Translation = {
     bizumInBody: "Είναι αυτό που σου χρωστούσε στο «{group}»; Αν ναι, το σημειώνουμε ως πληρωμένο.",
     bizumInYes: "Ναι, πληρώθηκε",
     bizumInNo: "Όχι",
+    sinceSalary: "Από τον μισθό στις {date}: ξόδεψες {amount}",
     canSpend: "Μπορείς να ξοδεύεις {amount} τη μέρα",
     daysLeft: { one: "{count} μέρα", other: "{count} μέρες" },
     setLimit: "Βάλε ένα μηνιαίο όριο και θα σου λέω πόσα μπορείς να ξοδεύεις κάθε μέρα",

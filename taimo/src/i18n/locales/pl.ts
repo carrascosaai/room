@@ -1316,6 +1316,7 @@ const pl: Translation = {
     bizumInBody: "Czy to dług z grupy „{group}”? Jeśli tak, oznaczymy go jako spłacony.",
     bizumInYes: "Tak, spłacone",
     bizumInNo: "Nie",
+    sinceSalary: "Od wypłaty {date}: wydano {amount}",
     canSpend: "Możesz wydać {amount} dziennie",
     daysLeft: { one: "{count} dzień", other: "{count} dni" },
     setLimit: "Ustaw miesięczny limit, a powiem ci, ile możesz wydać każdego dnia",

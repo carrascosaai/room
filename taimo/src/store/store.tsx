@@ -9,7 +9,7 @@ import { eventForAction } from '@/domain/betaEvents';
 import { rebaseKid, sanitizeKids, type Kid, type KidMove } from '@/domain/allowance';
 import { restoredState } from '@/domain/backup';
 import { adjusted, withWithdrawal, type CashWallet } from '@/domain/cash';
-import { addIncoming, MAX_INCOMING, type IncomingTransfer } from '@/domain/incoming';
+import { addIncoming, MAX_INCOMING, type IncomingTransfer, type Salary } from '@/domain/incoming';
 import { findDuplicate, type CapturePayload } from '@/domain/capture';
 import type { Challenge } from '@/domain/challenges';
 import type { Wish } from '@/domain/habits';
@@ -95,6 +95,7 @@ export type Action =
   | { type: 'checkTransfer'; id: string }
   /** Bizum recibido (aviso del banco). */
   | { type: 'addIncoming'; incoming: IncomingTransfer }
+  | { type: 'setSalary'; salary: Salary }
   | { type: 'setTrusted'; trusted?: { name: string; phone: string } }
   | { type: 'moneyBackDismiss'; id: string }
   | { type: 'moneyBackRecovered'; id: string; amount: Cents }
@@ -199,6 +200,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, profile: { ...state.profile, simple: action.on } };
     case 'addIncoming':
       return { ...state, incoming: addIncoming(state.incoming, action.incoming) };
+    case 'setSalary':
+      // Solo la más reciente (un aviso viejo que llega tarde no pisa la nueva).
+      if (!(action.salary.amount > 0) || (state.salary && state.salary.date >= action.salary.date)) return state;
+      return { ...state, salary: action.salary };
     case 'checkTransfer':
       return { ...state, checkedTransfers: [...(state.checkedTransfers ?? []).filter((x) => x !== action.id), action.id].slice(-200) };
     case 'setHideAmounts':
@@ -539,6 +544,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
     kids: sanitizeKids(s.kids),
+    salary: s.salary && Number.isInteger(s.salary.amount) && s.salary.amount > 0 && typeof s.salary.date === 'string' && !Number.isNaN(new Date(s.salary.date).getTime()) ? { amount: s.salary.amount, date: s.salary.date } : undefined,
     incoming: Array.isArray(s.incoming) ? s.incoming.filter((x) => x && typeof x.id === 'string' && typeof x.from === 'string' && Number.isInteger(x.amount) && x.amount > 0 && typeof x.date === 'string').slice(-MAX_INCOMING) : undefined,
     checkedTransfers: Array.isArray(s.checkedTransfers) ? s.checkedTransfers.filter((x) => typeof x === 'string').slice(-200) : undefined,
     folders,

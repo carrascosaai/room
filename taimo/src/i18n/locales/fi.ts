@@ -1286,6 +1286,7 @@ const fi: Translation = {
     bizumInBody: "Onko se, mitä hän oli velkaa ryhmässä ”{group}”? Jos on, merkitään maksetuksi.",
     bizumInYes: "Kyllä, maksettu",
     bizumInNo: "Ei",
+    sinceSalary: "Palkasta {date} lähtien: {amount} käytetty",
     canSpend: "Voit käyttää {amount} päivässä",
     daysLeft: { one: "{count} päivä", other: "{count} päivää" },
     setLimit: "Aseta kuukausiraja, niin kerron, paljonko voit käyttää päivässä",

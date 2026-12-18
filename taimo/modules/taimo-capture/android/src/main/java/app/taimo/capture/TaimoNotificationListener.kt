@@ -79,6 +79,14 @@ class TaimoNotificationListener : NotificationListenerService() {
         }
         return
       }
+      // La nómina: no es un gasto; Taimo enseña lo gastado desde que cobraste.
+      if (rules.salaryIn(sbn.packageName, ignored, title, text) != null) {
+        if (PendingStore.firstTime(this, "pay|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
+          item.put("kind", "salary")
+          PendingStore.append(this, item)
+        }
+        return
+      }
       // Dinero sacado del cajero: va al monedero de efectivo (si lo usas), no es un gasto.
       if (rules.cashWithdrawal(sbn.packageName, ignored, title, text) != null) {
         if (PendingStore.firstTime(this, "atm|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {

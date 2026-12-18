@@ -1286,6 +1286,7 @@ const de: Translation = {
     bizumInBody: "Ist das, was er dir in „{group}“ schuldete? Dann markieren wir es als bezahlt.",
     bizumInYes: "Ja, bezahlt",
     bizumInNo: "Nein",
+    sinceSalary: "Seit dem Gehalt am {date}: {amount} ausgegeben",
     canSpend: "Du kannst {amount} pro Tag ausgeben",
     daysLeft: { one: "{count} Tag", other: "{count} Tage" },
     setLimit: "Leg ein Monatslimit fest und ich sage dir, wie viel du täglich ausgeben kannst",

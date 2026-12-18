@@ -1286,6 +1286,7 @@ const da: Translation = {
     bizumInBody: "Er det det, personen skyldte dig i “{group}”? Så markerer vi det som betalt.",
     bizumInYes: "Ja, betalt",
     bizumInNo: "Nej",
+    sinceSalary: "Siden lønnen {date}: {amount} brugt",
     canSpend: "Du kan bruge {amount} om dagen",
     daysLeft: { one: "{count} dag", other: "{count} dage" },
     setLimit: "Sæt en månedsgrænse, så siger jeg, hvor meget du kan bruge hver dag",

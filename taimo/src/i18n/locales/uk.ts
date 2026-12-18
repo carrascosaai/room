@@ -1316,6 +1316,7 @@ const uk: Translation = {
     bizumInBody: "Це борг у групі «{group}»? Якщо так, позначимо як сплачений.",
     bizumInYes: "Так, сплачено",
     bizumInNo: "Ні",
+    sinceSalary: "Від зарплати {date}: витрачено {amount}",
     canSpend: "Можна витрачати {amount} на день",
     daysLeft: { one: "{count} день", other: "{count} днів" },
     setLimit: "Встанови місячний ліміт, і я скажу, скільки можна витрачати щодня",

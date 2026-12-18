@@ -1286,6 +1286,7 @@ const tr: Translation = {
     bizumInBody: "«{group}» grubundaki borcu mu? Evetse ödendi olarak işaretleriz.",
     bizumInYes: "Evet, ödendi",
     bizumInNo: "Hayır",
+    sinceSalary: "{date} maaşından beri: {amount} harcandı",
     canSpend: "Günde {amount} harcayabilirsin",
     daysLeft: { one: "{count} gün", other: "{count} gün" },
     setLimit: "Aylık bir limit koy, her gün ne kadar harcayabileceğini söyleyeyim",

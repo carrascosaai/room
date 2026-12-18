@@ -6,7 +6,7 @@ import { drainPending, rebindListener, reportMissed } from 'taimo-capture';
 import { categoryStatus } from '@/domain/budget';
 import { parseCaptureParams, pendingKind, type CapturePayload } from '@/domain/capture';
 import { budgetCrossings } from '@/domain/insights';
-import { parseCashWithdrawal, parseIncoming } from '@/domain/incoming';
+import { parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
 import { parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
@@ -61,6 +61,16 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         }
         continue;
       }
+      // La nómina: no es un gasto; se guarda para enseñar lo gastado desde que cobraste.
+      if (kind === 'salary') {
+        const pay = parseSalary(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency);
+        if (pay) {
+          const action = { type: 'setSalary', salary: pay } as const;
+          dispatch(action);
+          current = reducer(current, action);
+        }
+        continue;
+      }
       // Dinero sacado del cajero: al monedero, solo si ya usas el monedero de efectivo.
       if (kind === 'cash') {
         const w = current.cash ? parseCashWithdrawal(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency) : null;
@@ -84,6 +94,13 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         if (!payload) {
           const raw = { text: item.text ?? '', postedAt: Number.isNaN(when.getTime()) ? undefined : when.toISOString() };
           const inc = parseIncoming(raw, newId());
+          const pay = inc ? null : parseSalary(raw, current.profile.currency);
+          if (pay) {
+            const action = { type: 'setSalary', salary: pay } as const;
+            dispatch(action);
+            current = reducer(current, action);
+            continue;
+          }
           const w0 = inc || !current.cash ? null : parseCashWithdrawal(raw, current.profile.currency);
           // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
           const w = w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;

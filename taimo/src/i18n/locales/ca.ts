@@ -1286,6 +1286,7 @@ const ca: Translation = {
     bizumInBody: "És el que et devia a «{group}»? Si dius que sí, ho marquem com a pagat.",
     bizumInYes: "Sí, està pagat",
     bizumInNo: "No és això",
+    sinceSalary: "Des de la nòmina del {date}: portes {amount}",
     canSpend: "Pots gastar {amount} al dia",
     daysLeft: { one: "{count} dia", other: "{count} dies" },
     setLimit: "Posa't un límit al mes i et dic quant pots gastar cada dia",

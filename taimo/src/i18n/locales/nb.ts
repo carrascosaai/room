@@ -1286,6 +1286,7 @@ const nb: Translation = {
     bizumInBody: "Er det det personen skyldte deg i «{group}»? Da markerer vi det som betalt.",
     bizumInYes: "Ja, betalt",
     bizumInNo: "Nei",
+    sinceSalary: "Siden lønna {date}: {amount} brukt",
     canSpend: "Du kan bruke {amount} om dagen",
     daysLeft: { one: "{count} dag", other: "{count} dager" },
     setLimit: "Sett en månedsgrense, så sier jeg hvor mye du kan bruke hver dag",

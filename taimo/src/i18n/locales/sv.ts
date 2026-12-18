@@ -1286,6 +1286,7 @@ const sv: Translation = {
     bizumInBody: "Är det vad hen var skyldig dig i ”{group}”? Då markerar vi det som betalt.",
     bizumInYes: "Ja, betalt",
     bizumInNo: "Nej",
+    sinceSalary: "Sedan lönen {date}: {amount} spenderat",
     canSpend: "Du kan spendera {amount} om dagen",
     daysLeft: { one: "{count} dag", other: "{count} dagar" },
     setLimit: "Sätt en månadsgräns så säger jag hur mycket du kan spendera varje dag",

@@ -9,7 +9,7 @@ import { homeOf, monthSummary, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
 import { findMoneyBack, foundTotal } from '@/domain/moneyback';
-import { incomingMatch } from '@/domain/incoming';
+import { incomingMatch, sinceSalary } from '@/domain/incoming';
 import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
@@ -64,6 +64,14 @@ export default function Home() {
   const month = monthOf(monthDate);
   const home = homeOf(state);
   const cost = useCallback((e: Expense) => myShare(e, state.groups, home), [state.groups, home]);
+  // «Desde la nómina»: lo gastado desde que el banco avisó de la nómina (hasta 40 días).
+  const pay = useMemo(
+    () => sinceSalary(state.salary, (from) => {
+      const t0 = new Date(from).getTime();
+      return state.expenses.reduce((sum, e) => (new Date(e.date).getTime() >= t0 ? sum + cost(e) : sum), 0);
+    }),
+    [state.salary, state.expenses, cost],
+  );
 
   // De más nuevo a más antiguo, aunque un pago se apunte tarde o con otro día.
   const inMonth = useMemo(
@@ -154,7 +162,7 @@ export default function Home() {
           hideLabel={hidden ? t('hm.showAmounts') : t('hm.hideAmounts')}
           progress={limitNow ? folderTotal / limitNow : null}
           ringLabel={limitNow ? t('hm.ofBudget', { budget: money(limitNow), left: money(Math.max(0, limitNow - folderTotal)) }) : undefined}
-          sub={limitNow ? (folderTotal > limitNow ? t('hm.overBudget', { amount: money(folderTotal - limitNow), budget: money(limitNow) }) : t('hm.ofBudget', { budget: money(limitNow), left: money(limitNow - folderTotal) })) : undefined}
+          sub={[limitNow ? (folderTotal > limitNow ? t('hm.overBudget', { amount: money(folderTotal - limitNow), budget: money(limitNow) }) : t('hm.ofBudget', { budget: money(limitNow), left: money(limitNow - folderTotal) })) : '', pay && offset === 0 && !folder ? t('hm.sinceSalary', { date: i18n.date(pay.date, { day: 'numeric', month: 'short' }), amount: money(pay.spent) }) : ''].filter(Boolean).join('\n') || undefined}
           footer={offset === 0 && !folder ? (summary.budget > 0 ? (summary.remaining > 0 ? t('hm.canSpend', { amount: money(summary.dailyAllowance) }) : t('hm.overBudget', { amount: money(-summary.remaining), budget: money(summary.budget) })) : t('hm.setLimit')) : undefined}
           footerRight={offset === 0 && !folder && summary.budget > 0 && summary.remaining > 0 ? t('hm.daysLeft', { count: summary.daysLeft }) : undefined}
           onFooterPress={offset === 0 && !folder && summary.budget <= 0 ? () => router.push('/carpetas') : undefined}

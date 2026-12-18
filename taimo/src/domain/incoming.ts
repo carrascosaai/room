@@ -111,3 +111,34 @@ export function parseCashWithdrawal(raw: { title?: string; text?: string; posted
   const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
   return { amount: money.amount, date };
 }
+
+const SALARY = new RegExp(rules.salary, 'iu');
+const SALARY_NOT = new RegExp(rules.salaryNot, 'iu');
+
+/** La nómina que te ha llegado: solo importe y fecha. No es un gasto. */
+export interface Salary {
+  amount: Cents;
+  date: string;
+}
+
+/** Lee un aviso de nómina recibida («Has recibido tu nómina de 1.850,00 €»). null si no lo es o es publicidad. */
+export function parseSalary(raw: { title?: string; text?: string; postedAt?: string }, home = 'EUR'): Salary | null {
+  const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
+  if (!SALARY.test(full) || SALARY_NOT.test(full)) return null;
+  const money = findMoney(full, home);
+  if (!money || money.currency !== home || money.amount <= 0 || money.amount > 10_000_000) return null;
+  const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
+  return { amount: money.amount, date };
+}
+
+/** Días que se enseña «desde la nómina» (después ya no tiene sentido). */
+export const SALARY_DAYS = 40;
+
+/** Lo que llevas gastado desde que cobraste (null si no hay nómina reciente). */
+export function sinceSalary(salary: Salary | undefined, spentSince: (fromIso: string) => Cents, now: Date = new Date()): { date: string; spent: Cents; left: Cents } | null {
+  if (!salary) return null;
+  const t = new Date(salary.date).getTime();
+  if (Number.isNaN(t) || t > now.getTime() + 3_600_000 || now.getTime() - t > SALARY_DAYS * 86_400_000) return null;
+  const spent = spentSince(salary.date);
+  return { date: salary.date, spent, left: salary.amount - spent };
+}

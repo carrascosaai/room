@@ -1316,6 +1316,7 @@ const cs: Translation = {
     bizumInBody: "Je to dluh ze skupiny „{group}“? Pokud ano, označíme ho jako zaplacený.",
     bizumInYes: "Ano, zaplaceno",
     bizumInNo: "Ne",
+    sinceSalary: "Od výplaty {date}: utraceno {amount}",
     canSpend: "Můžeš utratit {amount} denně",
     daysLeft: { one: "{count} den", other: "{count} dní" },
     setLimit: "Nastav si měsíční limit a řeknu ti, kolik můžeš každý den utratit",

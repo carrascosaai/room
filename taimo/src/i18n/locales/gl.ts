@@ -1286,6 +1286,7 @@ const gl: Translation = {
     bizumInBody: "É o que che debía en «{group}»? Se dis que si, marcámolo como pagado.",
     bizumInYes: "Si, está pagado",
     bizumInNo: "Non é iso",
+    sinceSalary: "Desde a nómina do {date}: levas {amount}",
     canSpend: "Podes gastar {amount} ao día",
     daysLeft: { one: "{count} día", other: "{count} días" },
     setLimit: "Ponte un límite ao mes e dígoche canto podes gastar cada día",

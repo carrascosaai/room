@@ -1286,6 +1286,7 @@ const eu: Translation = {
     bizumInBody: "«{group}» taldean zor zizuna da? Baietz esaten baduzu, ordainduta jarriko dugu.",
     bizumInYes: "Bai, ordainduta",
     bizumInNo: "Ez da hori",
+    sinceSalary: "{date}ko nominatik: {amount} gastatu dituzu",
     canSpend: "Egunean {amount} gasta ditzakezu",
     daysLeft: { one: "{count} egun", other: "{count} egun" },
     setLimit: "Jarri hileko muga bat eta egunero zenbat gasta dezakezun esango dizut",

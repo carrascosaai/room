@@ -1326,6 +1326,7 @@ const en = {
     bizumInBody: "Is it what they owed you in “{group}”? If so, we’ll mark it as paid.",
     bizumInYes: "Yes, it’s paid",
     bizumInNo: "Not that",
+    sinceSalary: "Since payday ({date}): {amount} spent",
     canSpend: "You can spend {amount} a day",
     daysLeft: { one: "{count} day", other: "{count} days" },
     setLimit: "Set a monthly limit and I'll tell you how much you can spend each day",
