@@ -250,7 +250,7 @@ export default function Settings() {
       <Section title={t('fixa.secYou')} />
       <Card>
         <H2>{t('settings.name')}</H2>
-        <Input value={name} onChangeText={setName} onBlur={() => dispatch({ type: 'setProfileName', name: name.trim() })} />
+        <Input value={name} accessibilityLabel={t('settings.name')} onChangeText={setName} onBlur={() => dispatch({ type: 'setProfileName', name: name.trim() })} />
       </Card>
 
       {/* Modo sencillo: letra más grande y solo lo esencial en Inicio. */}
