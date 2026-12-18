@@ -67,3 +67,17 @@ describe('comercios de España', () => {
     for (const [m, cat] of cases) expect([m, categorize(m)]).toEqual([m, cat]);
   });
 });
+
+describe('pagos sin comercio («Pago con tarjeta», el banco)', () => {
+  it('cambiar uno de carpeta no mueve los demás ni enseña nada', () => {
+    const mk = (id: string, merchant: string) => ({ id, amount: 1000, merchant, category: 'otros' as const, date: '2026-12-10T10:00:00Z', source: 'notificacion' as const });
+    let s = reducer(initialState, { type: 'hydrate', state: { ...initialState, expenses: [mk('a', 'Pago con tarjeta'), mk('b', 'Pago con tarjeta'), mk('c', 'BBVA'), mk('d', 'BBVA')] } });
+    s = reducer(s, { type: 'updateExpense', expense: { ...s.expenses.find((e) => e.id === 'a')!, category: 'super' } });
+    s = reducer(s, { type: 'updateExpense', expense: { ...s.expenses.find((e) => e.id === 'c')!, category: 'comer', whose: 'half' } });
+    expect(s.expenses.find((e) => e.id === 'b')!.category).toBe('otros');
+    expect(s.expenses.find((e) => e.id === 'd')!.category).toBe('otros');
+    expect(s.expenses.find((e) => e.id === 'd')!.whose).toBeUndefined();
+    expect(Object.keys(s.learnedCategories)).toHaveLength(0);
+    expect(Object.keys(s.learnedWhose ?? {})).toHaveLength(0);
+  });
+});

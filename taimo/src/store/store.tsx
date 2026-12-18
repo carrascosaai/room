@@ -13,6 +13,7 @@ import { findDuplicate, type CapturePayload } from '@/domain/capture';
 import type { Challenge } from '@/domain/challenges';
 import type { Wish } from '@/domain/habits';
 import { merchantKey, normalizeMerchant } from '@/domain/categorize';
+import { isGenericMerchant } from '@/domain/genericMerchant';
 import { withRollover } from '@/domain/rollover';
 import { isAutomatic } from '@/domain/review';
 import { isRecurringInstanceId, withRecurringSkipped } from '@/domain/groupInsights';
@@ -121,7 +122,7 @@ const now = () => new Date().toISOString();
 
 function learn(state: AppState, merchant: string, category: CategoryId): AppState['learnedCategories'] {
   const key = merchantKey(merchant);
-  if (!key) return state.learnedCategories;
+  if (!key || isGenericMerchant(merchant)) return state.learnedCategories;
   // Se guarda sin números de tienda («Mercadona 4521» → «mercadona»): vale para todas sus tiendas.
   const learned = { ...state.learnedCategories, [key]: category };
   const full = normalizeMerchant(merchant);
@@ -135,7 +136,7 @@ function learn(state: AppState, merchant: string, category: CategoryId): AppStat
  */
 function learnWhose(state: AppState, merchant: string, whose: Expense['whose']): AppState['learnedWhose'] {
   const key = merchantKey(merchant);
-  if (!key) return state.learnedWhose;
+  if (!key || isGenericMerchant(merchant)) return state.learnedWhose;
   const next = { ...(state.learnedWhose ?? {}) };
   if (whose === 'half') next[key] = 'half';
   else delete next[key];
@@ -269,7 +270,8 @@ export function reducer(state: AppState, action: Action): AppState {
         if (action.expense.groupId) next = { ...next, id: newId() };
       }
       // Los demás pagos del mismo comercio que estaban en la carpeta de antes se mueven también.
-      const key = merchantKey(action.expense.merchant);
+      // Sin comercio de verdad («Pago con tarjeta», el banco…) no se toca ningún otro pago.
+      const key = isGenericMerchant(action.expense.merchant) ? '' : merchantKey(action.expense.merchant);
       const moveCat = prev && prev.category !== action.expense.category && !action.expense.groupId && key ? prev.category : undefined;
       const whoseChanged = prev && (prev.whose ?? null) !== (action.expense.whose ?? null);
       const learnedWhose = whoseChanged ? learnWhose(state, action.expense.merchant, action.expense.whose) : state.learnedWhose;
@@ -277,7 +279,7 @@ export function reducer(state: AppState, action: Action): AppState {
       const spreadWhose = whoseChanged && action.expense.whose !== 'work' && prev?.whose !== 'work' && !action.expense.groupId && key;
       const expenses = state.expenses.map((e) => {
         if (e.id === action.expense.id) return next;
-        if (e.groupId || merchantKey(e.merchant) !== key) return e;
+        if (!key || e.groupId || merchantKey(e.merchant) !== key) return e;
         let other = e;
         if (moveCat && e.category === moveCat) other = { ...other, category: action.expense.category, updatedAt: stamp };
         if (spreadWhose && e.whose !== 'work' && e.whose !== action.expense.whose) {

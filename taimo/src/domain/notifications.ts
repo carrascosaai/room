@@ -140,10 +140,22 @@ const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
 const isName = (c: string | undefined): boolean =>
   !!c && c.length >= 2 && /\p{L}/u.test(c) && !CARD_HINT.test(c) && !PURCHASE.test(c) && !findMoney(c);
 
+/** «cuenta:   MERCADONA» → «MERCADONA»; «MERCADONA:» → «MERCADONA»; «Mercadona (ES)» → «Mercadona». */
+function cleanName(c: string | undefined): string | undefined {
+  if (!c) return c;
+  const afterLabel = c.includes(':') ? c.slice(c.lastIndexOf(':') + 1) : c;
+  const out = (afterLabel.trim() ? afterLabel : c)
+    .replace(/\s*\((?:[A-Z]{2,3})\)\s*$/u, '')
+    .replace(/[\s:;,.\-–·|]+$/u, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return out || c.trim();
+}
+
 function firstName(re: RegExp, s: string): string | null {
   const matches = re.global ? [...s.matchAll(re)] : [s.match(re)];
   for (const m of matches) {
-    const candidate = m?.[1]?.trim();
+    const candidate = cleanName(m?.[1]?.trim());
     if (candidate && isName(candidate)) return candidate.slice(0, 48);
     const last = candidate?.split(LAST_AT).pop()?.trim();
     if (last && last !== candidate && isName(last)) return last.slice(0, 48);
@@ -160,10 +172,10 @@ function extractMerchant(title: string, text: string, raw: string): string | nul
   const at = original.indexOf(raw);
   if (at >= 0) {
     // «Compra 9,40 € BM SUPERMERCADOS»: el comercio justo detrás del importe.
-    const after = original.slice(at + raw.length).match(/^\s+(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1]?.trim();
+    const after = original.slice(at + raw.length).match(/^\s*(?:[-–·|:]\s*)?(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1]?.trim();
     if (after && isName(after)) return after.slice(0, 48);
     // «Operación con tarjeta: MERCADONA 12,40 €»: el comercio justo antes del importe, tras «:».
-    const before = original.slice(0, at).match(/:\s*(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*$/u)?.[1]?.trim();
+    const before = original.slice(0, at).match(/:\s*(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*[,·-]?\s*$/u)?.[1]?.trim();
     if (before && isName(before)) return before.slice(0, 48);
   }
   // «a Lucía», «de ENDESA»: solo en el texto (el título suele ser el banco, «Caja de Ingenieros»).
