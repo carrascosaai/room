@@ -549,6 +549,8 @@ const ca: Translation = {
     warrantyText: "El que vas comprar per {amount} té garantia fins al {date}. Si s’espatlla, no paguis la reparació: reclama amb el tiquet.",
     bankFeeTitle: "Comissions del banc: {amount}",
     bankFeeText: "L'últim any el teu banc t'ha cobrat {amount} en comissions (l'última: {merchant}). Demana que te les tornin, molts bancs ho fan si ho demanes, o canvia a un compte sense comissions.",
+    overlapTitle: "Pagues dos per al mateix: {merchant}",
+    overlapText: "Fan el mateix. Si et quedes amb un, estalvies {monthly} al mes ({amount} l'any).",
     copyClaim: "📋 Copia un missatge per reclamar",
     claimMessage: "Hola. El {date} em vau cobrar {amount} dues vegades a {merchant}, però només vaig fer una compra. Si us plau, torneu-me el cobrament repetit. Gràcies.",
     claimCopied: "Missatge copiat. Enganxa’l al xat o al correu del comerç, o ensenya’l al teu banc.",

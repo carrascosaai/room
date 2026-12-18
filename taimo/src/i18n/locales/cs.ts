@@ -549,6 +549,8 @@ const cs: Translation = {
     warrantyText: "Na to, co jsi koupil za {amount}, máš záruku do {date}. Když se to rozbije, neplať opravu: reklamuj to s účtenkou.",
     bankFeeTitle: "Bankovní poplatky: {amount}",
     bankFeeText: "Za poslední rok ti banka strhla {amount} na poplatcích (poslední: {merchant}). Požádej o jejich vrácení, mnoho bank je na žádost vrátí, nebo přejdi na účet bez poplatků.",
+    overlapTitle: "Dvě předplatná na totéž: {merchant}",
+    overlapText: "Dělají totéž. Nech si jedno a ušetříš {monthly} měsíčně ({amount} ročně).",
     copyClaim: "📋 Zkopírovat zprávu k reklamaci",
     claimMessage: "Dobrý den. Dne {date} mi u {merchant} byla dvakrát stržena částka {amount}, ale nakoupil jsem jen jednou. Prosím o vrácení duplicitní platby. Děkuji.",
     claimCopied: "Zpráva zkopírována. Vlož ji do chatu nebo e-mailu obchodu, nebo ji ukaž v bance.",

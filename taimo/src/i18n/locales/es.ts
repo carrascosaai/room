@@ -574,6 +574,8 @@ const es: Translation = {
     warrantyText: "Lo que compraste por {amount} tiene garantía hasta el {date}. Si se estropea, no pagues el arreglo: reclama con el ticket.",
     bankFeeTitle: "Comisiones del banco: {amount}",
     bankFeeText: "En el último año tu banco te ha cobrado {amount} en comisiones (la última: {merchant}). Pide que te las devuelvan, muchos bancos lo hacen si lo pides, o cámbiate a una cuenta sin comisiones.",
+    overlapTitle: "Pagas dos para lo mismo: {merchant}",
+    overlapText: "Hacen lo mismo. Si te quedas con uno, ahorras {monthly} al mes ({amount} al año).",
     copyClaim: "📋 Copiar mensaje para reclamar",
     claimMessage: "Hola. El {date} me cobrasteis {amount} dos veces en {merchant}, pero solo hice una compra. Por favor, devolvedme el cobro repetido. Gracias.",
     claimCopied: "Mensaje copiado. Pégalo en el chat o el correo del comercio, o enséñaselo a tu banco.",

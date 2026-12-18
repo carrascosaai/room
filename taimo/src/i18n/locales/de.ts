@@ -549,6 +549,8 @@ const de: Translation = {
     warrantyText: "Was du für {amount} gekauft hast, hat Garantie bis zum {date}. Wenn es kaputtgeht, zahl die Reparatur nicht: Reklamier es mit dem Kassenbon.",
     bankFeeTitle: "Bankgebühren: {amount}",
     bankFeeText: "Im letzten Jahr hat dir deine Bank {amount} an Gebühren berechnet (zuletzt: {merchant}). Fordere sie zurück, viele Banken erstatten sie auf Nachfrage, oder wechsle zu einem gebührenfreien Konto.",
+    overlapTitle: "Zwei Abos für dasselbe: {merchant}",
+    overlapText: "Sie erfüllen denselben Zweck. Behalte eins und spare {monthly} im Monat ({amount} im Jahr).",
     copyClaim: "📋 Nachricht zum Reklamieren kopieren",
     claimMessage: "Guten Tag. Am {date} wurden mir bei {merchant} zweimal {amount} abgebucht, obwohl ich nur einmal gekauft habe. Bitte erstatten Sie mir die doppelte Abbuchung. Vielen Dank.",
     claimCopied: "Nachricht kopiert. Füg sie im Chat oder in der E-Mail an den Händler ein oder zeig sie deiner Bank.",

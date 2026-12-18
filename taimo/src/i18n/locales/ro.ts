@@ -549,6 +549,8 @@ const ro: Translation = {
     warrantyText: "Ce ai cumpărat cu {amount} e în garanție până pe {date}. Dacă se strică, nu plăti reparația: reclamă cu bonul.",
     bankFeeTitle: "Comisioane bancare: {amount}",
     bankFeeText: "În ultimul an banca ți-a luat {amount} în comisioane (ultimul: {merchant}). Cere-le înapoi, multe bănci le returnează dacă ceri, sau treci la un cont fără comisioane.",
+    overlapTitle: "Două abonamente pentru același lucru: {merchant}",
+    overlapText: "Fac același lucru. Păstrează unul și economisești {monthly} pe lună ({amount} pe an).",
     copyClaim: "📋 Copiază un mesaj de reclamație",
     claimMessage: "Bună ziua. Pe {date} mi-ați încasat {amount} de două ori la {merchant}, dar am făcut o singură cumpărătură. Vă rog să-mi returnați plata dublă. Mulțumesc.",
     claimCopied: "Mesaj copiat. Lipește-l în chatul sau e-mailul magazinului ori arată-l băncii tale.",

@@ -549,6 +549,8 @@ const nl: Translation = {
     warrantyText: "Wat je voor {amount} hebt gekocht, valt onder garantie tot {date}. Gaat het kapot? Betaal de reparatie niet: claim het met de kassabon.",
     bankFeeTitle: "Bankkosten: {amount}",
     bankFeeText: "Het afgelopen jaar rekende je bank je {amount} aan kosten (laatste: {merchant}). Vraag ze terug, veel banken doen dat op verzoek, of stap over naar een rekening zonder kosten.",
+    overlapTitle: "Twee abonnementen voor hetzelfde: {merchant}",
+    overlapText: "Ze doen hetzelfde. Houd er één en bespaar {monthly} per maand ({amount} per jaar).",
     copyClaim: "📋 Kopieer een bericht om te claimen",
     claimMessage: "Hallo. Op {date} is er bij {merchant} twee keer {amount} afgeschreven, maar ik heb maar één aankoop gedaan. Wilt u de dubbele afschrijving terugstorten? Alvast bedankt.",
     claimCopied: "Bericht gekopieerd. Plak het in de chat of e-mail van de winkel, of laat het aan je bank zien.",

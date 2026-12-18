@@ -549,6 +549,8 @@ const eu: Translation = {
     warrantyText: "{amount}(e)an erosi zenuenak bermea du {date} arte. Hondatzen bada, ez ordaindu konponketa: erreklamatu tiketarekin.",
     bankFeeTitle: "Bankuaren komisioak: {amount}",
     bankFeeText: "Azken urtean zure bankuak {amount} kobratu dizu komisioetan (azkena: {merchant}). Eskatu itzul diezazkizutela, banku askok egiten dute eskatuz gero, edo aldatu komisiorik gabeko kontu batera.",
+    overlapTitle: "Gauza bererako bi ordaintzen dituzu: {merchant}",
+    overlapText: "Gauza bera egiten dute. Bat gordetzen baduzu, {monthly} aurrezten duzu hilean ({amount} urtean).",
     copyClaim: "📋 Kopiatu erreklamatzeko mezua",
     claimMessage: "Kaixo. {date}(e)an {amount} bi aldiz kobratu zenidaten {merchant}(e)n, baina erosketa bakarra egin nuen. Mesedez, itzuli kobrantza bikoitza. Eskerrik asko.",
     claimCopied: "Mezua kopiatuta. Itsatsi dendaren txatean edo posta elektronikoan, edo erakutsi zure bankuari.",

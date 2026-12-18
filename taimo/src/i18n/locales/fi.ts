@@ -549,6 +549,8 @@ const fi: Translation = {
     warrantyText: "Sillä, minkä ostit hintaan {amount}, on takuu {date} asti. Jos se hajoaa, älä maksa korjausta: tee takuuvaatimus kuitin kanssa.",
     bankFeeTitle: "Pankkimaksut: {amount}",
     bankFeeText: "Viime vuonna pankkisi veloitti sinulta {amount} maksuja (viimeisin: {merchant}). Pyydä ne takaisin, monet pankit palauttavat ne pyydettäessä, tai vaihda maksuttomaan tiliin.",
+    overlapTitle: "Kaksi tilausta samaan asiaan: {merchant}",
+    overlapText: "Ne tekevät saman asian. Pidä yksi ja säästä {monthly} kuukaudessa ({amount} vuodessa).",
     copyClaim: "📋 Kopioi viesti reklamaatiota varten",
     claimMessage: "Hei. {date} minulta veloitettiin {amount} kahdesti kaupassa {merchant}, vaikka tein vain yhden ostoksen. Pyydän palauttamaan ylimääräisen veloituksen. Kiitos.",
     claimCopied: "Viesti kopioitu. Liitä se kaupan chattiin tai sähköpostiin, tai näytä se pankillesi.",

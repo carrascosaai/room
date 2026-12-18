@@ -549,6 +549,8 @@ const da: Translation = {
     warrantyText: "Det, du købte for {amount}, har garanti indtil {date}. Hvis det går i stykker, så betal ikke for reparationen: reklamer med kvitteringen.",
     bankFeeTitle: "Bankgebyrer: {amount}",
     bankFeeText: "Det seneste år har din bank opkrævet {amount} i gebyrer (seneste: {merchant}). Bed om at få dem tilbage, mange banker gør det, hvis du spørger, eller skift til en konto uden gebyrer.",
+    overlapTitle: "To abonnementer til det samme: {merchant}",
+    overlapText: "De gør det samme. Behold ét og spar {monthly} om måneden ({amount} om året).",
     copyClaim: "📋 Kopiér en besked til at klage",
     claimMessage: "Hej. Den {date} trak I {amount} to gange hos {merchant}, men jeg foretog kun ét køb. Vil I venligst refundere det dobbelte træk? Tak.",
     claimCopied: "Beskeden er kopieret. Indsæt den i butikkens chat eller mail, eller vis den til din bank.",

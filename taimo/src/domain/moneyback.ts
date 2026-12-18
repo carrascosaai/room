@@ -8,7 +8,7 @@ import type { AppState, Cents, Expense } from './types';
  * Taimo ya ve (pagos y tickets); no se manda nada a ningún sitio.
  */
 export type TaxKind = 'taxDonation' | 'taxNursery' | 'taxSchool' | 'taxSport' | 'taxRent';
-export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | 'bankFee' | TaxKind;
+export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | 'bankFee' | 'overlap' | TaxKind;
 
 export interface MoneyBack {
   /** Estable entre aperturas (para poder descartarlo o marcarlo como recuperado). */
@@ -278,7 +278,43 @@ export function bankFees(expenses: Expense[], today: Date = new Date()): MoneyBa
 
 export const isTaxKind = (k: MoneyBackKind): k is TaxKind => k.startsWith('tax');
 
-const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, bankFee: 4, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
+/** Servicios que hacen lo mismo: pagar dos a la vez suele ser un despiste. */
+const SAME_JOB: [string, string[]][] = [
+  ['music', ['spotify', 'apple music', 'youtube music', 'youtube premium', 'youtubepremium', 'amazon music', 'deezer', 'tidal', 'qobuz']],
+  ['cloud', ['icloud', 'google one', 'dropbox']],
+  ['vpn', ['nordvpn', 'surfshark', 'expressvpn', 'proton vpn', 'protonvpn', 'cyberghost']],
+  ['antivirus', ['norton', 'mcafee', 'kaspersky', 'bitdefender', 'avast', 'panda security']],
+  ['gym', ['basic fit', 'basicfit', 'altafit', 'mcfit', 'anytime fitness', 'synergym', 'go fit', 'gofit', 'vivagym', 'dreamfit', 'fitness park', 'smart fit', 'snap fitness', 'holmes place', 'metropolitan', 'ifitness', 'o2 centro wellness', 'duet fit']],
+];
+
+/** Dos suscripciones activas que hacen lo mismo (Spotify y Apple Music, dos gimnasios…): quedarte con una ahorra la más barata. */
+export function overlaps(expenses: Expense[], today: Date = new Date()): MoneyBack[] {
+  const subs = detectSubscriptions(expenses, today);
+  const out: MoneyBack[] = [];
+  for (const [job, words] of SAME_JOB) {
+    const found = new Map<string, { merchant: string; monthly: Cents }>();
+    for (const sub of subs) {
+      const key = ` ${normalizeMerchant(sub.merchant)} `;
+      const w = words.find((x) => key.includes(` ${x} `) || key.includes(` ${x}`));
+      // «youtube premium» y «youtube music» son el mismo servicio: cuenta una vez.
+      const service = w?.startsWith('youtube') ? 'youtube' : w;
+      if (service && !found.has(service)) found.set(service, { merchant: sub.merchant, monthly: sub.monthly });
+    }
+    if (found.size < 2) continue;
+    const list = [...found.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const cheapest = Math.min(...list.map(([, v]) => v.monthly));
+    out.push({
+      id: `overlap-${job}-${list.map(([k]) => k.replace(/\s+/g, '')).join('-')}`,
+      kind: 'overlap',
+      merchant: list.map(([, v]) => v.merchant).join(' + '),
+      amount: cheapest * 12,
+      now: cheapest,
+    });
+  }
+  return out;
+}
+
+const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, bankFee: 4, overlap: 3, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
 
 /** Todo lo que Taimo ha encontrado, lo más urgente primero. Quita lo descartado y lo ya recuperado. */
 export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: MoneyBackState }, today: Date = new Date(), opts: { spain?: boolean } = {}): MoneyBack[] {
@@ -288,6 +324,7 @@ export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: 
     ...subscriptionAlerts(state.expenses, today),
     ...purchases(state.expenses, today),
     ...bankFees(state.expenses, today),
+    ...overlaps(state.expenses, today),
     ...(opts.spain ? taxHints(state.expenses, today) : []),
   ];
   return all
@@ -326,6 +363,6 @@ export function claimText(item: MoneyBack, expense: Expense | undefined, format:
  */
 export function foundTotal(items: MoneyBack[]): Cents {
   return items
-    .filter((m) => m.kind === 'double' || m.kind === 'returnWindow' || m.kind === 'priceUp' || m.kind === 'newSub' || m.kind === 'taxDonation')
+    .filter((m) => m.kind === 'double' || m.kind === 'returnWindow' || m.kind === 'priceUp' || m.kind === 'newSub' || m.kind === 'overlap' || m.kind === 'taxDonation')
     .reduce((s, m) => s + m.amount, 0);
 }

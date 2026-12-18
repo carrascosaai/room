@@ -580,6 +580,8 @@ const en = {
     warrantyText: "What you bought for {amount} is under warranty until {date}. If it breaks, don't pay for the repair: claim with the receipt.",
     bankFeeTitle: "Bank fees: {amount}",
     bankFeeText: "In the last year your bank charged you {amount} in fees (latest: {merchant}). Ask for them back, many banks refund them if you ask, or switch to a fee-free account.",
+    overlapTitle: "Two subscriptions for the same thing: {merchant}",
+    overlapText: "They do the same job. Keep one and save {monthly} a month ({amount} a year).",
     copyClaim: "📋 Copy a message to claim",
     claimMessage: "Hello. On {date} you charged me {amount} twice at {merchant}, but I only made one purchase. Please refund the duplicate charge. Thank you.",
     claimCopied: "Message copied. Paste it in the shop's chat or email, or show it to your bank.",

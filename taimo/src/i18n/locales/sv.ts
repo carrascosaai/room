@@ -549,6 +549,8 @@ const sv: Translation = {
     warrantyText: "Det du köpte för {amount} har garanti till {date}. Om det går sönder, betala inte för reparationen: reklamera med kvittot.",
     bankFeeTitle: "Bankavgifter: {amount}",
     bankFeeText: "Det senaste året har din bank tagit {amount} i avgifter (senaste: {merchant}). Be om att få tillbaka dem, många banker gör det om du frågar, eller byt till ett avgiftsfritt konto.",
+    overlapTitle: "Två abonnemang för samma sak: {merchant}",
+    overlapText: "De gör samma sak. Behåll ett och spara {monthly} i månaden ({amount} om året).",
     copyClaim: "📋 Kopiera ett meddelande för att reklamera",
     claimMessage: "Hej. Den {date} drogs jag {amount} två gånger hos {merchant}, men jag gjorde bara ett köp. Vänligen återbetala den dubbla dragningen. Tack.",
     claimCopied: "Meddelandet är kopierat. Klistra in det i butikens chatt eller mejl, eller visa det för din bank.",

@@ -549,6 +549,8 @@ const pl: Translation = {
     warrantyText: "To, co kupiłeś za {amount}, ma gwarancję do {date}. Jeśli się zepsuje, nie płać za naprawę: zgłoś reklamację z paragonem.",
     bankFeeTitle: "Opłaty bankowe: {amount}",
     bankFeeText: "W ostatnim roku bank pobrał od ciebie {amount} opłat (ostatnia: {merchant}). Poproś o zwrot, wiele banków zwraca je na prośbę, albo przejdź na konto bez opłat.",
+    overlapTitle: "Dwie subskrypcje do tego samego: {merchant}",
+    overlapText: "Robią to samo. Zostaw jedną i oszczędzaj {monthly} miesięcznie ({amount} rocznie).",
     copyClaim: "📋 Skopiuj wiadomość z reklamacją",
     claimMessage: "Dzień dobry. {date} pobrano ode mnie {amount} dwa razy w {merchant}, ale zrobiłem tylko jeden zakup. Proszę o zwrot podwójnej płatności. Dziękuję.",
     claimCopied: "Wiadomość skopiowana. Wklej ją na czacie lub w mailu do sklepu albo pokaż ją w banku.",

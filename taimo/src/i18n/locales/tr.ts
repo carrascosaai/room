@@ -549,6 +549,8 @@ const tr: Translation = {
     warrantyText: "{amount} karşılığında aldığın ürün {date} tarihine kadar garantili. Bozulursa tamir için para ödeme: fişle garantiden yararlan.",
     bankFeeTitle: "Banka ücretleri: {amount}",
     bankFeeText: "Son bir yılda bankan senden {amount} ücret kesti (sonuncusu: {merchant}). Geri iste, birçok banka istersen iade ediyor, ya da ücretsiz bir hesaba geç.",
+    overlapTitle: "Aynı iş için iki abonelik: {merchant}",
+    overlapText: "İkisi de aynı işi yapıyor. Birini tutarsan ayda {monthly} (yılda {amount}) tasarruf edersin.",
     copyClaim: "📋 Şikâyet mesajını kopyala",
     claimMessage: "Merhaba. {date} tarihinde {merchant} mağazasında benden iki kez {amount} çekildi, ancak yalnızca bir alışveriş yaptım. Lütfen fazladan çekilen tutarı iade edin. Teşekkürler.",
     claimCopied: "Mesaj kopyalandı. Mağazanın sohbetine veya e-postasına yapıştır ya da bankana göster.",
