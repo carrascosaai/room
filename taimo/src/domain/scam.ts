@@ -141,3 +141,31 @@ export function cleanTrusted(name: string, phone: string): { name: string; phone
   const p = (phone ?? '').trim();
   return n && telHref(p) ? { name: n, phone: p } : null;
 }
+
+/** Desde cuánto un Bizum enviado merece la pregunta «¿lo has comprobado?». */
+export const BIG_TRANSFER = 10_000;
+const TRANSFER_DAYS = 3;
+
+/**
+ * Bizum grandes (100 € o más) de los últimos días a alguien a quien nunca antes
+ * habías mandado dinero: la estafa del «hijo en apuros» o del falso vendedor
+ * empieza así. Los que ya has comprobado no vuelven a salir.
+ */
+export function transfersToCheck(
+  expenses: import('./types').Expense[],
+  checked: string[] = [],
+  now: Date = new Date(),
+): import('./types').Expense[] {
+  const since = now.getTime() - TRANSFER_DAYS * 86_400_000;
+  const done = new Set(checked);
+  const key = (m: string) => normalize(m).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return expenses.filter((e) => {
+    if (!e.bizum || e.groupId || e.amount < BIG_TRANSFER || done.has(e.id)) return false;
+    const t = new Date(e.date).getTime();
+    if (!(t >= since && t <= now.getTime() + 60_000)) return false;
+    const who = key(e.merchant);
+    if (!who) return false;
+    // ¿Ya le habías pagado antes? Entonces no es alguien nuevo.
+    return !expenses.some((o) => o.id !== e.id && key(o.merchant) === who && new Date(o.date).getTime() < t);
+  });
+}

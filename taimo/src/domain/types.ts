@@ -81,6 +81,8 @@ export interface Expense {
   whose?: Whose;
   /** Cuenta o tarjeta de la que salió (pagos apuntados solos): «BBVA ··1234». */
   account?: string;
+  /** Bizum enviado (apuntado solo): sirve para avisar si es mucho dinero a alguien nuevo. */
+  bizum?: boolean;
 }
 
 /** Lo que sabe Taimo de cada cuenta o tarjeta: de quién es y, si quieres, un nombre tuyo. */
@@ -240,6 +242,8 @@ export interface AppState {
   wishes?: import('./habits').Wish[];
   /** «Taimo te devuelve dinero»: avisos descartados y dinero recuperado. */
   moneyBack?: import('./moneyback').MoneyBackState;
+  /** Bizum grandes a alguien nuevo que ya has comprobado (ids de gasto). */
+  checkedTransfers?: string[];
   /** Monedero de efectivo: lo sacado del cajero y el último recuento. */
   cash?: import('./cash').CashWallet;
   /**

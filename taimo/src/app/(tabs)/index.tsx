@@ -9,6 +9,7 @@ import { homeOf, monthSummary, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
 import { findMoneyBack, foundTotal } from '@/domain/moneyback';
+import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
@@ -178,6 +179,8 @@ export default function Home() {
           />
         ) : null}
 
+        {offset === 0 && !folder ? <TransferCheck /> : null}
+
         <AutoStatus on={auto} />
 
         {/* Carpetas: tocar filtra la lista; la última crea una nueva */}
@@ -231,6 +234,44 @@ function MonthArrow({ icon, label, onPress }: { icon: 'chevronLeft' | 'chevronRi
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => ({ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
       <Icon name={icon} size={18} color="rgba(255,255,255,0.75)" />
     </Pressable>
+  );
+}
+
+/** «¿Has comprobado este Bizum?»: mucho dinero a alguien a quien nunca habías pagado. */
+function TransferCheck() {
+  const { state, dispatch } = useStore();
+  const i18n = useI18n();
+  const fs = useFontScale();
+  const e = useMemo(() => transfersToCheck(state.expenses, state.checkedTransfers)[0], [state.expenses, state.checkedTransfers]);
+  if (!e) return null;
+  return (
+    <View style={{ padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${colors.warning}66` }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: `${colors.warning}22`, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="lock" size={20} color={colors.warning} />
+        </View>
+        <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>{i18n.t('hm.bizumTitle')}</Text>
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>
+        {i18n.t('hm.bizumBody', { amount: i18n.money(e.amount), name: e.merchant })}
+      </Text>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/comprueba')}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.warning, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.bg, fontSize: fs(15), fontWeight: '700' }}>{i18n.t('hm.bizumCheck')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => dispatch({ type: 'checkTransfer', id: e.id })}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.bizumKnown')}</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 

@@ -90,6 +90,8 @@ export type Action =
   | { type: 'setNightly'; on: boolean }
   | { type: 'setSimple'; on: boolean }
   | { type: 'setHideAmounts'; on: boolean }
+  /** «¿Has comprobado este Bizum?»: ya lo has mirado (o es de confianza). */
+  | { type: 'checkTransfer'; id: string }
   | { type: 'setTrusted'; trusted?: { name: string; phone: string } }
   | { type: 'moneyBackDismiss'; id: string }
   | { type: 'moneyBackRecovered'; id: string; amount: Cents }
@@ -192,6 +194,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, profile: { ...state.profile, theme: action.theme } };
     case 'setSimple':
       return { ...state, profile: { ...state.profile, simple: action.on } };
+    case 'checkTransfer':
+      return { ...state, checkedTransfers: [...(state.checkedTransfers ?? []).filter((x) => x !== action.id), action.id].slice(-200) };
     case 'setHideAmounts':
       return { ...state, profile: { ...state.profile, hideAmounts: action.on } };
     case 'setTrusted':
@@ -530,6 +534,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
     kids: sanitizeKids(s.kids),
+    checkedTransfers: Array.isArray(s.checkedTransfers) ? s.checkedTransfers.filter((x) => typeof x === 'string').slice(-200) : undefined,
     folders,
   };
 }
@@ -599,6 +604,7 @@ export function expenseFromCapture(state: AppState, payload: CapturePayload): { 
       original: foreign && rate ? { amount: payload.amount, currency: foreign, rate } : undefined,
       app: payload.app,
       ...(payload.account ? { account: payload.account } : {}),
+      ...(payload.bizum ? { bizum: true } : {}),
       ...whoseFor(state, payload.merchant, payload.account),
     },
   };

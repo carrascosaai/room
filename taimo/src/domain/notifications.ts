@@ -141,6 +141,8 @@ const LABEL_MERCHANT = /(?:destinatari[oa]|beneficiari[oa]|comercio|recipient|pa
 /** «terminada en 1234 en BAR PEPE»: si un trozo no vale, se prueba con lo que va tras el último «en». */
 const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
 
+const BIZUM = /\bbizum\b/i;
+
 // «en tu cuenta», «en el extranjero», «on your card»: no son el comercio.
 const NOT_NAME = /^(?:(?:tu|su|mi|your|my|la|el|the)\s+)?(?:cuenta|tarjeta|account|card|extranjero|abroad|m[oó]vil|app|banco|bank)\b/iu;
 const isName = (c: string | undefined): boolean =>
@@ -267,6 +269,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
     date: noticeDate(full, n.postedAt),
     app: n.package,
     account: accountName(PAYMENT_APPS[n.package] ?? n.title, full),
+    ...(BIZUM.test(full) ? { bizum: true } : {}),
   };
 }
 
@@ -356,6 +359,7 @@ export function parseBankNotice(
     date: noticeDate(text, opts.postedAt ?? (opts.now ?? new Date()).toISOString()),
     app: bank ? `ios:${bank}` : undefined,
     account: accountName(bank, text),
+    ...(BIZUM.test(text) ? { bizum: true } : {}),
   };
 }
 
