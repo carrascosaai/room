@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { categorize } from '../src/domain/categorize';
 import { parseBankNotice, parsePaymentNotification } from '../src/domain/notifications';
 
 // Avisos reales de Revolut que llegaron al iPhone de Fernando por Atajos (18-12-2026).
@@ -26,5 +27,13 @@ describe('Avisos reales de Revolut', () => {
       const [title, ...body] = text.split('\n');
       expect(parsePaymentNotification({ package: 'com.revolut.revolut', title, text: body.join('\n'), postedAt: '2026-12-18T12:00:00.000Z' }, { home: 'EUR' }), text).toBeNull();
     }
+  });
+
+  it('«Apple» a secas es App Store o iCloud; «Apple Pay» es solo la forma de pago', () => {
+    expect(categorize('Apple')).toBe('suscripciones');
+    expect(categorize('APPLE STORE MADRID')).toBe('compras');
+    expect(categorize('Apple Pay')).toBe('otros');
+    expect(categorize('APPLE PAY MERCADONA')).toBe('super');
+    expect(categorize('Applebee s')).not.toBe('suscripciones');
   });
 });

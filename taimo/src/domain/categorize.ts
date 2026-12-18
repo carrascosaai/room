@@ -74,6 +74,8 @@ export function categorize(
   // Gana la palabra que sale antes en el nombre (la marca suele ir primero:
   // «MERCADONA L'HOSPITALET», «BURGER KING AEROPUERTO»); a igualdad, la más larga
   // («uber eats» antes que «uber») y después el orden de las reglas.
+  // «Apple Pay» a secas es la forma de pago, no un comercio.
+  if (/^(?:apple|google|samsung) (?:pay|wallet)$/.test(key)) return 'otros';
   // «APPLE PAY MERCADONA»: la forma de pago delante no dice nada del comercio.
   const shop = key.replace(/^(?:apple|google|samsung) pay\s+(?=\S)/, '');
   const padded = ` ${shop} `;
