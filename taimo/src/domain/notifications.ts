@@ -141,14 +141,22 @@ const LABEL_MERCHANT = /(?:destinatari[oa]|beneficiari[oa]|comercio|recipient|pa
 /** «terminada en 1234 en BAR PEPE»: si un trozo no vale, se prueba con lo que va tras el último «en». */
 const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
 
+// «en tu cuenta», «en el extranjero», «on your card»: no son el comercio.
+const NOT_NAME = /^(?:(?:tu|su|mi|your|my|la|el|the)\s+)?(?:cuenta|tarjeta|account|card|extranjero|abroad|m[oó]vil|app|banco|bank)\b/iu;
 const isName = (c: string | undefined): boolean =>
-  !!c && c.length >= 2 && /\p{L}/u.test(c) && !CARD_HINT.test(c) && !PURCHASE.test(c) && !findMoney(c);
+  !!c && c.length >= 2 && /\p{L}/u.test(c) && !NOT_NAME.test(c.trim()) && !CARD_HINT.test(c) && !PURCHASE.test(c) && !findMoney(c);
 
 /** «cuenta:   MERCADONA» → «MERCADONA»; «MERCADONA:» → «MERCADONA»; «Mercadona (ES)» → «Mercadona». */
 function cleanName(c: string | undefined): string | undefined {
   if (!c) return c;
   const afterLabel = c.includes(':') ? c.slice(c.lastIndexOf(':') + 1) : c;
-  const out = (afterLabel.trim() ? afterLabel : c)
+  const out = tidyName(afterLabel.trim() ? afterLabel : c);
+  // «el extranjero:   (23»: si detrás de «:» no queda nada, vale lo de delante.
+  return out || tidyName(c.includes(':') ? c.slice(0, c.lastIndexOf(':')) : c) || undefined;
+}
+
+function tidyName(c: string): string {
+  return c
     // «en PRET A MANGER»: la preposición que se ha colado delante no es del nombre.
     .replace(/^\s*(?:en|at|chez|bei|presso|em|bij)\s+(?=\p{Lu})/u, '')
     .replace(/\s*\((?:[A-Z]{2,3})\)\s*$/u, '')
@@ -157,7 +165,6 @@ function cleanName(c: string | undefined): string | undefined {
     .replace(/[\s:;,.\-–·|]+$/u, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
-  return out || c.trim();
 }
 
 function firstName(re: RegExp, s: string): string | null {
@@ -180,7 +187,7 @@ function extractMerchant(title: string, text: string, raw: string): string | nul
   const at = original.indexOf(raw);
   if (at >= 0) {
     // «Compra 9,40 € BM SUPERMERCADOS»: el comercio justo detrás del importe.
-    const after = original.slice(at + raw.length).match(/^\s*(?:[-–·|:]\s*)?(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1]?.trim();
+    const after = original.slice(at + raw.length).match(/^\s*(?:(?:EUR|USD|GBP|CHF)\b\s*)?(?:[-–·|:]\s*)?(?!(?:EUR|USD|GBP|CHF)\b)(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*(?=[.,;:!\n]|$)/u)?.[1]?.trim();
     if (after && isName(after)) return after.slice(0, 48);
     // «Operación con tarjeta: MERCADONA 12,40 €»: el comercio justo antes del importe, tras «:».
     const before = original.slice(0, at).match(/:\s*(\p{Lu}[\p{L}\d&'’.\- ]{1,40}?)\s*[,·-]?\s*$/u)?.[1]?.trim();

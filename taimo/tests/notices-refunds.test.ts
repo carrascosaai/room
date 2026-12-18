@@ -25,3 +25,18 @@ describe('devoluciones y operaciones que no son gastos', () => {
   ];
   for (const [pkg, title, text, cents] of yes) it(`sí: ${text}`, () => expect(parse(pkg, title, text)?.amount).toBe(cents));
 });
+
+describe('nombres de comercio que no lo son', () => {
+  it('«en tu cuenta» no es el comercio', () => {
+    expect(parse('com.bbva.bbvacontigo', 'BBVA', 'Cuota del préstamo: 250,00 € cargados en tu cuenta')?.merchant).not.toMatch(/cuenta/i);
+  });
+  it('«en el extranjero» no es el comercio', () => {
+    expect(parse('es.bancosantander.apps', 'Santander', 'Compra en el extranjero: 25,00 USD (23,10 €) en AMAZON.COM')?.merchant).toBe('AMAZON.COM');
+  });
+  it('«EUR» detrás del importe no es el comercio', () => {
+    expect(parse('com.paypal.android.p2pmobile', 'PayPal', 'Has enviado 15,00 € EUR a Vinted')?.merchant).toBe('Vinted');
+  });
+  it('«¿Has hecho tú esta compra?» es una pregunta del banco, no un pago', () => {
+    expect(parse('es.bancosantander.apps', 'Santander', '¿Has hecho tú esta compra de 300 € en APPLE.COM? Responde SI o NO')).toBeNull();
+  });
+});
