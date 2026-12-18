@@ -27,6 +27,8 @@ import { DateField } from '@/ui/DateField';
 import { colors, radius, space } from '@/ui/theme';
 import { useFlash } from '@/ui/useFlash';
 
+const GROUP_PAGE = 60;
+
 export default function GroupDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, dispatch } = useStore();
@@ -34,6 +36,8 @@ export default function GroupDetail() {
   const { t, moneyIn } = i18n;
   const [newMember, setNewMember] = useState('');
   const [sharing, setSharing] = useState(false);
+  // Un piso con años de gastos: se enseñan por tandas para que la pantalla no vaya lenta.
+  const [shownCount, setShownCount] = useState(GROUP_PAGE);
   const [shareError, setShareError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [memberError, setMemberError] = useState<string | null>(null);
@@ -343,8 +347,9 @@ export default function GroupDetail() {
         {expenses.length === 0 ? (
           <Empty emoji="🧾" text={t('group.noExpenses')} />
         ) : (
-          expenses.map((e) => <ExpenseRow key={e.id} expense={e} groups={state.groups} perspective="group" />)
+          expenses.slice(0, shownCount).map((e) => <ExpenseRow key={e.id} expense={e} groups={state.groups} perspective="group" />)
         )}
+        {expenses.length > shownCount ? <Button label={t('s2.more')} variant="secondary" onPress={() => setShownCount(shownCount + GROUP_PAGE)} /> : null}
         {settlements.length > 0 ? (
           <>
             <H2>{t('fixa.paymentsTitle')}</H2>
