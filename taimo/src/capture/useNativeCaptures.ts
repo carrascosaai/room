@@ -67,7 +67,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
       }
       // Bizum que te han mandado: no es un gasto; se guarda para saldar deudas de grupo.
       if (kind === 'incoming') {
-        const inc = parseIncoming(item as { title?: string; text?: string; postedAt?: string }, newId());
+        const inc = parseIncoming(item as { title?: string; text?: string; postedAt?: string }, newId(), current.profile.currency);
         if (inc) {
           const action = { type: 'addIncoming', incoming: inc } as const;
           dispatch(action);
@@ -119,7 +119,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
             bump(item.app, raw.text, pay.amount, pay.date);
             continue;
           }
-          const inc = parseIncoming(raw, newId());
+          const inc = parseIncoming(raw, newId(), current.profile.currency);
           const w0 = inc ? null : parseCashWithdrawal(raw, current.profile.currency);
           // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
           const w = current.cash && w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;

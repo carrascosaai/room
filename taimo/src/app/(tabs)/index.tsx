@@ -9,7 +9,8 @@ import { homeOf, monthSummary, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
 import { findMoneyBack, foundTotal } from '@/domain/moneyback';
-import { incomingMatch, sinceSalary } from '@/domain/incoming';
+import { incomingMatch, refundMatch, sinceSalary } from '@/domain/incoming';
+import { tidyMerchant } from '@/domain/notifications';
 import { lowBalances } from '@/domain/lowBalance';
 import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
@@ -192,6 +193,7 @@ export default function Home() {
         {offset === 0 && !folder ? <LowBalanceCard /> : null}
         {offset === 0 && !folder ? <TransferCheck /> : null}
         {offset === 0 && !folder ? <IncomingCheck /> : null}
+        {offset === 0 && !folder ? <RefundCheck /> : null}
 
         <AutoStatus on={auto} />
 
@@ -356,6 +358,52 @@ function IncomingCheck() {
           style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
         >
           <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.bizumInNo')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function RefundCheck() {
+  const { state, dispatch } = useStore();
+  const i18n = useI18n();
+  const fs = useFontScale();
+  const match = useMemo(() => refundMatch(state), [state]);
+  if (!match) return null;
+  const { refund, expense } = match;
+  const apply = () => {
+    const left = expense.amount - refund.amount;
+    if (left <= 0) dispatch({ type: 'deleteExpense', id: expense.id });
+    else dispatch({ type: 'updateExpense', expense: { ...expense, amount: left } });
+    dispatch({ type: 'checkTransfer', id: refund.id });
+  };
+  return (
+    <View style={{ padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${colors.accent}55` }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="card" size={20} color={colors.onAccent} />
+        </View>
+        <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>
+          {i18n.t('hm.refundTitle', { shop: tidyMerchant(refund.from), amount: i18n.money(refund.amount) })}
+        </Text>
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>
+        {i18n.t('hm.refundBody', { paid: i18n.money(expense.amount), date: i18n.date(expense.date, { day: 'numeric', month: 'short' }) })}
+      </Text>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={apply}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.onAccent, fontSize: fs(15), fontWeight: '700' }}>{i18n.t('hm.refundYes')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => dispatch({ type: 'checkTransfer', id: refund.id })}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.refundNo')}</Text>
         </Pressable>
       </View>
     </View>

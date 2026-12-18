@@ -29,6 +29,9 @@ class PaymentRules private constructor(json: JSONObject) {
   private val merchantHint = Regex(json.getString("merchantHint"), RegexOption.MULTILINE)
   /** «Has recibido un Bizum de 25 € de LAURA»: dinero que te mandan (para saldar deudas de grupo). */
   private val incoming: Regex? = json.optString("incoming", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
+  // Devoluciones de tiendas («Devolución de 29,99 € en ZARA»): viajan como dinero recibido.
+  private val refund: Regex? = json.optString("refund", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
+  private val refundNot: Regex? = json.optString("refundNot", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   /** «Retirada de efectivo de 50 € en cajero»: dinero que pasa al monedero (no es un gasto). */
   private val atm: Regex? = json.optString("atm", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val salary: Regex? = json.optString("salary", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
@@ -73,7 +76,8 @@ class PaymentRules private constructor(json: JSONObject) {
     if (pkg in deny || pkg in ignored) return null
     if (pkg !in apps && !bankApp.containsMatchIn(pkg)) return null
     val full = "$title\n$text"
-    if (!re.containsMatchIn(full)) return null
+    val isRefund = refund?.containsMatchIn(full) == true && refundNot?.containsMatchIn(full) != true
+    if (!isRefund && !re.containsMatchIn(full)) return null
     return findAmount(full)
   }
 

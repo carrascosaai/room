@@ -3,7 +3,7 @@ import rules from '../../modules/taimo-capture/android/src/main/assets/taimo_pay
 import { normalizeMerchant } from './categorize';
 import { balances, suggestTransfers } from './groups';
 import { findMoney } from './notifications';
-import type { AppState, Cents, Group, Member } from './types';
+import type { AppState, Cents, Expense, Group, Member } from './types';
 
 /**
  * Bizum que te mandan («Has recibido un Bizum de 25 € de LAURA GARCIA»). No son
@@ -17,6 +17,8 @@ export interface IncomingTransfer {
   date: string;
   /** Llegó por Bizum (si no, p. ej. por Revolut). */
   bizum?: boolean;
+  /** Es una devolución de una tienda (`from` es la tienda). */
+  refund?: boolean;
 }
 
 const INCOMING = new RegExp(rules.incoming, 'iu');
@@ -29,8 +31,41 @@ const FROM_LABEL = /(?:ordenante|remitente|emisor|enviado por|from|paid by|\bby)
 const FROM_DE = /\bde\s+(\p{Lu}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|\s+(?:por|con|concepto|via|vía)\b|$)/u;
 const FROM_START = /(?:^|\n)\s*(\p{Lu}[\p{L} .'’-]{1,40}?)\s+(?:te\s+ha(?:n)?\s+(?:enviado|mandado|hecho)|sent you)/u;
 
-/** Lee un aviso de Bizum recibido. null si no lo es o no dice quién lo manda. */
-export function parseIncoming(raw: { title?: string; text?: string; postedAt?: string }, id: string): IncomingTransfer | null {
+const REFUND = new RegExp(rules.refund, 'iu');
+const REFUND_ALL = new RegExp(rules.refund, 'giu');
+const REFUND_NOT = new RegExp(rules.refundNot, 'iu');
+/** La tienda: «en ZARA», «de Amazon», «from Amazon», «comercio: ZARA». */
+const SHOP_AFTER = /(?:^|[\s:])(?:en|de|from|by|at|comercio:?)\s+(\p{Lu}[\p{L}\d&.'’-]*(?:[ ]+(?:\p{Lu}|\d)[\p{L}\d&.'’-]*){0,3})/u;
+/** Si no lo dice así, la primera palabra en mayúsculas («+29,99 € AMAZON EU»). */
+const SHOP_CAPS = /(?:^|[\s:])(\p{Lu}[\p{Lu}\d&.'’-]+(?:[ ]+[\p{Lu}\d&.'’-]+){0,3})(?=[\s.,;:!]|$)/u;
+
+/** «Devolución de 29,99 € en ZARA»: dinero que te devuelve una tienda. null si no lo es. */
+export function parseRefund(raw: { title?: string; text?: string; postedAt?: string }, id: string, home = 'EUR'): IncomingTransfer | null {
+  const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
+  if (!REFUND.test(full) || REFUND_NOT.test(full)) return null;
+  const money = findMoney(full, home);
+  if (!money || money.currency !== home || money.amount <= 0 || money.amount > 10_000_000) return null;
+  const clean = (s: string) => s.replace(money.raw, ' ').replace(REFUND_ALL, ' ').replace(/[·•*.]{1,4}\s?\d{3,4}\b/g, ' ').replace(/[+−-]\s/g, ' ');
+  const title = (raw.title ?? '').trim().toLowerCase();
+  const pick = (s: string) => {
+    const before = s.match(/(?:^|\n)\s*(\p{Lu}[\p{L}\d&.'’-]*(?:[ ]+\p{Lu}[\p{L}\d&.'’-]*){0,3})\s+te\s+ha(?:n)?\s+devuelto/u)?.[1];
+    if (before) return before;
+    for (const re of [SHOP_AFTER, SHOP_CAPS]) {
+      const m = clean(s).match(re)?.[1]?.trim();
+      if (m && m.toLowerCase() !== title && !/^(?:eur|usd|gbp|tarjeta|cuenta|card)$/i.test(m)) return m;
+    }
+    return '';
+  };
+  const from = pick(raw.text ?? '') || pick(full);
+  if (!from) return null;
+  const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
+  return { id, amount: money.amount, from: from.replace(/[.\s]+$/, '').slice(0, 40), date, refund: true };
+}
+
+/** Lee un aviso de Bizum o transferencia recibida (o una devolución de una tienda). null si no lo es o no dice quién lo manda. */
+export function parseIncoming(raw: { title?: string; text?: string; postedAt?: string }, id: string, home = 'EUR'): IncomingTransfer | null {
+  const refund = parseRefund(raw, id, home);
+  if (refund) return refund;
   const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
   if (!INCOMING.test(full)) return null;
   const money = findMoney(full);
@@ -80,7 +115,7 @@ export function incomingMatch(state: AppState, now = new Date()): IncomingMatch 
   const since = now.getTime() - ASK_DAYS * 86_400_000;
   const done = new Set(state.checkedTransfers ?? []);
   for (const inc of [...(state.incoming ?? [])].reverse()) {
-    if (done.has(inc.id) || new Date(inc.date).getTime() < since) continue;
+    if (inc.refund || done.has(inc.id) || new Date(inc.date).getTime() < since) continue;
     const found: IncomingMatch[] = [];
     for (const group of state.groups) {
       const me = group.members.find((m) => m.isMe);
@@ -96,6 +131,43 @@ export function incomingMatch(state: AppState, now = new Date()): IncomingMatch 
       // Si te debe en varios grupos, el que tenga una deuda igual a lo recibido; si no, el primero.
       return found.find((f) => f.amount === f.incoming.amount && f.amount > 0) ?? found[0];
     }
+  }
+  return null;
+}
+
+export interface RefundMatch {
+  refund: IncomingTransfer;
+  expense: Expense;
+}
+
+/** ¿Es la misma tienda? «AMAZON EU» ↔ «Amazon», «ZARA ESPAÑA» ↔ «Zara». */
+function sameShop(a: string, b: string): boolean {
+  const x = words(a);
+  const y = words(b);
+  if (!x.length || !y.length) return false;
+  if (x[0] === y[0]) return true;
+  const long = (w: string) => w.length >= 4;
+  return (long(y[0]) && x.includes(y[0])) || (long(x[0]) && y.includes(x[0]));
+}
+
+/**
+ * La primera devolución de una tienda (últimas 2 semanas, sin contestar) que
+ * encaja con un gasto tuyo en esa tienda de los 120 días anteriores, por lo
+ * menos igual de grande. Si hay uno con el mismo importe, ese.
+ */
+export function refundMatch(state: AppState, now = new Date()): RefundMatch | null {
+  const since = now.getTime() - ASK_DAYS * 86_400_000;
+  const done = new Set(state.checkedTransfers ?? []);
+  for (const inc of [...(state.incoming ?? [])].reverse()) {
+    const t = new Date(inc.date).getTime();
+    if (!inc.refund || done.has(inc.id) || Number.isNaN(t) || t < since) continue;
+    const fits = state.expenses.filter((e) => {
+      const d = new Date(e.date).getTime();
+      return !e.groupId && !e.original && !e.items?.length && e.amount >= inc.amount && d <= t + 86_400_000 && d >= t - 120 * 86_400_000 && sameShop(e.merchant, inc.from);
+    });
+    const newest = (list: Expense[]) => [...list].sort((a, b) => b.date.localeCompare(a.date))[0];
+    const expense = newest(fits.filter((e) => e.amount === inc.amount)) ?? newest(fits);
+    if (expense) return { refund: inc, expense };
   }
   return null;
 }

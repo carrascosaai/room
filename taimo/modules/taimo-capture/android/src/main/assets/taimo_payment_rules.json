@@ -629,5 +629,7 @@
   "TL": [
    "TRY"
   ]
- }
+ },
+ "refund": "devoluci[oóÓ]n|reembolso|\\brefund(?:ed)?\\b|anulaci[oóÓ]n de (?:la |tu )?compra|(?:se ha|hemos) anulado (?:la|tu) compra|compra anulada|te (?:hemos|han|ha) devuelto|abono (?:de|por) (?:compra|devoluci)|rimborso|remboursement|r[üu]ckerstattung|erstattung",
+ "refundNot": "(?:devoluci[oóÓ]n|devuelto)(?: de| del)? (?:tu |un |el )?(?:recibo|adeudo|cargo domiciliado)|recibo devuelto|has devuelto|devolver|solicit|\\bpide\\b|request|hacienda|\\brenta\\b|irpf|aeat|\\btax\\b|impuesto|pendiente|en tr[aá]mite|\\bsi\\b|\\bif\\b|plazo|pol[ií]tica|policy|gratis|\\bfree\\b|bizum|transferencia|enlace|http|haz clic|pulsa aqu[ií]|verifica"
 }

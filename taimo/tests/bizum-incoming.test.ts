@@ -23,7 +23,8 @@ describe('Bizum recibidos', () => {
     expect(parsePaymentNotification({ package: 'com.revolut.revolut', title: 'Revolut', text: 'Laura García te ha enviado 15 €', postedAt: at })).toBeNull();
     // La nómina no es un amigo que te paga.
     expect(parseIncoming({ title: 'BBVA', text: 'Has recibido tu nómina de 1.850,00 €' }, 'x')).toBeNull();
-    expect(parseIncoming({ title: 'Revolut', text: 'Has recibido un reembolso de 20 € de Amazon' }, 'x')).toBeNull();
+    // Un reembolso de una tienda va aparte (refund), nunca como dinero de un amigo.
+    expect(parseIncoming({ title: 'Revolut', text: 'Has recibido un reembolso de 20 € de Amazon' }, 'x')).toMatchObject({ amount: 2000, from: 'Amazon', refund: true });
   });
 
   it('un Bizum enviado o un pago no son Bizum recibidos', () => {
