@@ -610,6 +610,7 @@ const da: Translation = {
     check: "Passer det?",
     left: "Tilbage i pungen",
     negative: "Du har betalt mere, end du har noteret at have hævet. Tryk på »Passer det?« og skriv, hvad du har.",
+    atmAuto: "Kontanter, du hæver, lægges automatisk til, når din bank giver besked.",
     notSpending: "At hæve penge er ikke en udgift. Det tæller, når du betaler med dem.",
     howMuchPaid: "Hvor meget betalte du?",
     howMuchOut: "Hvor meget hævede du?",

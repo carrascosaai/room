@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { cashBalance, cashMovements } from '@/domain/cash';
 import { CATEGORIES } from '@/domain/categories';
@@ -122,6 +122,7 @@ export default function Monedero() {
           <BigButton emoji="🏧" label={t('cash.withdraw')} variant="secondary" onPress={() => go({ kind: 'withdraw' })} />
           <BigButton emoji="🤔" label={t('cash.check')} variant="secondary" onPress={() => go({ kind: 'count' })} />
           <Muted style={{ textAlign: 'center' }}>{t('cash.notSpending')}</Muted>
+          {Platform.OS === 'android' ? <Muted style={{ textAlign: 'center' }}>{t('cash.atmAuto')}</Muted> : null}
         </>
       ) : null}
 

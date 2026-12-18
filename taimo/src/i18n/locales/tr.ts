@@ -610,6 +610,7 @@ const tr: Translation = {
     check: "Tutuyor mu?",
     left: "Cüzdanda kalan",
     negative: "Çektiğini not ettiğinden fazlasını ödedin. «Tutuyor mu?»ya dokun ve ne kadar olduğunu yaz.",
+    atmAuto: "ATM'den çektiğin para, bankan bildirim gönderdiğinde kendiliğinden eklenir.",
     notSpending: "Para çekmek harcama sayılmaz. Onunla ödediğinde sayılır.",
     howMuchPaid: "Ne kadar ödedin?",
     howMuchOut: "Ne kadar çektin?",

@@ -610,6 +610,7 @@ const fi: Translation = {
     check: "Täsmääkö?",
     left: "Lompakossa jäljellä",
     negative: "Olet maksanut enemmän kuin merkitsit nostaneesi. Napauta ”Täsmääkö?” ja kirjoita, paljonko sinulla on.",
+    atmAuto: "Automaatista nostamasi rahat lisätään itsestään, kun pankki ilmoittaa.",
     notSpending: "Rahan nostaminen ei ole meno. Se lasketaan, kun maksat sillä.",
     howMuchPaid: "Paljonko maksoit?",
     howMuchOut: "Paljonko nostit?",

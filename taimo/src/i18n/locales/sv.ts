@@ -610,6 +610,7 @@ const sv: Translation = {
     check: "Stämmer det?",
     left: "Kvar i plånboken",
     negative: "Du har betalat mer än du antecknat att du tagit ut. Tryck på ”Stämmer det?” och skriv vad du har.",
+    atmAuto: "Kontanter du tar ut läggs till automatiskt när banken meddelar dig.",
     notSpending: "Att ta ut pengar är ingen utgift. Det räknas när du betalar med dem.",
     howMuchPaid: "Hur mycket betalade du?",
     howMuchOut: "Hur mycket tog du ut?",

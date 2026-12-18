@@ -635,6 +635,7 @@ const es: Translation = {
     check: "¿Te cuadra?",
     left: "Te quedan en el monedero",
     negative: "Has pagado más de lo que apuntaste que sacaste. Pulsa «¿Te cuadra?» y escribe lo que tienes.",
+    atmAuto: "Lo que saques del cajero se suma solo cuando tu banco te avise.",
     notSpending: "Sacar dinero del cajero no cuenta como gasto. Cuenta cuando pagas con él.",
     howMuchPaid: "¿Cuánto has pagado?",
     howMuchOut: "¿Cuánto has sacado?",

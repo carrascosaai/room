@@ -610,6 +610,7 @@ const it: Translation = {
     check: "Ti torna?",
     left: "Ti restano nel portafoglio",
     negative: "Hai pagato più di quanto hai segnato di aver prelevato. Tocca «Ti torna?» e scrivi quanto hai.",
+    atmAuto: "Quello che prelevi al bancomat si aggiunge da solo quando la banca ti avvisa.",
     notSpending: "Prelevare non è una spesa. Conta quando paghi con quei soldi.",
     howMuchPaid: "Quanto hai pagato?",
     howMuchOut: "Quanto hai prelevato?",

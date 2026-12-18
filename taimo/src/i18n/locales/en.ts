@@ -641,6 +641,7 @@ const en = {
     check: "Does it add up?",
     left: "Left in your wallet",
     negative: "You’ve paid more than you noted taking out. Tap «Does it add up?» and type what you have.",
+    atmAuto: "Cash you take out is added on its own when your bank notifies you.",
     notSpending: "Taking out cash isn’t spending. It counts when you pay with it.",
     howMuchPaid: "How much did you pay?",
     howMuchOut: "How much did you take out?",

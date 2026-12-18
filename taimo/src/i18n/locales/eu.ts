@@ -610,6 +610,7 @@ const eu: Translation = {
     check: "Bat dator?",
     left: "Diru-zorroan geratzen zaizkizu",
     negative: "Atera duzula idatzi duzuna baino gehiago ordaindu duzu. Ukitu «Bat dator?» eta idatzi daukazuna.",
+    atmAuto: "Kutxazainetik ateratzen duzuna bakarrik gehitzen da bankuak abisatzen dizunean.",
     notSpending: "Kutxazainetik dirua ateratzea ez da gastua. Harekin ordaintzean zenbatzen da.",
     howMuchPaid: "Zenbat ordaindu duzu?",
     howMuchOut: "Zenbat atera duzu?",

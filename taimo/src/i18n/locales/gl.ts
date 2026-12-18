@@ -610,6 +610,7 @@ const gl: Translation = {
     check: "Cádrache?",
     left: "Quédanche no moedeiro",
     negative: "Pagaches máis do que apuntaches que sacaras. Toca «Cádrache?» e escribe o que tes.",
+    atmAuto: "O que saques do caixeiro súmase só cando o teu banco che avise.",
     notSpending: "Sacar cartos do caixeiro non conta como gasto. Conta cando pagas con eles.",
     howMuchPaid: "Canto pagaches?",
     howMuchOut: "Canto sacaches?",

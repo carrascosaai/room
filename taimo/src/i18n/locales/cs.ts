@@ -612,6 +612,7 @@ const cs: Translation = {
     check: "Sedí to?",
     left: "Zbývá v peněžence",
     negative: "Zaplatil jsi víc, než jsi zapsal, že jsi vybral. Klepni na „Sedí to?“ a napiš, kolik máš.",
+    atmAuto: "Hotovost z bankomatu se přičte sama, jakmile ti banka pošle upozornění.",
     notSpending: "Výběr z bankomatu není výdaj. Počítá se, až s penězi zaplatíš.",
     howMuchPaid: "Kolik jsi zaplatil?",
     howMuchOut: "Kolik jsi vybral?",

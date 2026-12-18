@@ -610,6 +610,7 @@ const nb: Translation = {
     check: "Stemmer det?",
     left: "Igjen i lommeboka",
     negative: "Du har betalt mer enn du har notert at du tok ut. Trykk på «Stemmer det?» og skriv hva du har.",
+    atmAuto: "Kontanter du tar ut legges til av seg selv når banken varsler deg.",
     notSpending: "Å ta ut penger er ikke en utgift. Det teller når du betaler med dem.",
     howMuchPaid: "Hvor mye betalte du?",
     howMuchOut: "Hvor mye tok du ut?",

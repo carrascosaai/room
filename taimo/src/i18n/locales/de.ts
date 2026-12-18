@@ -610,6 +610,7 @@ const de: Translation = {
     check: "Stimmt’s?",
     left: "Noch im Geldbeutel",
     negative: "Du hast mehr bezahlt, als du als abgehoben notiert hast. Tippe auf „Stimmt’s?“ und gib ein, was du hast.",
+    atmAuto: "Was du am Automaten abhebst, wird automatisch hinzugefügt, sobald deine Bank dich benachrichtigt.",
     notSpending: "Geld abheben ist keine Ausgabe. Es zählt erst, wenn du damit bezahlst.",
     howMuchPaid: "Wie viel hast du bezahlt?",
     howMuchOut: "Wie viel hast du abgehoben?",

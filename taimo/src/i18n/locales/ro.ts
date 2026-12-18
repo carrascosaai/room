@@ -611,6 +611,7 @@ const ro: Translation = {
     check: "Se potrivește?",
     left: "Îți rămân în portofel",
     negative: "Ai plătit mai mult decât ai notat că ai scos. Atinge „Se potrivește?” și scrie cât ai.",
+    atmAuto: "Banii scoși de la bancomat se adaugă singuri când banca te anunță.",
     notSpending: "Scosul banilor nu e o cheltuială. Contează când plătești cu ei.",
     howMuchPaid: "Cât ai plătit?",
     howMuchOut: "Cât ai scos?",

@@ -612,6 +612,7 @@ const pl: Translation = {
     check: "Zgadza się?",
     left: "Zostało w portfelu",
     negative: "Zapłacono więcej, niż zapisano jako wypłacone. Dotknij „Zgadza się?” i wpisz, ile masz.",
+    atmAuto: "Gotówka wypłacona z bankomatu doda się sama, gdy bank wyśle powiadomienie.",
     notSpending: "Wypłata z bankomatu to nie wydatek. Liczy się, gdy nią płacisz.",
     howMuchPaid: "Ile zapłaciłeś?",
     howMuchOut: "Ile wypłaciłeś?",

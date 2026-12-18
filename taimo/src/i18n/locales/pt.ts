@@ -610,6 +610,7 @@ const pt: Translation = {
     check: "Bate certo?",
     left: "Resta-te na carteira",
     negative: "Pagaste mais do que registaste ter levantado. Toca em «Bate certo?» e escreve o que tens.",
+    atmAuto: "O que levantares no multibanco soma-se sozinho quando o teu banco te avisar.",
     notSpending: "Levantar dinheiro não é uma despesa. Conta quando pagas com ele.",
     howMuchPaid: "Quanto pagaste?",
     howMuchOut: "Quanto levantaste?",

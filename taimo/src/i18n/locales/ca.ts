@@ -610,6 +610,7 @@ const ca: Translation = {
     check: "Et quadra?",
     left: "Et queden al moneder",
     negative: "Has pagat més del que vas apuntar que havies tret. Toca «Et quadra?» i escriu el que tens.",
+    atmAuto: "El que treguis del caixer se suma sol quan el teu banc t’avisi.",
     notSpending: "Treure diners del caixer no compta com a despesa. Compta quan pagues amb ells.",
     howMuchPaid: "Quant has pagat?",
     howMuchOut: "Quant has tret?",

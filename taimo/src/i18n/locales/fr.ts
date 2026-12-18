@@ -610,6 +610,7 @@ const fr: Translation = {
     check: "Le compte est bon ?",
     left: "Il te reste dans le porte-monnaie",
     negative: "Tu as payé plus que ce que tu as noté avoir retiré. Touche « Le compte est bon ? » et écris ce que tu as.",
+    atmAuto: "Ce que vous retirez au distributeur s’ajoute tout seul quand votre banque vous prévient.",
     notSpending: "Retirer de l’argent n’est pas une dépense. Ça compte quand tu paies avec.",
     howMuchPaid: "Combien as-tu payé ?",
     howMuchOut: "Combien as-tu retiré ?",

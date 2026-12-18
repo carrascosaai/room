@@ -610,6 +610,7 @@ const nl: Translation = {
     check: "Klopt het?",
     left: "Nog in je portemonnee",
     negative: "Je hebt meer betaald dan je als gepind hebt genoteerd. Tik op ‘Klopt het?’ en vul in wat je hebt.",
+    atmAuto: "Wat je pint wordt vanzelf toegevoegd zodra je bank je een melding stuurt.",
     notSpending: "Geld pinnen is geen uitgave. Het telt pas als je ermee betaalt.",
     howMuchPaid: "Hoeveel heb je betaald?",
     howMuchOut: "Hoeveel heb je gepind?",
