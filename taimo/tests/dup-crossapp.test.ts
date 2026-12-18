@@ -28,3 +28,16 @@ describe('el mismo pago avisado por dos apps', () => {
     expect(findDuplicate([expense as Expense], b)).toBeUndefined();
   });
 });
+
+describe('apuntado a mano y luego el aviso del banco', () => {
+  const manual = (min: number, merchant = 'Compra'): Expense => ({ id: 'm', amount: 1240, merchant, category: 'otros', date: at(min), source: 'manual' });
+  it('mismo importe a los pocos minutos: es el mismo pago aunque el nombre no se parezca', () => {
+    expect(findDuplicate([manual(0)], n('com.bbva.bbvacontigo', 'BBVA', 'Pago con tarjeta de 12,40 € en MERCADONA', 4))).toBeDefined();
+  });
+  it('una hora después ya es otro pago', () => {
+    expect(findDuplicate([manual(0)], n('com.bbva.bbvacontigo', 'BBVA', 'Pago con tarjeta de 12,40 € en MERCADONA', 60))).toBeUndefined();
+  });
+  it('otro importe: otro pago', () => {
+    expect(findDuplicate([manual(0)], n('com.bbva.bbvacontigo', 'BBVA', 'Pago con tarjeta de 12,41 € en MERCADONA', 2))).toBeUndefined();
+  });
+});

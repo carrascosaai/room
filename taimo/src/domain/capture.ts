@@ -108,6 +108,9 @@ const isWallet = (app: string | undefined, source: string | undefined) => source
  * escrito distinto). Mismo importe en pocos minutos y comercio parecido, o
  * ambos automáticos, es el mismo pago.
  */
+/** Gasto a mano y aviso del banco del mismo pago: hasta este rato entre uno y otro. */
+const MANUAL_THEN_AUTO_MS = 10 * 60_000;
+
 export function findDuplicate(expenses: Expense[], payload: CapturePayload): Expense | undefined {
   const t = new Date(payload.date).getTime();
   const a = normalizeMerchant(payload.merchant);
@@ -121,6 +124,9 @@ export function findDuplicate(expenses: Expense[], payload: CapturePayload): Exp
     // Wallet + banco del mismo pago: mismo importe, apps distintas y poco rato, si el comercio
     // se parece o uno de los dos es la cartera (que a veces escribe el comercio distinto).
     if (bothAuto && e.app !== payload.app && gap < CROSS_APP_WINDOW_MS && (similar || isWallet(e.app, e.source) || isWallet(payload.app, payload.source))) return true;
+    // Lo apuntaste a mano al pagar («Compra») y luego llega el aviso del banco («MERCADONA»):
+    // mismo importe exacto y pocos minutos, es el mismo pago aunque el nombre no se parezca.
+    if (e.source === 'manual' && !e.groupId && gap < MANUAL_THEN_AUTO_MS) return true;
     if (gap >= DUPLICATE_WINDOW_MS) return false;
     return similar || bothAuto;
   });
