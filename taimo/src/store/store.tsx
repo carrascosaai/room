@@ -202,7 +202,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, incoming: addIncoming(state.incoming, action.incoming) };
     case 'setSalary':
       // Solo la más reciente (un aviso viejo que llega tarde no pisa la nueva).
-      if (!(action.salary.amount > 0) || (state.salary && state.salary.date >= action.salary.date)) return state;
+      if (!(action.salary.amount > 0) || Number.isNaN(new Date(action.salary.date).getTime()) || (state.salary && new Date(state.salary.date).getTime() >= new Date(action.salary.date).getTime())) return state;
       return { ...state, salary: action.salary };
     case 'checkTransfer':
       return { ...state, checkedTransfers: [...(state.checkedTransfers ?? []).filter((x) => x !== action.id), action.id].slice(-200) };
