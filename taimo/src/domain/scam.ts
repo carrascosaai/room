@@ -50,6 +50,9 @@ const PATTERNS: Record<ScamSign, RegExp[]> = {
     /\b(sms de|numero de) (verificacion|confirmacion|seguridad)\b/,
     /\b(code|otp|password|passcode)\b/,
     /\b(codi|contrasenya)\b/,
+    // Pedir los datos de la tarjeta es lo mismo que pedir un código.
+    /\b(introduzca|introduce|facilite|facilita|indique|indica|confirme|confirma) (su|tu|los datos de (su|tu)) tarjeta\b/,
+    /\b(numero|datos|fecha de caducidad) de (su|tu) tarjeta\b/,
   ],
   money: [
     /\bbizum/,
@@ -59,6 +62,12 @@ const PATTERNS: Record<ScamSign, RegExp[]> = {
     /\b(ingreso|ingresa|ingresar|ingresame)\b/,
     /\b(pagar|paga|pago) (ya|hoy|ahora|la factura|una tasa)\b/,
     /\b(send|transfer|wire) (me )?(money|\d)/,
+    // Multa de la DGT o devolución de Hacienda falsas.
+    /\b(multa|sancion|deuda|recargo|tasa) (pendiente|impagada|sin pagar)\b/,
+    /\b(tiene|tienes) una (multa|sancion|deuda)\b/,
+    /\bevite? (el|un) recargo\b/,
+    /\b(tiene|tienes) un (reembolso|devolucion)\b/,
+    /\b(reembolso|devolucion) pendiente\b/,
   ],
   bank: [
     /\b(tu|su) (banco|cuenta|tarjeta)\b/,
@@ -84,11 +93,20 @@ const PATTERNS: Record<ScamSign, RegExp[]> = {
   ],
 };
 
+const DELIVERY_ASK =
+  /\b(retenid[oa]|bloquead[oa]|pendiente|pagu?e|pagar|pago|abon[ae]|tasas?|gastos|confirm\w*|actualiz\w*|verifi\w*|direccion|reprogram\w*|no (hemos )?pod(ido|emos) entregar|intento de entrega|held|pay|fee|confirm|update|reschedul\w*|failed)\b/;
+
 /** Señales de alarma que aparecen en un mensaje (en orden fijo, sin repetir). */
 export function scamSigns(text: string): ScamSign[] {
   const t = normalize(text ?? '');
   if (!t.trim()) return [];
-  return SCAM_SIGNS.filter((sign) => PATTERNS[sign].some((re) => re.test(t)));
+  return SCAM_SIGNS.filter((sign) => {
+    if (!PATTERNS[sign].some((re) => re.test(t))) return false;
+    // «Tu pedido llega mañana» es un aviso normal: un envío solo preocupa
+    // si pide algo (pagar, confirmar, actualizar) o dice que está parado.
+    if (sign === 'delivery') return DELIVERY_ASK.test(t);
+    return true;
+  });
 }
 
 /**
