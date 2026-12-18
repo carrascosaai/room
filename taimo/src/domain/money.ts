@@ -25,7 +25,11 @@ export function parseAmount(input: string | number | null | undefined): Cents | 
     const decimalIdx = Math.max(lastComma, lastDot);
     const digitsAfter = cleaned.length - decimalIdx - 1;
     const onlyOneSep = !(lastComma !== -1 && lastDot !== -1) && cleaned.split(decimalSep).length === 2;
-    if (onlyOneSep && digitsAfter === 3) {
+    // «1.000.000» / «1,000,000»: el mismo separador repetido con grupos de 3 son miles.
+    const groupsOf3 = !(lastComma !== -1 && lastDot !== -1) && /^\d{1,3}(?:[.,]\d{3}){2,}$/.test(cleaned);
+    // «0,001» no son mil: con un 0 delante es decimal.
+    const leadingZero = /^0[.,]/.test(cleaned);
+    if (groupsOf3 || (onlyOneSep && digitsAfter === 3 && !leadingZero)) {
       normalized = cleaned.replace(/[.,]/g, '');
     } else {
       const intPart = cleaned.slice(0, decimalIdx).replace(/[.,]/g, '');

@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { loadChunked, saveChunked } from './persist';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 
 import { emitBeta } from '@/beta/bus';
@@ -18,10 +20,12 @@ import { changeGroupCurrency, groupExpenseToPersonal } from '@/domain/currencyCh
 import { applySnapshot, groupFromSnapshot, type GroupSnapshot } from '@/domain/sync';
 import { applyTableClaim, startTable, type TableBill, type TableClaim } from '@/domain/table';
 import type { AppState, CategoryId, Cents, Expense, Folder, Goal, Group, Member, PaymentInfo, Settlement, Tombstone, Whose } from '@/domain/types';
-import { MAX_FOLDERS, sanitizeFolder, setCustomFolders } from '@/domain/categories';
+import { isBuiltinCategory, MAX_FOLDERS, sanitizeFolder, setCustomFolders } from '@/domain/categories';
 import { FALLBACK, rateBetween } from '@/fx/fx';
 
 const STORAGE_KEY = 'taimo:state:v1';
+/** Repuesto si la clave normal no se puede leer (así no se pisa lo que había). */
+const RESCUE_KEY = 'taimo:state:v1:rescue';
 
 /** Los gastos siempre van del más reciente al más antiguo (sort estable: empates quedan igual). */
 const byDate = (list: Expense[]) => [...list].sort((a, b) => b.date.localeCompare(a.date));
@@ -502,13 +506,16 @@ function withMemberWeight(g: Group, memberId: string): Partial<Group> {
 export function migrate(saved: Partial<AppState> | null | undefined): AppState {
   const s = (saved ?? {}) as Partial<AppState>;
   const arr = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+  const folders = migrateFolders(s.folders);
+  const folderIds = new Set((folders ?? []).map((f) => f.id as string));
   return {
     ...initialState,
     ...s,
     profile: { ...initialState.profile, ...(s.profile ?? {}), currency: s.profile?.currency || 'EUR' },
     budgets: s.budgets && typeof s.budgets === 'object' ? s.budgets : {},
-    expenses: arr(s.expenses),
-    groups: arr(s.groups).map((g) => ({ ...g, members: arr(g.members) })),
+    // Un solo gasto roto (copia antigua, almacenamiento dañado…) no puede tumbar la app.
+    expenses: arr(s.expenses).map((e) => sanitizeExpense(e, folderIds)).filter((e): e is Expense => !!e),
+    groups: arr(s.groups).filter((g) => g && typeof g === 'object' && typeof g.id === 'string').map((g) => ({ ...g, members: arr(g.members) })),
     settlements: arr(s.settlements),
     tombstones: arr(s.tombstones),
     learnedCategories: s.learnedCategories && typeof s.learnedCategories === 'object' ? s.learnedCategories : {},
@@ -518,8 +525,27 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
     kids: sanitizeKids(s.kids),
-    folders: migrateFolders(s.folders),
+    folders,
   };
+}
+
+/** Un gasto guardado, arreglado si se puede (o null si no tiene sentido): importe, fecha y carpeta válidos. */
+function sanitizeExpense(raw: unknown, folderIds: Set<string>): Expense | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = raw as Expense;
+  if (typeof e.id !== 'string' || !e.id) return null;
+  if (typeof e.amount !== 'number' || !Number.isFinite(e.amount)) return null;
+  if (typeof e.date !== 'string' || Number.isNaN(new Date(e.date).getTime())) return null;
+  const out: Expense = {
+    ...e,
+    amount: Math.min(Math.round(Math.abs(e.amount)), 100_000_000_000),
+    merchant: typeof e.merchant === 'string' ? e.merchant : '',
+    category: isBuiltinCategory(e.category) || folderIds.has(e.category as string) ? e.category : 'otros',
+  };
+  if (out.whose !== undefined && out.whose !== 'half' && out.whose !== 'work') delete out.whose;
+  if (out.account !== undefined && typeof out.account !== 'string') delete out.account;
+  if (out.shares !== undefined && (!out.shares || typeof out.shares !== 'object')) delete out.shares;
+  return out;
 }
 
 function migrateFolders(raw: unknown): Folder[] | undefined {
@@ -585,24 +611,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [ready, setReady] = useState(false);
   const hydrated = useRef(false);
+  /** Dónde se guarda: la clave normal, o una de repuesto si la normal no se pudo leer. */
+  const saveKey = useRef(STORAGE_KEY);
+  const saving = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) dispatch({ type: 'hydrate', state: JSON.parse(raw) as AppState });
-      })
-      .catch(() => {
-        // Datos corruptos o almacenamiento no disponible: empezamos de cero.
-      })
-      .finally(() => {
-        hydrated.current = true;
-        setReady(true);
-      });
+    (async () => {
+      // Si los datos guardados no se pueden leer (dañados, demasiado grandes…), NO se
+      // pisan: se deja la copia tal cual y se sigue guardando aparte, para no perder nada.
+      for (const key of [STORAGE_KEY, RESCUE_KEY]) {
+        try {
+          const raw = await loadChunked(AsyncStorage, key);
+          if (raw) dispatch({ type: 'hydrate', state: JSON.parse(raw) as AppState });
+          saveKey.current = key;
+          return;
+        } catch {
+          saveKey.current = RESCUE_KEY;
+        }
+      }
+    })().finally(() => {
+      hydrated.current = true;
+      setReady(true);
+    });
   }, []);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
+    // Se guarda en orden (una escritura tras otra) para que dos guardados seguidos no se mezclen.
+    const json = JSON.stringify(state);
+    saving.current = saving.current.then(() => saveChunked(AsyncStorage, saveKey.current, json)).catch(() => {});
   }, [state]);
 
   // Beta: cada acción que importa se cuenta (anónimo y solo con permiso; ver src/beta/stats.ts).

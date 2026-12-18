@@ -211,7 +211,7 @@ export function monthlyTotals(
 export function ownerTotals(expenses: Expense[], month: string): { mine: Cents; halfTotal: Cents; halfMine: Cents; work: Cents; all: Cents } {
   const t = { mine: 0, halfTotal: 0, halfMine: 0, work: 0, all: 0 };
   for (const e of expenses) {
-    if (e.groupId || e.date.slice(0, 7) !== month) continue;
+    if (e.groupId || monthKey(e.date) !== month) continue;
     t.all += e.amount;
     if (e.whose === 'work') t.work += e.amount;
     else if (e.whose === 'half') {
