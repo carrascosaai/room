@@ -16,6 +16,21 @@ describe('Nómina', () => {
       'Your salary of €1,850.00 has been credited',
       'Transferencia entrante\n+1.850,00 € Nómina diciembre EMPRESA SL',
       'Has recibido la nómina: 1.850,00 €',
+      'NÓMINA INGRESADA 1.850,00 EUR',
+      'Has recibido una transferencia de ACME SOLUCIONES TECNOLOGICAS SL por 1.850,00 €. Concepto: NOMINA DICIEMBRE 2026',
+      'Ingreso recibido\n1.850,00 €\nConcepto: NOMINA DIC',
+      'Ya has cobrado la nómina: 1.850,00 €. Si no reconoces este movimiento, llámanos',
+      'Tu nómina ha llegado: 1.850,00 €',
+      'Abono de haberes 1.850,00 €',
+      'Paga extra ingresada: 1.850,00 €',
+      'Ingreso de tu pensión: 1.850,00 €',
+      'Abono pensión INSS 1.850,00 €',
+      'Te hemos ingresado la prestación por desempleo: 1.850,00 €',
+      'Ingreso SEPE 1.850,00 €',
+      'Has recibido tu sueldo: 1.850,00 €',
+      'Payday! Your salary of €1,850.00 has arrived',
+      'Your wages of €1,850.00 were paid into your account',
+      'Ingrés de nòmina: 1.850,00 €',
     ]) expect(parseSalary({ text, postedAt: at }), text).toEqual({ amount: 185000, date: at });
   });
 
@@ -26,6 +41,16 @@ describe('Nómina', () => {
       'Anticipo de nómina de hasta 1.000 € sin intereses',
       'Si recibes tu nómina este mes, te regalamos 50 €',
       'Compra de 12,50 € en MERCADONA',
+      'Te regalamos 50 € al traer tu nómina',
+      'Cobra tu nómina hasta 2 días antes. Gratis.',
+      'Get paid up to 2 days early: your salary, €0 fees',
+      'Has enviado 800,00 € a Ana. Concepto: nómina enero',
+      'Transferencia realizada: Nómina empleada hogar 800,00 €',
+      'Aportación a tu plan de pensiones: 100,00 €',
+      'Cargo Seguridad Social autónomos 300,00 €',
+      'Has pagado 40,00 € en Pensión Rosa',
+      'Solicita tu prestación por desempleo online. Ingreso hasta 1.200 €',
+      'Recibo de nómina de diciembre disponible: 1.850,00 €',
     ]) expect(parseSalary({ text }), text).toBeNull();
   });
 
