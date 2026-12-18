@@ -79,6 +79,14 @@ class TaimoNotificationListener : NotificationListenerService() {
         }
         return
       }
+      // Dinero sacado del cajero: va al monedero de efectivo (si lo usas), no es un gasto.
+      if (rules.cashWithdrawal(sbn.packageName, ignored, title, text) != null) {
+        if (PendingStore.firstTime(this, "atm|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
+          item.put("kind", "cash")
+          PendingStore.append(this, item)
+        }
+        return
+      }
       // Modo comprobación (lo enciende el usuario): guarda los avisos con importe que no se apuntan.
       if (PendingStore.diagnostics(this) && rules.looksLikeMoney(sbn.packageName, ignored, title, text)) {
         PendingStore.addMissed(this, item)

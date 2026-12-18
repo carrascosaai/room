@@ -86,8 +86,9 @@ export function parseCaptureParams(
  * Ojo: las notificaciones de Android también traen `text`, así que no basta con
  * mirar esa clave; lo que las distingue es `package`.
  */
-export function pendingKind(item: Record<string, unknown>, platform: string): 'notification' | 'siri' | 'wallet' | 'banknotice' | 'incoming' {
+export function pendingKind(item: Record<string, unknown>, platform: string): 'notification' | 'siri' | 'wallet' | 'banknotice' | 'incoming' | 'cash' {
   if (item.kind === 'incoming') return 'incoming';
+  if (item.kind === 'cash') return 'cash';
   if (typeof item.package === 'string' && item.package !== '') return 'notification';
   if (item.source === 'banknotice' && typeof item.text === 'string') return 'banknotice';
   if (item.source === 'siri' && typeof item.text === 'string') return 'siri';

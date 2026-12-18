@@ -172,6 +172,8 @@
  "cardHint": "\\*{2,}\\s?\\d{3,4}|[xX•·]{2,}\\s?\\d{3,4}|ending( in)? \\d{4}|terminada en \\d{4}|acabada en \\d{4}|finissant par \\d{4}|endend auf \\d{4}|tarjeta|targeta|tarxeta|txartel|tarj\\.|card|carte|karte|carta|cartão|kaart|\\bkort\\b|kortti|karta|\\bkart\\b|κάρτα|карт|カード|카드|卡|\\ba/c\\b|acct|\\bupi\\b|apple pay|google pay|samsung pay|contactless|sin contacto|nfc",
  "cardDigits": "\\*+\\s?\\d{3,4}|[xX•·]{2,}\\s?\\d{3,4}|(?:ending|terminada|acabada|finalizada|finissant|endend)(?: in| en| par| auf)?\\s+\\d{4}|(?:tarjeta|tarj\\.?|card|carte|karte|carta|cartão)\\s*(?:n[ºo°.]?\\s*)?[.·*]*\\s?\\d{4}\\b|apple pay|google pay|samsung pay",
  "incoming": "(?:has recibido|he?mos recibido|recibido|recibes|te ha(?:n)? (?:enviado|mandado|hecho)|you(?:'ve| have)? received)[^\\n]{0,60}\\bbizum|\\bbizum\\b[^\\n]{0,40}recibid",
+ "atm": "(?:retirada|reintegro|disposici[oó]n|has sacado|sacaste|extracci[oó]n|withdrawal|retrait|abhebung|retirada)[^\\n]{0,40}(?:efectivo|cajero|cash|atm|esp[eè]ces|bargeld|caixer)|(?:cajero|caixer|\\batm\\b)[^\\n]{0,30}(?:retirada|reintegro|withdrawal|has sacado)",
+ "atmNot": "comisi[oó]n|commission|\\bfee\\b|geb[uü]hr|denegad|rechazad|declined|anulad|no se ha podido|failed",
  "symbols": [
   [
    "US$",

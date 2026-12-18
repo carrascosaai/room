@@ -6,7 +6,7 @@ import { drainPending, rebindListener, reportMissed } from 'taimo-capture';
 import { categoryStatus } from '@/domain/budget';
 import { parseCaptureParams, pendingKind, type CapturePayload } from '@/domain/capture';
 import { budgetCrossings } from '@/domain/insights';
-import { parseIncoming } from '@/domain/incoming';
+import { parseCashWithdrawal, parseIncoming } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
 import { parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
@@ -56,6 +56,16 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         const inc = parseIncoming(item as { title?: string; text?: string; postedAt?: string }, newId());
         if (inc) {
           const action = { type: 'addIncoming', incoming: inc } as const;
+          dispatch(action);
+          current = reducer(current, action);
+        }
+        continue;
+      }
+      // Dinero sacado del cajero: al monedero, solo si ya usas el monedero de efectivo.
+      if (kind === 'cash') {
+        const w = current.cash ? parseCashWithdrawal(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency) : null;
+        if (w) {
+          const action = { type: 'cashWithdraw', id: newId(), amount: w.amount, date: w.date } as const;
           dispatch(action);
           current = reducer(current, action);
         }

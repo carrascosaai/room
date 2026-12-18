@@ -97,3 +97,17 @@ export function incomingMatch(state: AppState, now = new Date()): IncomingMatch 
   }
   return null;
 }
+
+const ATM = new RegExp(rules.atm, 'iu');
+const ATM_NOT = new RegExp(rules.atmNot, 'iu');
+
+/** «Retirada de efectivo de 50,00 € en cajero»: lo que has sacado (va al monedero). null si no lo es. */
+export function parseCashWithdrawal(raw: { title?: string; text?: string; postedAt?: string }, home = 'EUR'): { amount: Cents; date: string } | null {
+  const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
+  if (!ATM.test(full) || ATM_NOT.test(full)) return null;
+  const money = findMoney(full, home);
+  // Solo en tu moneda: lo sacado en otro país no cabe en tu monedero sin convertir.
+  if (!money || money.currency !== home || money.amount <= 0 || money.amount > 10_000_000) return null;
+  const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
+  return { amount: money.amount, date };
+}
