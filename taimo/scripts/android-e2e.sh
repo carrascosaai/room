@@ -108,9 +108,12 @@ post nopago2 "BBVA" "Tu código de verificación es 123456"
 post nopago3 "BBVA" "Se ha anulado la compra con tarjeta ****1234 de 12,00 EUR en ZARA"
 post nopago4 "Santander" "Retirada de efectivo de 50,00 EUR en cajero con tu tarjeta *5678"
 post nopago5 "BBVA" "Código para confirmar tu compra con tarjeta ****1234 de 12,40 EUR en AMAZON: 123456"
+# Un amigo que habla de pagar (SMS) y el mismo aviso del banco repetido (el banco lo actualiza).
+post nopago6 "Ana" "He pagado 30 EUR de la cena con la tarjeta"
+post pago1 "BBVA" "Pago con tarjeta ****1234 de 12,40 EUR en MERCADONA"
 sleep 6
 after=$(taimo_says)
-if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido, códigos, compras anuladas, cajero y el código de compra online"; else ko "Ha apuntado algo que no era un pago"; fi
+if [ "$after" -eq "$before" ]; then ok "Ignora dinero recibido, códigos, compras anuladas, cajero, el código de compra online, el SMS de un amigo y el aviso repetido"; else ko "Ha apuntado algo que no era un pago"; fi
 
 # 6) Al volver a la app, los pagos se convierten en gastos sin cerrarse.
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
