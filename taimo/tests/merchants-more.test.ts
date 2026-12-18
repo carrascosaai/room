@@ -53,3 +53,19 @@ describe('lote 2 de comercios de España', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 3 de comercios de España (diciembre 2026).
+describe('lote 3 de comercios de España', () => {
+  const cases: [string, string][] = [
+    ['Supermercats Pujol', 'super'], ['Guissona', 'super'], ['Jamoneria Paco', 'super'], ['Alimentacion Latina', 'super'],
+    ['Chocolateria San Gines', 'comer'], ['Casa Labra', 'comer'], ['Botafumeiro', 'comer'], ['Bubble Tea House', 'comer'], ['Chatime', 'comer'], ['Irish Pub Dublin', 'comer'], ['Cocteleria Mojito', 'comer'],
+    ['Aerobus Barcelona', 'transporte'], ['Cicar', 'transporte'], ['Ubeeqo', 'transporte'], ['Gasolinera Plenoil 23', 'transporte'], ['Tasa DGT', 'transporte'],
+    ['Tecnocasa', 'casa'], ['Seguro de vida', 'casa'], ['VidaCaixa', 'casa'], ['Heymondo', 'casa'], ['Saltoki', 'casa'], ['Bigmat', 'casa'],
+    ['Hospital La Paz', 'salud'], ['Farmacia Lda Perez', 'salud'], ['Osakidetza', 'salud'], ['Insparya', 'salud'], ['Residencia de mayores', 'salud'],
+    ['Conservatorio Profesional', 'estudios'], ['Le Cordon Bleu', 'estudios'], ['CEIP San Jose', 'estudios'], ['Viaje fin de curso', 'estudios'],
+    ['Mister Minit', 'compras'], ['Ribes Casals', 'compras'], ['Compro Oro', 'compras'], ['The Style Outlets', 'compras'], ['Tienda Movistar', 'compras'],
+    ['Cuevas del Drach', 'ocio'], ['Teleferico del Teide', 'ocio'], ['City Sightseeing', 'ocio'], ['Loteria de Navidad', 'ocio'], ['Real Alcazar', 'ocio'],
+    ['Piscina municipal', 'deporte'], ['Club Nautico de Vigo', 'deporte'], ['Licencia de pesca', 'deporte'], ['Armeria', 'deporte'], ['Rocodromo de Leon', 'deporte'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
