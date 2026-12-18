@@ -1283,6 +1283,7 @@ const tr: Translation = {
     bizumCheck: "Kontrol et",
     bizumKnown: "Tanıyorum",
     bizumInTitle: "{name} sana Bizum ile {amount} gönderdi",
+    moneyInTitle: "{name} sana {amount} gönderdi",
     bizumInBody: "«{group}» grubundaki borcu mu? Evetse ödendi olarak işaretleriz.",
     bizumInYes: "Evet, ödendi",
     bizumInNo: "Hayır",

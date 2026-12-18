@@ -1283,6 +1283,7 @@ const ca: Translation = {
     bizumCheck: "Comprovar",
     bizumKnown: "El conec",
     bizumInTitle: "{name} t’ha enviat {amount} per Bizum",
+    moneyInTitle: "{name} t'ha enviat {amount}",
     bizumInBody: "És el que et devia a «{group}»? Si dius que sí, ho marquem com a pagat.",
     bizumInYes: "Sí, està pagat",
     bizumInNo: "No és això",

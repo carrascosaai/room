@@ -306,7 +306,7 @@ function IncomingCheck() {
           <Icon name="users" size={20} color={colors.onAccent} />
         </View>
         <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>
-          {i18n.t('hm.bizumInTitle', { name: match.incoming.from, amount: i18n.money(match.incoming.amount) })}
+          {i18n.t(match.incoming.bizum ? 'hm.bizumInTitle' : 'hm.moneyInTitle', { name: match.incoming.from, amount: i18n.money(match.incoming.amount) })}
         </Text>
       </View>
       <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>{i18n.t('hm.bizumInBody', { group: match.group.name })}</Text>

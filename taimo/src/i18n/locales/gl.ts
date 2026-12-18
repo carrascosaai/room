@@ -1283,6 +1283,7 @@ const gl: Translation = {
     bizumCheck: "Comprobar",
     bizumKnown: "Coñézoo",
     bizumInTitle: "{name} mandouche {amount} por Bizum",
+    moneyInTitle: "{name} mandouche {amount}",
     bizumInBody: "É o que che debía en «{group}»? Se dis que si, marcámolo como pagado.",
     bizumInYes: "Si, está pagado",
     bizumInNo: "Non é iso",

@@ -1313,6 +1313,7 @@ const uk: Translation = {
     bizumCheck: "Перевірити",
     bizumKnown: "Я її знаю",
     bizumInTitle: "{name} надіслав(ла) тобі {amount} через Bizum",
+    moneyInTitle: "{name} надіслав(-ла) тобі {amount}",
     bizumInBody: "Це борг у групі «{group}»? Якщо так, позначимо як сплачений.",
     bizumInYes: "Так, сплачено",
     bizumInNo: "Ні",

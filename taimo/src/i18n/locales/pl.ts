@@ -1313,6 +1313,7 @@ const pl: Translation = {
     bizumCheck: "Sprawdź",
     bizumKnown: "Znam tę osobę",
     bizumInTitle: "{name} przesłał ci {amount} przez Bizum",
+    moneyInTitle: "{name} wysłał(a) ci {amount}",
     bizumInBody: "Czy to dług z grupy „{group}”? Jeśli tak, oznaczymy go jako spłacony.",
     bizumInYes: "Tak, spłacone",
     bizumInNo: "Nie",

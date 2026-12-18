@@ -1283,6 +1283,7 @@ const sv: Translation = {
     bizumCheck: "Kontrollera",
     bizumKnown: "Jag känner hen",
     bizumInTitle: "{name} skickade {amount} via Bizum",
+    moneyInTitle: "{name} skickade {amount} till dig",
     bizumInBody: "Är det vad hen var skyldig dig i ”{group}”? Då markerar vi det som betalt.",
     bizumInYes: "Ja, betalt",
     bizumInNo: "Nej",

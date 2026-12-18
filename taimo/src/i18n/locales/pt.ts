@@ -1283,6 +1283,7 @@ const pt: Translation = {
     bizumCheck: "Verificar",
     bizumKnown: "Conheço",
     bizumInTitle: "{name} enviou-te {amount} por Bizum",
+    moneyInTitle: "{name} enviou-te {amount}",
     bizumInBody: "É o que te devia em «{group}»? Se sim, marcamos como pago.",
     bizumInYes: "Sim, está pago",
     bizumInNo: "Não é isso",

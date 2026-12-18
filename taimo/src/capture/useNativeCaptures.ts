@@ -93,14 +93,14 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         // iPhone: un aviso que no es un pago puede ser un Bizum recibido o dinero sacado del cajero (igual que en Android).
         if (!payload) {
           const raw = { text: item.text ?? '', postedAt: Number.isNaN(when.getTime()) ? undefined : when.toISOString() };
-          const inc = parseIncoming(raw, newId());
-          const pay = inc ? null : parseSalary(raw, current.profile.currency);
+          const pay = parseSalary(raw, current.profile.currency);
           if (pay) {
             const action = { type: 'setSalary', salary: pay } as const;
             dispatch(action);
             current = reducer(current, action);
             continue;
           }
+          const inc = parseIncoming(raw, newId());
           const w0 = inc || !current.cash ? null : parseCashWithdrawal(raw, current.profile.currency);
           // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
           const w = w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;

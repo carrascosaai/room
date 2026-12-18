@@ -1283,6 +1283,7 @@ const eu: Translation = {
     bizumCheck: "Egiaztatu",
     bizumKnown: "Ezagutzen dut",
     bizumInTitle: "{name}(e)k {amount} bidali dizu Bizumez",
+    moneyInTitle: "{name}(e)k {amount} bidali dizu",
     bizumInBody: "«{group}» taldean zor zizuna da? Baietz esaten baduzu, ordainduta jarriko dugu.",
     bizumInYes: "Bai, ordainduta",
     bizumInNo: "Ez da hori",

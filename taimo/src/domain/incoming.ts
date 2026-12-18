@@ -15,6 +15,8 @@ export interface IncomingTransfer {
   amount: Cents;
   from: string;
   date: string;
+  /** Llegó por Bizum (si no, p. ej. por Revolut). */
+  bizum?: boolean;
 }
 
 const INCOMING = new RegExp(rules.incoming, 'iu');
@@ -37,7 +39,7 @@ export function parseIncoming(raw: { title?: string; text?: string; postedAt?: s
   const from = (rest.match(FROM_LABEL)?.[1] ?? rest.match(FROM_START)?.[1] ?? rest.match(FROM_DE)?.[1] ?? '').trim();
   if (!from || /\bbizum\b/i.test(from)) return null;
   const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
-  return { id, amount: money.amount, from: from.slice(0, 40), date };
+  return { id, amount: money.amount, from: from.slice(0, 40), date, ...(/\bbizum\b/i.test(full) ? { bizum: true } : {}) };
 }
 
 /** Añade uno nuevo (sin repetir) y borra los viejos. */

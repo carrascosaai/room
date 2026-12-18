@@ -1323,6 +1323,7 @@ const en = {
     bizumCheck: "Check",
     bizumKnown: "I know them",
     bizumInTitle: "{name} sent you {amount} by Bizum",
+    moneyInTitle: "{name} sent you {amount}",
     bizumInBody: "Is it what they owed you in “{group}”? If so, we’ll mark it as paid.",
     bizumInYes: "Yes, it’s paid",
     bizumInNo: "Not that",

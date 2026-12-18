@@ -1283,6 +1283,7 @@ const el: Translation = {
     bizumCheck: "Έλεγχος",
     bizumKnown: "Τον ξέρω",
     bizumInTitle: "Ο/Η {name} σου έστειλε {amount} με Bizum",
+    moneyInTitle: "Ο/Η {name} σου έστειλε {amount}",
     bizumInBody: "Είναι αυτό που σου χρωστούσε στο «{group}»; Αν ναι, το σημειώνουμε ως πληρωμένο.",
     bizumInYes: "Ναι, πληρώθηκε",
     bizumInNo: "Όχι",

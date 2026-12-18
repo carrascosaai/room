@@ -17,6 +17,15 @@ describe('Bizum recibidos', () => {
     expect(parseIncoming({ title: 'Santander', text: 'Bizum recibido de 30,00 €. Ordenante: PEDRO LOPEZ', postedAt: at }, 'i3')).toMatchObject({ amount: 3000, from: 'PEDRO LOPEZ' });
   });
 
+  it('también lo que te mandan por Revolut (sin Bizum)', () => {
+    expect(parseIncoming({ title: 'Revolut', text: 'Laura García te ha enviado 15 €', postedAt: at }, 'r1')).toMatchObject({ amount: 1500, from: 'Laura García' });
+    expect(parseIncoming({ title: 'Revolut', text: 'Has recibido 20,00 € de LAURA GARCIA', postedAt: at }, 'r2')).toMatchObject({ amount: 2000, from: 'LAURA GARCIA' });
+    expect(parsePaymentNotification({ package: 'com.revolut.revolut', title: 'Revolut', text: 'Laura García te ha enviado 15 €', postedAt: at })).toBeNull();
+    // La nómina no es un amigo que te paga.
+    expect(parseIncoming({ title: 'BBVA', text: 'Has recibido tu nómina de 1.850,00 €' }, 'x')).toBeNull();
+    expect(parseIncoming({ title: 'Revolut', text: 'Has recibido un reembolso de 20 € de Amazon' }, 'x')).toBeNull();
+  });
+
   it('un Bizum enviado o un pago no son Bizum recibidos', () => {
     expect(parseIncoming({ title: 'BBVA', text: 'Has enviado un Bizum de 25,00 € a LAURA GARCIA' }, 'x')).toBeNull();
     expect(parseIncoming({ title: 'BBVA', text: 'Pago con tarjeta de 25,00 € en ZARA' }, 'x')).toBeNull();

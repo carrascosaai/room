@@ -1313,6 +1313,7 @@ const cs: Translation = {
     bizumCheck: "Ověřit",
     bizumKnown: "Znám ho",
     bizumInTitle: "{name} ti poslal {amount} přes Bizum",
+    moneyInTitle: "{name} ti poslal(a) {amount}",
     bizumInBody: "Je to dluh ze skupiny „{group}“? Pokud ano, označíme ho jako zaplacený.",
     bizumInYes: "Ano, zaplaceno",
     bizumInNo: "Ne",

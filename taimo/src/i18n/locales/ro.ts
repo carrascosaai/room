@@ -1298,6 +1298,7 @@ const ro: Translation = {
     bizumCheck: "Verifică",
     bizumKnown: "Îl cunosc",
     bizumInTitle: "{name} ți-a trimis {amount} prin Bizum",
+    moneyInTitle: "{name} ți-a trimis {amount}",
     bizumInBody: "Este datoria din „{group}”? Dacă da, o marcăm ca plătită.",
     bizumInYes: "Da, e plătită",
     bizumInNo: "Nu",

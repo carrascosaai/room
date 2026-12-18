@@ -1283,6 +1283,7 @@ const fi: Translation = {
     bizumCheck: "Tarkista",
     bizumKnown: "Tunnen hänet",
     bizumInTitle: "{name} lähetti sinulle {amount} Bizumilla",
+    moneyInTitle: "{name} lähetti sinulle {amount}",
     bizumInBody: "Onko se, mitä hän oli velkaa ryhmässä ”{group}”? Jos on, merkitään maksetuksi.",
     bizumInYes: "Kyllä, maksettu",
     bizumInNo: "Ei",

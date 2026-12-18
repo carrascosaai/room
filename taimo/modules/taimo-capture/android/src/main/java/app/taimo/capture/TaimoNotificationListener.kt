@@ -71,18 +71,18 @@ class TaimoNotificationListener : NotificationListenerService() {
     }
     val amount = rules.match(sbn.packageName, ignored, title, text)
     if (amount == null) {
-      // Un Bizum que te han mandado: no es un gasto, pero sirve para marcar pagada una deuda del grupo.
-      if (rules.incomingBizum(sbn.packageName, ignored, title, text) != null) {
-        if (PendingStore.firstTime(this, "in|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
-          item.put("kind", "incoming")
-          PendingStore.append(this, item)
-        }
-        return
-      }
       // La nómina: no es un gasto; Taimo enseña lo gastado desde que cobraste.
       if (rules.salaryIn(sbn.packageName, ignored, title, text) != null) {
         if (PendingStore.firstTime(this, "pay|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
           item.put("kind", "salary")
+          PendingStore.append(this, item)
+        }
+        return
+      }
+      // Un Bizum que te han mandado: no es un gasto, pero sirve para marcar pagada una deuda del grupo.
+      if (rules.incomingBizum(sbn.packageName, ignored, title, text) != null) {
+        if (PendingStore.firstTime(this, "in|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
+          item.put("kind", "incoming")
           PendingStore.append(this, item)
         }
         return
