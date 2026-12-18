@@ -127,6 +127,12 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         if (kind === 'notification') reportMissed(item);
         continue;
       }
+      // El saldo que trae el aviso («Saldo: 27,97 €») se guarda en su cuenta.
+      if (payload.balance !== undefined && payload.account) {
+        const action = { type: 'setAccountBalance', account: payload.account, amount: payload.balance, date: payload.date } as const;
+        dispatch(action);
+        current = reducer(current, action);
+      }
       const { expense, duplicate } = expenseFromCapture(current, payload);
       if (duplicate) continue;
       const action = { type: 'addExpense', expense } as const;

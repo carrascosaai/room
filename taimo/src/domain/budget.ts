@@ -232,11 +232,11 @@ export function ownerTotals(expenses: Expense[], month: string): { mine: Cents; 
 }
 
 /** Las cuentas y tarjetas que Taimo ha visto en los avisos, con cuántos pagos tiene cada una (las más usadas primero). */
-export function knownAccounts(state: Pick<AppState, 'expenses' | 'accounts'>): { name: string; count: number; whose?: Expense['whose'] }[] {
+export function knownAccounts(state: Pick<AppState, 'expenses' | 'accounts'>): { name: string; count: number; whose?: Expense['whose']; balance?: { amount: Cents; date: string } }[] {
   const count = new Map<string, number>();
   for (const k of Object.keys(state.accounts ?? {})) count.set(k, 0);
   for (const e of state.expenses) if (e.account && !e.groupId) count.set(e.account, (count.get(e.account) ?? 0) + 1);
   return [...count.entries()]
-    .map(([name, n]) => ({ name, count: n, whose: state.accounts?.[name]?.whose }))
+    .map(([name, n]) => ({ name, count: n, whose: state.accounts?.[name]?.whose, balance: state.accounts?.[name]?.balance }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }

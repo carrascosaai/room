@@ -1326,6 +1326,7 @@ const eu: Translation = {
     yourAccounts: "Kontuak eta txartelak",
     noAccounts: "Bakarrik agertzen dira Taimok zure bankuko ordainketa bat idazten duenean.",
     accountsHelp: "Esan Taimori norena den kontu edo txartel bakoitza. Enpresaren kontuko ordainketak ez dira kontatzen; erdibanakoetan, zure erdia bakarrik. Idatzitako ordainketei ere aplikatzen zaie.",
+    balanceLine: "Saldoa: {amount} · {date}",
     accountsSub: "Zurea, erdibana edo enpresarena",
   },
 };

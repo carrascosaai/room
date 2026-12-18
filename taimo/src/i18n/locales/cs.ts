@@ -1356,6 +1356,7 @@ const cs: Translation = {
     yourAccounts: "Účty a karty",
     noAccounts: "Objeví se samy, když Taimo zapíše platbu z tvé banky.",
     accountsHelp: "Řekni Taimu, čí je každý účet nebo karta. Platby z firemního účtu se nepočítají; ze společného jen tvoje polovina. Platí i pro už zapsané platby.",
+    balanceLine: "Zůstatek: {amount} · {date}",
     accountsSub: "Tvoje, napůl nebo firma",
   },
 };

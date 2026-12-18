@@ -1326,6 +1326,7 @@ const nl: Translation = {
     yourAccounts: "Rekeningen en kaarten",
     noAccounts: "Ze verschijnen vanzelf als Taimo een betaling van je bank noteert.",
     accountsHelp: "Vertel Taimo van wie elke rekening of kaart is. Betalingen van een werkrekening tellen niet mee; van een gedeelde telt alleen jouw helft. Geldt ook voor al genoteerde betalingen.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Van jou, half-half of werk",
   },
 };

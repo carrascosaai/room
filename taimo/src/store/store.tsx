@@ -96,6 +96,7 @@ export type Action =
   /** Bizum recibido (aviso del banco). */
   | { type: 'addIncoming'; incoming: IncomingTransfer }
   | { type: 'setSalary'; salary: Salary }
+  | { type: 'setAccountBalance'; account: string; amount: Cents; date: string }
   | { type: 'setTrusted'; trusted?: { name: string; phone: string } }
   | { type: 'moneyBackDismiss'; id: string }
   | { type: 'moneyBackRecovered'; id: string; amount: Cents }
@@ -200,6 +201,14 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, profile: { ...state.profile, simple: action.on } };
     case 'addIncoming':
       return { ...state, incoming: addIncoming(state.incoming, action.incoming) };
+    case 'setAccountBalance': {
+      // El último aviso manda (uno viejo que llega tarde no pisa el saldo nuevo).
+      const prev = state.accounts?.[action.account];
+      const t = new Date(action.date).getTime();
+      if (!action.account || !Number.isInteger(action.amount) || Number.isNaN(t)) return state;
+      if (prev?.balance && new Date(prev.balance.date).getTime() > t) return state;
+      return { ...state, accounts: { ...(state.accounts ?? {}), [action.account]: { ...(prev ?? {}), balance: { amount: action.amount, date: action.date } } } };
+    }
     case 'setSalary':
       // Solo la más reciente (un aviso viejo que llega tarde no pisa la nueva).
       if (!(action.salary.amount > 0) || Number.isNaN(new Date(action.salary.date).getTime()) || (state.salary && new Date(state.salary.date).getTime() >= new Date(action.salary.date).getTime())) return state;

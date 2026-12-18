@@ -1326,6 +1326,7 @@ const de: Translation = {
     yourAccounts: "Konten und Karten",
     noAccounts: "Sie erscheinen von selbst, wenn Taimo eine Zahlung deiner Bank erfasst.",
     accountsHelp: "Sag Taimo, wem jedes Konto oder jede Karte gehört. Zahlungen vom Firmenkonto zählen nicht zu deinen Ausgaben; bei geteilten zählt nur deine Hälfte. Gilt auch für bereits erfasste Zahlungen.",
+    balanceLine: "Kontostand: {amount} · {date}",
     accountsSub: "Deins, halbe-halbe oder Firma",
   },
 };

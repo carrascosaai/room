@@ -1326,6 +1326,7 @@ const sv: Translation = {
     yourAccounts: "Konton och kort",
     noAccounts: "De dyker upp av sig själva när Taimo bokför en betalning från din bank.",
     accountsHelp: "Berätta för Taimo vems varje konto eller kort är. Betalningar från ett jobbkonto räknas inte; från ett delat räknas bara din hälft. Gäller även redan bokförda betalningar.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Din, hälften var eller jobb",
   },
 };

@@ -1326,6 +1326,7 @@ const tr: Translation = {
     yourAccounts: "Hesaplar ve kartlar",
     noAccounts: "Taimo bankandan bir ödeme kaydettiğinde kendiliğinden görünürler.",
     accountsHelp: "Taimo'ya her hesabın veya kartın kime ait olduğunu söyle. Şirket hesabından ödemeler sayılmaz; ortak olandan sadece senin yarın sayılır. Daha önce kaydedilen ödemelere de uygulanır.",
+    balanceLine: "Bakiye: {amount} · {date}",
     accountsSub: "Senin, yarı yarıya veya şirket",
   },
 };

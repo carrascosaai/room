@@ -1326,6 +1326,7 @@ const it: Translation = {
     yourAccounts: "Conti e carte",
     noAccounts: "Compaiono da soli quando Taimo registra un pagamento della tua banca.",
     accountsHelp: "Di' a Taimo di chi è ogni conto o carta. I pagamenti di un conto aziendale non contano; di uno condiviso, conta solo la tua metà. Vale anche per i pagamenti già registrati.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Tuo, a metà o aziendale",
   },
 };

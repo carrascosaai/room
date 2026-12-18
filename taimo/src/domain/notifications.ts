@@ -127,6 +127,22 @@ export function findMoney(text: string, home = 'EUR'): Money | null {
   return findAllMoney(text, home)[0] ?? null;
 }
 
+// «Saldo disponible: 1.234,56 €», «Saldo del Pocket EUR: 27,97 €», «Available balance: €27.97».
+// No vale «Saldo por debajo de 30 €» (es un aviso, no tu saldo) ni el límite de la tarjeta.
+const BALANCE_LABEL = /(?:saldo|balance|kontostand|solde|beschikbaar saldo|tillgängligt saldo|saldo disponível)(?![^\n\d]{0,20}(?:por debajo|below|under|bajo|low|m[ií]nimo|minimum))[^\d\n€$£+−-]{0,28}/giu;
+
+/** El saldo que trae el aviso, en céntimos (negativo si está en números rojos). null si no lo trae. */
+export function findBalance(text: string, home = 'EUR'): { amount: Cents; currency: string } | null {
+  for (const m of text.matchAll(BALANCE_LABEL)) {
+    const rest = text.slice(m.index! + m[0].length, m.index! + m[0].length + 24);
+    const money = findAllMoney(rest, home)[0];
+    if (!money || money.index > 3) continue;
+    const negative = /^\s*[-−]/.test(rest);
+    return { amount: negative ? -money.amount : money.amount, currency: money.currency };
+  }
+  return null;
+}
+
 // "en MERCADONA", "at Starbucks", "chez Carrefour", "bei REWE", "presso Esselunga", "em Pingo Doce", "bij Albert Heijn"…
 const AT_MERCHANT =
   /(?:^|\s)(?:en|at|chez|bei|presso|em|bij|hos|w|u|в|στο|στην|to VPA|towards|merchant:?|info:?)\s+([^\n,;·|]+?)(?=\s+(?:con|coa|cunha|amb|com|with|avec|mit|on|am|op|på|dnia|el día|using|via\s+(?:apple|google|samsung|garmin|fitbit|paypal|nfc)|por|para|par|per|pour|für|for|was|is|in|has|have|using|del|from|kl|um|à|à las|a las|at \d)\b|\s+(?:el|le|il|on|am|op|em|o|den|der|the|du|del|de)\s+\d|\s+\d|\s*[,;·|]|\.(?=\s|$)|\s*$)/gimu;
@@ -271,6 +287,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
     date: noticeDate(full, n.postedAt),
     app: n.package,
     account: accountName(PAYMENT_APPS[n.package] ?? n.title, full),
+    ...balanceOf(full, opts.home),
     ...(BIZUM.test(full) ? { bizum: true } : {}),
   };
 }
@@ -361,8 +378,15 @@ export function parseBankNotice(
     date: noticeDate(text, opts.postedAt ?? (opts.now ?? new Date()).toISOString()),
     app: bank ? `ios:${bank}` : undefined,
     account: accountName(bank, text),
+    ...balanceOf(text, opts.home),
     ...(BIZUM.test(text) ? { bizum: true } : {}),
   };
+}
+
+/** Solo el saldo en tu moneda (en otra no se puede comparar con nada). */
+function balanceOf(text: string, home = 'EUR'): { balance?: Cents } {
+  const b = findBalance(text, home);
+  return b && b.currency === home && Math.abs(b.amount) <= 100_000_000 ? { balance: b.amount } : {};
 }
 
 /**

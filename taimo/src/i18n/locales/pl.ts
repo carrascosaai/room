@@ -1356,6 +1356,7 @@ const pl: Translation = {
     yourAccounts: "Konta i karty",
     noAccounts: "Pojawiają się same, gdy Taimo zapisze płatność z twojego banku.",
     accountsHelp: "Powiedz Taimo, czyje jest każde konto lub karta. Płatności z konta firmowego się nie liczą; ze wspólnego liczy się tylko twoja połowa. Dotyczy też zapisanych już płatności.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Twoje, po połowie lub firma",
   },
 };

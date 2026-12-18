@@ -1326,6 +1326,7 @@ const pt: Translation = {
     yourAccounts: "Contas e cartões",
     noAccounts: "Aparecem sozinhas quando o Taimo regista um pagamento do teu banco.",
     accountsHelp: "Diz ao Taimo de quem é cada conta ou cartão. Pagamentos de uma conta da empresa não contam; de uma a meias, só conta a tua metade. Também se aplica aos pagamentos já registados.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Tua, a meias ou da empresa",
   },
 };

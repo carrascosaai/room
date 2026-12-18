@@ -1326,6 +1326,7 @@ const fr: Translation = {
     yourAccounts: "Comptes et cartes",
     noAccounts: "Ils apparaissent tout seuls quand Taimo note un paiement de ta banque.",
     accountsHelp: "Dis à Taimo à qui appartient chaque compte ou carte. Les paiements d'un compte d'entreprise ne comptent pas ; d'un compte partagé, seule ta moitié compte. Cela s'applique aussi aux paiements déjà notés.",
+    balanceLine: "Solde : {amount} · {date}",
     accountsSub: "À toi, moitié-moitié ou entreprise",
   },
 };

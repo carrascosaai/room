@@ -21,7 +21,7 @@ const OWNERS: (Whose | undefined)[] = [undefined, 'half', 'work'];
  */
 export default function Cuentas() {
   const { state, dispatch } = useStore();
-  const { t, money } = useI18n();
+  const { t, money, date } = useI18n();
   const fs = useFontScale();
   const month = new Date().toISOString().slice(0, 7);
   const totals = useMemo(() => ownerTotals(state.expenses, month), [state.expenses, month]);
@@ -74,6 +74,11 @@ export default function Cuentas() {
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '600' }} numberOfLines={1}>{a.name}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: fs(13) }}>{t('s2.folderCount', { count: a.count })}</Text>
+                      {a.balance && Number.isInteger(a.balance.amount) ? (
+                        <Text style={{ color: a.balance.amount < 0 ? colors.danger : colors.accent, fontSize: fs(13.5), fontWeight: '600' }}>
+                          {t('wh.balanceLine', { amount: state.profile.hideAmounts ? '••••' : money(a.balance.amount), date: date(a.balance.date, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
+                        </Text>
+                      ) : null}
                     </View>
                   </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>

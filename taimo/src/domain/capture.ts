@@ -24,6 +24,8 @@ export interface CapturePayload {
   account?: string;
   /** El aviso era de un Bizum enviado (dinero a una persona, no a una tienda). */
   bizum?: boolean;
+  /** Saldo de la cuenta que trae el aviso, en tu moneda (negativo: números rojos). */
+  balance?: Cents;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -53,7 +55,7 @@ export function parseCaptureParams(
     if (notice.length > CAPTURE_MAX_NOTICE) return null;
     const r = parseBankNotice(notice, first(params.app) ?? '', { learned, home, now, defaultMerchant });
     if (!r || r.amount <= 0 || r.amount > CAPTURE_MAX_AMOUNT) return null;
-    return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency, account: r.account, ...(r.bizum ? { bizum: true } : {}) };
+    return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency, account: r.account, ...(r.balance !== undefined ? { balance: r.balance } : {}), ...(r.bizum ? { bizum: true } : {}) };
   }
   // Wallet manda el importe ya formateado en la moneda del pago: "¥3,000", "$12.34", "12,34 €".
   const rawAmount = first(params.amount) ?? '';

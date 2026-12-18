@@ -1326,6 +1326,7 @@ const nb: Translation = {
     yourAccounts: "Kontoer og kort",
     noAccounts: "De dukker opp av seg selv når Taimo fører en betaling fra banken din.",
     accountsHelp: "Fortell Taimo hvem hver konto eller kort tilhører. Betalinger fra en jobbkonto teller ikke; fra en delt, teller bare din halvdel. Gjelder også betalinger som alt er ført.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Din, halvt eller jobb",
   },
 };

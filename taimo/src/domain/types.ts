@@ -89,6 +89,8 @@ export interface Expense {
 export interface AccountInfo {
   whose?: Whose;
   name?: string;
+  /** Último saldo que dijo un aviso del banco (solo en el móvil). */
+  balance?: { amount: Cents; date: string };
 }
 
 /** De quién es un gasto personal: a medias o de la empresa. Sin valor: es tuyo entero. */

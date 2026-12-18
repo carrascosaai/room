@@ -1326,6 +1326,7 @@ const fi: Translation = {
     yourAccounts: "Tilit ja kortit",
     noAccounts: "Ne ilmestyvät itsestään, kun Taimo kirjaa maksun pankistasi.",
     accountsHelp: "Kerro Taimolle, kenen kukin tili tai kortti on. Työtilin maksut eivät lasketa; jaetusta lasketaan vain sinun puolikkaasi. Koskee myös jo kirjattuja maksuja.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Sinun, puoliksi tai työ",
   },
 };

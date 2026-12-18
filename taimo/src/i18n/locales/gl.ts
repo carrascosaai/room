@@ -1326,6 +1326,7 @@ const gl: Translation = {
     yourAccounts: "Contas e tarxetas",
     noAccounts: "Aparecen soas cando Taimo apunta un pago do teu banco.",
     accountsHelp: "Dille a Taimo de quen é cada conta ou tarxeta. Os pagos dunha conta da empresa non contan; dunha a medias, só conta a túa metade. Tamén se aplica aos pagos xa apuntados.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Túa, a medias ou da empresa",
   },
 };

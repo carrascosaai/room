@@ -33,12 +33,17 @@ export default function Capture() {
       setError(true);
       return;
     }
-    const { expense, duplicate } = expenseFromCapture(state, payload);
     let next = state;
+    if (payload.balance !== undefined && payload.account) {
+      const action = { type: 'setAccountBalance', account: payload.account, amount: payload.balance, date: payload.date } as const;
+      dispatch(action);
+      next = reducer(next, action);
+    }
+    const { expense, duplicate } = expenseFromCapture(next, payload);
     if (!duplicate) {
       const action = { type: 'addExpense', expense } as const;
       dispatch(action);
-      next = reducer(state, action);
+      next = reducer(next, action);
     }
     setResult({ expense, duplicate, message: purchaseMessage(i18n, categoryStatus(next, expense.category)) });
   }, [params, state, dispatch, i18n, t]);

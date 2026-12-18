@@ -1360,6 +1360,7 @@ const es: Translation = {
     yourAccounts: "Cuentas y tarjetas",
     noAccounts: "Aparecen solas cuando Taimo apunta un pago de tu banco.",
     accountsHelp: "Dile a Taimo de quién es cada cuenta o tarjeta. Los pagos de una cuenta de la empresa no cuentan en tus gastos; de una a medias, solo cuenta tu mitad. También se aplica a los pagos ya apuntados.",
+    balanceLine: "Saldo: {amount} · {date}",
     accountsSub: "Tuya, a medias o de la empresa",
   },
 };
