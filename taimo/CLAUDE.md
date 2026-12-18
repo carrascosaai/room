@@ -25,6 +25,10 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - **Revisión a fondo (18-12-2026)**, para no deshacerla:
   - Duplicados: el mismo pago avisado por el banco y por Google Wallet/Apple Pay (apps distintas, menos de 45 min) cuenta una vez (`findDuplicate` en `capture.ts`). Android ignora el aviso «resumen» de grupo y el mismo aviso repetido en 10 min (`PendingStore.firstTime`).
   - No son pagos: ofertas para aplazar o financiar, resúmenes («has gastado X € esta semana»), inversiones, cambio de divisa, recargas, movimientos a tu hucha, aviso de fraude, «te he pagado». Pruebas: `tests/notices-*.test.ts`.
+  - Gasto a mano y luego el aviso del banco con el mismo importe en menos de 10 min: es el mismo pago (`findDuplicate`).
+  - Fecha: si el aviso dice «compra del 31/12» y llega al día siguiente (hasta 7 días), cuenta en su día (`noticeDate`).
+  - Avisos en catalán, gallego y euskera («Pagament», «Has pagat», «ordaindu», «EROSKI-n»): `tests/notices-cooficiales.test.ts`.
+  - Gastos fijos de grupo el día 29–31: en meses más cortos se apuntan el último día.
   - SMS y apps que no son de banco: además de palabra de pago y «tarjeta», el aviso tiene que traer algo que solo pone un banco (`cardDigits`: «*1234», «terminada en 1234», Apple Pay… o el comercio en mayúsculas). Un SMS de un amigo «he pagado la cena con la tarjeta» no se apunta. Prueba: `tests/notices-sms.test.ts`.
   - Carpetas: una palabra de `categorize.ts` solo cuenta como palabra entera o inicio de palabra (las de `WHOLE_WORD`, solo enteras) y gana la que sale antes en el nombre. Prueba: `tests/categorize-clashes.test.ts`.
   - Nombres genéricos («Pago con tarjeta», «Bizum», nombres de carpeta…) no se aprenden ni mueven otros pagos (`genericMerchant.ts`).
@@ -63,7 +67,7 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
     notificaciones bloqueado («ajuste restringido»). La app explica cómo desbloquearlo:
     Ajustes → Apps → Taimo → ⋮ → «Permitir ajustes restringidos».
   - La solución buena es la prueba interna de Google Play.
-- **Pruebas:** `npx vitest run` (unos 355 tests) y `npx tsc --noEmit`, siempre antes de subir.
+- **Pruebas:** `npx vitest run` (unos 1750 tests) y `npx tsc --noEmit`, siempre antes de subir.
 - **Textos:** 20 idiomas en `src/i18n/locales/*.ts` (`en.ts` es la base de tipos). Cualquier texto nuevo va en los 20.
 
 ## Diseño y estructura (dic. 2026)
