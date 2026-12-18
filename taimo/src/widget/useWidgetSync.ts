@@ -10,7 +10,7 @@ import { widgetData } from './data';
 
 /** Mantiene al día los widgets (iPhone y Android) cada vez que cambian tus gastos. */
 export function useWidgetSync(state: AppState, i18n: I18n) {
-  const key = `${state.expenses.length}:${state.expenses[0]?.updatedAt ?? ''}:${JSON.stringify(state.budgets)}:${i18n.lang}:${i18n.currency}`;
+  const key = `${state.expenses.length}:${state.expenses[0]?.updatedAt ?? ''}:${JSON.stringify(state.budgets)}:${i18n.lang}:${i18n.currency}:${state.profile.hideAmounts ? 1 : 0}`;
   useEffect(() => {
     if (Platform.OS === 'web' || !state.onboarded) return;
     const data = widgetData(state, i18n);

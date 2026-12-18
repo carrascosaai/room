@@ -11,3 +11,15 @@ describe('modo discreto', () => {
     expect(off.profile.hideAmounts).toBe(false);
   });
 });
+
+describe('modo discreto en el widget', () => {
+  it('el widget tampoco enseña cantidades', async () => {
+    const { widgetData } = await import('../src/widget/data');
+    const i18n = { t: (k: string, v?: Record<string, string>) => `${k}${v ? JSON.stringify(v) : ''}`, money: (c: number) => `${c / 100} €` } as never;
+    const state = { ...initialState, profile: { ...initialState.profile, hideAmounts: true }, budgets: { super: 30000 } };
+    const d = widgetData(state as never, i18n);
+    expect(JSON.stringify(d)).not.toMatch(/€/);
+    const shown = widgetData({ ...state, profile: { ...state.profile, hideAmounts: false } } as never, i18n);
+    expect(JSON.stringify(shown)).toMatch(/€/);
+  });
+});

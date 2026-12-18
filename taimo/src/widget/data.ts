@@ -19,11 +19,13 @@ export interface WidgetData {
 export function widgetData(state: AppState, i18n: I18n, today: Date = new Date()): WidgetData {
   const s = monthSummary(state, today);
   const noBudget = s.budget === 0;
+  // Modo discreto: el widget de la pantalla de inicio tampoco enseña cantidades.
+  const money = state.profile.hideAmounts ? () => '••••' : i18n.money;
   return {
     title: noBudget ? i18n.t('widget.spentTitle') : i18n.t('widget.leftTitle'),
-    left: noBudget ? i18n.money(s.spent) : i18n.money(s.remaining),
-    perDay: noBudget ? i18n.t('widget.noBudget') : s.remaining > 0 ? i18n.t('widget.perDay', { amount: i18n.money(s.dailyAllowance) }) : i18n.t('widget.over'),
-    spent: i18n.t('home.spentOf', { spent: i18n.money(s.spent), budget: i18n.money(s.budget) }),
+    left: noBudget ? money(s.spent) : money(s.remaining),
+    perDay: noBudget ? i18n.t('widget.noBudget') : s.remaining > 0 ? i18n.t('widget.perDay', { amount: money(s.dailyAllowance) }) : i18n.t('widget.over'),
+    spent: i18n.t('home.spentOf', { spent: money(s.spent), budget: money(s.budget) }),
     progress: s.progress,
     over: s.remaining < 0,
     add: i18n.t('widget.add'),
