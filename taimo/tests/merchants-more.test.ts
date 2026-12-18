@@ -36,3 +36,20 @@ describe('nombres abreviados del extracto', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 2 de comercios de España (diciembre 2026).
+describe('lote 2 de comercios de España', () => {
+  const cases: [string, string][] = [
+    ['CARREFOUR CITY SOL', 'super'], ['Supermercados Trujillo', 'super'], ['Familia Martinez', 'super'], ['Mercado de la Boqueria', 'super'], ['Cash Recio', 'super'], ['Aliprox', 'super'],
+    ['Pans & Company', 'comer'], ['Sobrino de Botin', 'comer'], ['Pollo Campero', 'comer'], ['Amorino Gelato', 'comer'], ['Too Good To Go', 'comer'], ['Granier Pa', 'comer'], ['Horno San Onofre', 'comer'],
+    ['WAYLET REPSOL', 'transporte'], ['Petrolis Independents', 'transporte'], ['Metro de Granada', 'transporte'], ['Lurraldebus', 'transporte'], ['Euskotren', 'transporte'], ['Carglass', 'transporte'], ['Radio Teletaxi', 'transporte'],
+    ['Aquaservice', 'casa'], ['Canal de Isabel II', 'casa'], ['Gesternova', 'casa'], ['Verdecora', 'casa'], ['Pressto', 'casa'], ['Pikolin', 'casa'], ['SegurCaixa Adeslas', 'casa'], ['Cadena 88', 'casa'],
+    ['Audika', 'salud'], ['Synlab', 'salud'], ['IVI RMA', 'salud'], ['Clinica Eugin', 'salud'], ['Buencoco', 'salud'], ['Cottet', 'salud'],
+    ['Euroinnova', 'estudios'], ['Libreria Laie', 'estudios'], ['Universidad Complutense', 'estudios'], ['Livensa Living', 'estudios'],
+    ['Tiffosi', 'compras'], ['Pisamonas', 'compras'], ['Perfumerias Julia', 'compras'], ['Mr Wonderful', 'compras'], ['Hiperbebe', 'compras'],
+    ['Oasys Mini Hollywood', 'ocio'], ['Terra Natura', 'ocio'], ['CosmoCaixa', 'ocio'], ['WiZink Center', 'ocio'], ['Lopesan Hotels', 'ocio'], ['TuLotero', 'ocio'], ['Instant Gaming', 'ocio'],
+    ['Dreamfit', 'deporte'], ['Snap Fitness', 'deporte'], ['Estacion de esqui La Molina', 'deporte'], ['Barrabes', 'deporte'],
+    ['Uber One', 'suscripciones'], ['Glovo Prime', 'suscripciones'], ['Mubi', 'suscripciones'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
