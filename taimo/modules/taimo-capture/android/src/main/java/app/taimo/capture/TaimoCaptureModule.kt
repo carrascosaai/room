@@ -63,6 +63,10 @@ class TaimoCaptureModule : Module() {
       PendingStore.status(context)
     }
 
+    Function("setDiscreet") { on: Boolean ->
+      PendingStore.setDiscreet(context, on)
+    }
+
     Function("setDiagnostics") { on: Boolean ->
       PendingStore.setDiagnostics(context, on)
     }

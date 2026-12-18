@@ -104,7 +104,7 @@ class TaimoNotificationListener : NotificationListenerService() {
     // El banco a veces actualiza el mismo aviso (o lo vuelve a mostrar): solo cuenta la primera vez.
     if (!PendingStore.firstTime(this, "${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) return
     PendingStore.append(this, item)
-    notifyCaptured(amount.trim())
+    notifyCaptured(if (PendingStore.discreet(this)) "••••" else amount.trim())
   }
 
   private fun iso(time: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {

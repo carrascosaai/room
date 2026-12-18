@@ -34,12 +34,13 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - Nombres genéricos («Pago con tarjeta», «Bizum», nombres de carpeta…) no se aprenden ni mueven otros pagos (`genericMerchant.ts`).
   - Devoluciones («te han devuelto…»), «¿Has hecho tú esta compra?» y operaciones denegadas o anuladas no son gastos: `tests/notices-refunds.test.ts`.
   - Comprobar estafas (`scam.ts`): multas falsas de la DGT, devoluciones falsas de Hacienda y «introduzca su tarjeta» son alarma alta; un aviso de envío normal («tu pedido llega mañana») no. Prueba: `tests/scam-es.test.ts`.
-  - Modo discreto: el ojo de la tarjeta del mes oculta las cantidades del inicio y del widget (`profile.hideAmounts`).
+  - Modo discreto: el ojo de la tarjeta del mes oculta las cantidades del inicio, del widget y de las notificaciones (`profile.hideAmounts`, `discreetI18n`; en Android también el aviso «⚡ apuntados», `setDiscreet`).
   - Bizum grande (100 € o más) enviado a alguien a quien nunca habías pagado: el inicio pregunta «¿Lo has comprobado?» (`transfersToCheck` en `scam.ts`, `expense.bizum`).
   - Bizum recibidos: Android los guarda aparte (`kind: "incoming"`, regla `incoming` del JSON) y nunca son gastos. Si el nombre encaja con alguien que te debe en un grupo, el inicio propone marcarlo como pagado (`src/domain/incoming.ts`). Prueba: `tests/bizum-incoming.test.ts`.
   - Cajero → monedero (Android y, con el Atajo de avisos, iPhone): un aviso del banco de retirada en cajero (regla `atm`, sin comisiones ni denegadas: `atmNot`) se guarda aparte (`kind: "cash"`, `parseCashWithdrawal` en `incoming.ts`) y, si usas el monedero de efectivo, se suma solo. Nunca es un gasto. Prueba: `tests/atm-wallet.test.ts`.
   - Nómina: el aviso «Has recibido tu nómina» (regla `salary`, sin anuncios tipo «domicilia tu nómina»: `salaryNot`) se guarda aparte (`kind: "salary"`, `state.salary`) y nunca es gasto. La tarjeta del mes dice «Desde la nómina del 1 dic: llevas X» durante 40 días (`sinceSalary` en `incoming.ts`). Prueba: `tests/salary.test.ts`.
   - Comisiones del banco (mantenimiento, tarjeta, descubierto…): «Dinero que es tuyo» suma las del último año en un aviso para reclamarlas (`bankFees` en `moneyback.ts`; «Comisiones Obreras» no cuenta). Prueba: `tests/bank-fees.test.ts`.
+  - Avisos reales de Revolut (iPhone de Fernando, 18-12-2026): emojis fuera del nombre del comercio, saldo del Pocket ignorado, anuncios fuera. Prueba: `tests/notices-revolut-real.test.ts`.
   - Comercios: unas 2000 marcas y abreviaturas del extracto («REST.», «CAFET.»). Prueba: `tests/merchants-more.test.ts`.
   - Datos guardados: en trozos si son grandes (`store/persist.ts`); si no se pueden leer, no se pisan y se guarda aparte (`RESCUE_KEY`); al cargar se limpian los gastos rotos. Lo que llega de otro móvil del grupo también se limpia (`cleanSnapshot` en `sync.ts`).
 - **«Paga tu parte»**

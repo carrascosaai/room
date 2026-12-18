@@ -6,7 +6,7 @@ import { ActivityIndicator, AppState as RNAppState, Platform, Pressable, Share, 
 import { getLocales } from 'expo-localization';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { setIgnoredApps } from 'taimo-capture';
+import { setDiscreet, setIgnoredApps } from 'taimo-capture';
 
 import { unlock } from '@/auth/lock';
 import { useAccountSync } from '@/auth/useAccountSync';
@@ -61,6 +61,7 @@ function BackgroundWork() {
   // El lector nativo de Android tampoco debe anunciar pagos de las apps ignoradas.
   const ignoredKey = (state.ignoredApps ?? []).join();
   useEffect(() => setIgnoredApps(state.ignoredApps ?? []), [ignoredKey]);
+  useEffect(() => setDiscreet(!!state.profile.hideAmounts), [state.profile.hideAmounts]);
 
   // Aviso el día antes de cada cobro de suscripción.
   const subsKey = `${state.expenses.length}:${i18n.lang}:${!!state.profile.hideAmounts}`;

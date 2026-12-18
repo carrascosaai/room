@@ -71,6 +71,7 @@ object PendingStore {
   private const val SEEN_COUNT = "seenCount"
   private const val MISSED = "missed"
   private const val DIAGNOSTICS = "diagnostics"
+  private const val DISCREET = "discreet"
   private const val MAX_MISSED = 15
 
   /** Hora del último aviso que ha llegado (de cualquier app; no se guarda nada más). */
@@ -90,6 +91,14 @@ object PendingStore {
 
   fun diagnostics(context: Context): Boolean =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(DIAGNOSTICS, false)
+
+  /** Modo discreto: el aviso «⚡ 12,40 € apuntados» no enseña el importe. */
+  fun discreet(context: Context): Boolean =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(DISCREET, false)
+
+  fun setDiscreet(context: Context, on: Boolean) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(DISCREET, on).apply()
+  }
 
   /** Al apagar el modo comprobación se borra lo guardado. */
   fun setDiagnostics(context: Context, on: Boolean) {

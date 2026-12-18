@@ -9,6 +9,7 @@ interface TaimoCaptureNative {
   setWidgetData?(json: string): void;
   captureStatus?(): string;
   setDiagnostics?(on: boolean): void;
+  setDiscreet?(on: boolean): void;
   missedNotices?(): string;
   clearMissed?(): void;
   reportMissed?(json: string): void;
@@ -48,6 +49,15 @@ export function openNotificationAccessSettings(): void {
     native?.openNotificationAccessSettings();
   } catch {
     // El móvil no tiene esa pantalla: no pasa nada.
+  }
+}
+
+/** Android: en modo discreto, el aviso «⚡ 12,40 € apuntados» no enseña el importe. */
+export function setDiscreet(on: boolean): void {
+  try {
+    native?.setDiscreet?.(on);
+  } catch {
+    // Versiones antiguas del módulo nativo no la tienen.
   }
 }
 
