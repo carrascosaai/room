@@ -80,6 +80,20 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
           defaultMerchant,
           postedAt: Number.isNaN(when.getTime()) ? undefined : when.toISOString(),
         });
+        // iPhone: un aviso que no es un pago puede ser un Bizum recibido o dinero sacado del cajero (igual que en Android).
+        if (!payload) {
+          const raw = { text: item.text ?? '', postedAt: Number.isNaN(when.getTime()) ? undefined : when.toISOString() };
+          const inc = parseIncoming(raw, newId());
+          const w0 = inc || !current.cash ? null : parseCashWithdrawal(raw, current.profile.currency);
+          // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
+          const w = w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;
+          const action = inc ? ({ type: 'addIncoming', incoming: inc } as const) : w ? ({ type: 'cashWithdraw', id: newId(), amount: w.amount, date: w.date } as const) : null;
+          if (action) {
+            dispatch(action);
+            current = reducer(current, action);
+          }
+          continue;
+        }
       } else if (kind === 'notification') {
         payload = parsePaymentNotification(item as unknown as RawNotification, {
           learned: current.learnedCategories,
