@@ -37,6 +37,8 @@ const NEGATIVE_AMOUNT = /(?:^|[\s(])[-−](?:\p{Sc}\s?)?\d/mu;
 const NOT_SPENT = /mesa-pagado|te he pagado|i['’]ve paid you|paid you|\bc[oó]digo\b|\bcode\b|\bpin\b|\botp\b|contraseña/iu;
 const BALANCE = new RegExp(`(${rules.balance})[^\\d]{0,25}$`, 'iu');
 const CARD_HINT = new RegExp(rules.cardHint, 'iu');
+/** Lo que solo pone un banco: los últimos números de la tarjeta o Apple/Google Pay. Un SMS de un amigo («he pagado la cena con la tarjeta») no lo lleva. */
+const CARD_DIGITS = new RegExp(rules.cardDigits, 'iu');
 /** Apps que por su nombre son de un banco o cartera aunque no estén en la lista (Ibercaja, Caja Rural, Pibank…). */
 const BANK_APP = new RegExp(rules.bankApp, 'i');
 /** «12,40 € en MERCADONA», «MERCADONA · 12,40 €»: en apps de banco, un comercio con importe ya es un pago. */
@@ -239,7 +241,8 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
   const known = n.package in PAYMENT_APPS || BANK_APP.test(n.package);
   if (known) {
     if (!WALLETS.has(n.package) && !saysPaid(full) && !MERCHANT_HINT.test(full) && !NEGATIVE_AMOUNT.test(full)) return null;
-  } else if (!PURCHASE.test(full) || !CARD_HINT.test(full)) {
+  } else if (!PURCHASE.test(full) || !CARD_HINT.test(full) || !(CARD_DIGITS.test(full) || MERCHANT_HINT.test(full))) {
+    // Cualquier otra app (los SMS del banco): palabra de pago, tarjeta y algo que solo pone un banco.
     return null;
   }
   const merchant = extractMerchant(n.title, n.text, money.raw) ?? opts.defaultMerchant ?? 'Card payment';

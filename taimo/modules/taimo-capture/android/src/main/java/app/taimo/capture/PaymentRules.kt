@@ -21,6 +21,8 @@ class PaymentRules private constructor(json: JSONObject) {
   /** «Starbucks\n-4,50 €»: un importe en negativo es dinero que sale. */
   private val negativeAmount = Regex("(?:^|[\\s(])[-−](?:\\p{Sc}\\s?)?\\d", RegexOption.MULTILINE)
   private val cardHint = Regex(json.getString("cardHint"), RegexOption.IGNORE_CASE)
+  /** Lo que solo pone un banco (últimos números de la tarjeta, Apple/Google Pay): un SMS de un amigo no lo lleva. */
+  private val cardDigits = Regex(json.getString("cardDigits"), RegexOption.IGNORE_CASE)
   /** Apps que por su nombre son de un banco o cartera aunque no estén en la lista. */
   private val bankApp = Regex(json.getString("bankApp"), RegexOption.IGNORE_CASE)
   /** «12,40 € en MERCADONA», «MERCADONA · 12,40 €»: en apps de banco, un comercio con importe ya es un pago. */
@@ -51,8 +53,9 @@ class PaymentRules private constructor(json: JSONObject) {
       pkg in wallets || purchase.containsMatchIn(cardWords.replace(full, " ")) ||
         merchantHint.containsMatchIn(full) || negativeAmount.containsMatchIn(full)
     } else {
-      // Cualquier otra app (también los SMS del banco): palabra de pago + pista de tarjeta o cuenta.
-      purchase.containsMatchIn(full) && cardHint.containsMatchIn(full)
+      // Cualquier otra app (también los SMS del banco): palabra de pago, tarjeta y algo que solo pone un banco.
+      purchase.containsMatchIn(full) && cardHint.containsMatchIn(full) &&
+        (cardDigits.containsMatchIn(full) || merchantHint.containsMatchIn(full))
     }
     return if (isPayment) amount else null
   }

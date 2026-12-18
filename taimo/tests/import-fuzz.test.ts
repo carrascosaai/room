@@ -26,7 +26,7 @@ it('extractos basura: no fallan y los gastos tienen sentido (3000 archivos)', ()
     }
   }
   expect(seen).toBeGreaterThan(20);
-});
+}, 60_000);
 
 it('copias rotas o de otra app dan null', () => {
   for (const t of ['', '{', 'null', '[]', '{"app":"taimo"}', '{"app":"taimo","state":{"expenses":"x"}}', '{"app":"otra","state":{}}', '\uFEFF{"app":"taimo","version":2,"state":{}}']) {

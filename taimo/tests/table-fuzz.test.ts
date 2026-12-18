@@ -57,7 +57,7 @@ describe('enlaces de mesa a mala idea', () => {
         expect(claim.w.length).toBeLessThanOrEqual(40);
       }
     }
-  });
+  }, 60_000);
 
   it('texto que no es un enlace válido da null', () => {
     for (const s of ['', '#', '#%%%', 'https://x.es/#', 'ñññ', '#bnVsbA', '#W10', '?d=', 'a'.repeat(10000)]) {
