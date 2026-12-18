@@ -48,7 +48,7 @@ export default function Settings() {
   const [proposal, setProposal] = useState<BudgetSuggestion | null>(null);
   // Lo avanzado (cuenta en la nube, formatos de archivo, borrar todo) va plegado.
   const [advanced, setAdvanced] = useState(false);
-  const [income, setIncome] = useState(state.profile.income ? String(Math.round(state.profile.income.monthly / 100)) : '');
+  const [income, setIncome] = useState(state.profile.income ? String(Math.round(state.profile.income.monthly / 100)) : state.salary ? String(Math.round(state.salary.amount / 100)) : '');
   const [hours, setHours] = useState(state.profile.income ? String(state.profile.income.hoursPerWeek) : '40');
   const saveIncome = () => {
     const monthly = parseAmount(income);

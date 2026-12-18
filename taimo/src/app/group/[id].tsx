@@ -615,7 +615,7 @@ function GroupSettings({ group, onDone }: { group: Group; onDone: () => void }) 
       {group.kind === 'couple' && group.members.length === 2 && group.members.some((m) => m.isMe) ? (
         <IncomeSplit
           me={state.profile.name || t('common.me')}
-          myIncome={state.profile.income?.monthly}
+          myIncome={state.profile.income?.monthly ?? state.salary?.amount}
           other={group.members.find((m) => !m.isMe)!.name}
           onApply={([mine, theirs]) => setWeights(Object.fromEntries(group.members.map((m) => [m.id, String(m.isMe ? mine : theirs)])))}
         />

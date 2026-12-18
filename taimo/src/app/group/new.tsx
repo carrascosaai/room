@@ -148,7 +148,7 @@ export default function NewGroup() {
           {RATIOS.some((r) => (r[0] === ratio[0] && r[1] === ratio[1]) || (r[1] === ratio[0] && r[0] === ratio[1])) ? null : (
             <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{t('couple.result', { a: ratio[0], b: ratio[1], name: names[0] })}</Text>
           )}
-          <IncomeSplit me={state.profile.name || t('common.me')} myIncome={state.profile.income?.monthly} other={names[0]} onApply={setRatio} />
+          <IncomeSplit me={state.profile.name || t('common.me')} myIncome={state.profile.income?.monthly ?? state.salary?.amount} other={names[0]} onApply={setRatio} />
           <Muted>{t('split.weightsHint')}</Muted>
         </View>
       ) : null}
