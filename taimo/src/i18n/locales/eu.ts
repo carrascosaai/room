@@ -585,6 +585,7 @@ const eu: Translation = {
     body: "Plastikozko txartelarekin ordaindu baduzu, apuntatu ukitu batean.",
   },
   misc: {
+    atmFee: "Kutxazainaren komisioa",
     nightlyDenied: "Taimok ezin dizu abisurik bidali. Baimendu mugikorraren Ezarpenetan eta saiatu berriro.",
     qrTooLong: "QR hau handiegia litzateke irakurtzeko. Erabili beheko botoia esteka bidaltzeko.",
     qrLabel: "Zure zatia ordaintzeko QR kodea",

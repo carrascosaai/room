@@ -585,6 +585,7 @@ const gl: Translation = {
     body: "Se pagaches coa tarxeta de plástico, apúntao nun toque.",
   },
   misc: {
+    atmFee: "Comisión do caixeiro",
     nightlyDenied: "Taimo non pode mandarche avisos. Permíteos nos Axustes do móbil e volve probar.",
     qrTooLong: "Este QR sería demasiado grande para lelo. Usa o botón de abaixo para mandar a ligazón.",
     qrLabel: "Código QR para pagar a túa parte",

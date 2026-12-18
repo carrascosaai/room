@@ -616,6 +616,7 @@ const en = {
     body: "If you paid with your plastic card, log it in one tap.",
   },
   misc: {
+    atmFee: "ATM fee",
     nightlyDenied: "Taimo can't send you notifications. Allow them in your phone's Settings and try again.",
     qrTooLong: "This QR code would be too big to scan. Use the button below to send the link instead.",
     qrLabel: "QR code to pay your part",

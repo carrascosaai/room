@@ -2,7 +2,7 @@ import rules from '../../modules/taimo-capture/android/src/main/assets/taimo_pay
 
 import { normalizeMerchant } from './categorize';
 import { balances, suggestTransfers } from './groups';
-import { findMoney } from './notifications';
+import { findAllMoney, findMoney } from './notifications';
 import type { AppState, Cents, Expense, Group, Member } from './types';
 
 /**
@@ -176,14 +176,35 @@ const ATM = new RegExp(rules.atm, 'iu');
 const ATM_NOT = new RegExp(rules.atmNot, 'iu');
 
 /** «Retirada de efectivo de 50,00 € en cajero»: lo que has sacado (va al monedero). null si no lo es. */
-export function parseCashWithdrawal(raw: { title?: string; text?: string; postedAt?: string }, home = 'EUR'): { amount: Cents; date: string } | null {
+/** Lo que va justo antes de un importe que es la comisión («Comisión: 2,00 €», «fee of €2»). */
+const FEE_BEFORE = /(?<!\bsin )(?<!\bno )(?<!\bwithout )(?:comisi[oó]n|commission|\bfee\b|geb[uü]hr|gastos)[^\d\n]{0,45}$/iu;
+
+/** Separa lo sacado del cajero y la comisión (si el aviso la dice). */
+function atmAmounts(raw: { title?: string; text?: string }, home: string): { amount: Cents; fee: Cents } | null {
   const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
   if (!ATM.test(full) || ATM_NOT.test(full)) return null;
-  const money = findMoney(full, home);
-  // Solo en tu moneda: lo sacado en otro país no cabe en tu monedero sin convertir.
-  if (!money || money.currency !== home || money.amount <= 0 || money.amount > 10_000_000) return null;
+  let amount = 0;
+  let fee = 0;
+  for (const m of findAllMoney(full, home)) {
+    // Solo en tu moneda: lo sacado en otro país no cabe en tu monedero sin convertir.
+    if (m.currency !== home || m.amount <= 0 || m.amount > 10_000_000) continue;
+    if (FEE_BEFORE.test(full.slice(Math.max(0, m.index - 60), m.index))) fee ||= m.amount;
+    else amount ||= m.amount;
+  }
+  return amount || fee ? { amount, fee } : null;
+}
+
+/** «Retirada de efectivo de 50,00 € en cajero»: lo que has sacado (va al monedero). null si no lo es. */
+export function parseCashWithdrawal(raw: { title?: string; text?: string; postedAt?: string }, home = 'EUR'): { amount: Cents; date: string } | null {
+  const got = atmAmounts(raw, home);
+  if (!got?.amount) return null;
   const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
-  return { amount: money.amount, date };
+  return { amount: got.amount, date };
+}
+
+/** La comisión del cajero («Comisión: 2,00 €»), que sí es un gasto. 0 si el aviso no la dice. */
+export function atmFee(raw: { title?: string; text?: string }, home = 'EUR'): Cents {
+  return atmAmounts(raw, home)?.fee ?? 0;
 }
 
 const SALARY = new RegExp(rules.salary, 'iu');

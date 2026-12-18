@@ -585,6 +585,7 @@ const fi: Translation = {
     body: "Jos maksoit muovikortilla, kirjaa se yhdellä napautuksella.",
   },
   misc: {
+    atmFee: "Nostopalkkio",
     nightlyDenied: "Taimo ei voi lähettää sinulle ilmoituksia. Salli ne puhelimen Asetuksista ja yritä uudelleen.",
     qrTooLong: "Tämä QR-koodi olisi liian suuri luettavaksi. Lähetä linkki alla olevalla painikkeella.",
     qrLabel: "QR-koodi oman osuuden maksamiseen",

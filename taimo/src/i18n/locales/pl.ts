@@ -585,6 +585,7 @@ const pl: Translation = {
     body: "Jeśli płaciłeś plastikową kartą, zapisz to jednym dotknięciem.",
   },
   misc: {
+    atmFee: "Prowizja za bankomat",
     nightlyDenied: "Taimo nie może wysyłać ci powiadomień. Zezwól na nie w Ustawieniach telefonu i spróbuj ponownie.",
     qrTooLong: "Ten kod QR byłby za duży, żeby go zeskanować. Użyj przycisku poniżej, aby wysłać link.",
     qrLabel: "Kod QR do zapłacenia swojej części",

@@ -585,6 +585,7 @@ const sv: Translation = {
     body: "Om du har betalat med plastkortet, för in det med ett tryck.",
   },
   misc: {
+    atmFee: "Uttagsavgift",
     nightlyDenied: "Taimo kan inte skicka aviseringar. Tillåt dem i telefonens Inställningar och försök igen.",
     qrTooLong: "Den här QR-koden skulle bli för stor att skanna. Använd knappen nedan för att skicka länken.",
     qrLabel: "QR-kod för att betala din del",

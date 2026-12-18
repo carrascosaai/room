@@ -585,6 +585,7 @@ const fr: Translation = {
     body: "Si tu as payé avec ta carte en plastique, note-le en un geste.",
   },
   misc: {
+    atmFee: "Frais de retrait",
     nightlyDenied: "Taimo ne peut pas t'envoyer de notifications. Autorise-les dans les Réglages du téléphone et réessaie.",
     qrTooLong: "Ce QR code serait trop grand pour être lu. Utilise le bouton ci-dessous pour envoyer le lien.",
     qrLabel: "QR code pour payer ta part",

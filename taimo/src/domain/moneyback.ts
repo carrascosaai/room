@@ -259,7 +259,7 @@ function taxHints(expenses: Expense[], today: Date): MoneyBack[] {
 }
 
 /** Comisiones del banco: mantenimiento, tarjeta, descubierto, cajero, transferencias… */
-const FEE = /\b(?:comision(?:es)?(?! obreras)|cuota (?:de )?(?:mantenimiento|tarjeta|anual|de la tarjeta)|mantenimiento (?:de )?(?:la )?cuenta|gastos (?:de )?mantenimiento|descubierto|intereses (?:de )?descubierto|reclamacion (?:de )?(?:posiciones )?deudoras?|bank fee|account fee|maintenance fee|overdraft|kontofuhrung|frais (?:de )?tenue)\b/;
+const FEE = /\b(?:comision(?:es)?(?! obreras)|comissio|komisioa|comissao|commissione|frais de retrait|atm fee|geldautomaten gebuhr|opnamekosten|haevegebyr|uttagsavgift|uttaksgebyr|nostopalkkio|prowizja|poplatek|komisyonu|cuota (?:de )?(?:mantenimiento|tarjeta|anual|de la tarjeta)|mantenimiento (?:de )?(?:la )?cuenta|gastos (?:de )?mantenimiento|descubierto|intereses (?:de )?descubierto|reclamacion (?:de )?(?:posiciones )?deudoras?|bank fee|account fee|maintenance fee|overdraft|kontofuhrung|frais (?:de )?tenue)\b/;
 
 /**
  * Lo que tu banco te ha cobrado en comisiones en los últimos 12 meses (si hay

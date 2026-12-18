@@ -585,6 +585,7 @@ const tr: Translation = {
     body: "Plastik kartla ödediysen tek dokunuşla kaydet.",
   },
   misc: {
+    atmFee: "ATM komisyonu",
     nightlyDenied: "Taimo sana bildirim gönderemiyor. Telefonun Ayarlar'ından izin ver ve tekrar dene.",
     qrTooLong: "Bu QR kod okunamayacak kadar büyük olur. Bunun yerine aşağıdaki düğmeyle bağlantıyı gönder.",
     qrLabel: "Payını ödemek için QR kod",

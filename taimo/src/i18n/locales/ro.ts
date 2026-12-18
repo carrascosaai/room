@@ -585,6 +585,7 @@ const ro: Translation = {
     body: "Dacă ai plătit cu cardul fizic, notează-l dintr-o atingere.",
   },
   misc: {
+    atmFee: "Comision ATM",
     nightlyDenied: "Taimo nu îți poate trimite notificări. Permite-le în Setările telefonului și încearcă din nou.",
     qrTooLong: "Acest cod QR ar fi prea mare pentru a fi scanat. Folosește butonul de mai jos ca să trimiți linkul.",
     qrLabel: "Cod QR pentru a-ți plăti partea",

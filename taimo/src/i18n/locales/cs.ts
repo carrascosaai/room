@@ -585,6 +585,7 @@ const cs: Translation = {
     body: "Pokud jsi platil plastovou kartou, zapiš to jedním klepnutím.",
   },
   misc: {
+    atmFee: "Poplatek za výběr",
     nightlyDenied: "Taimo ti nemůže posílat oznámení. Povol je v Nastavení telefonu a zkus to znovu.",
     qrTooLong: "Tento QR kód by byl příliš velký na naskenování. Pošli raději odkaz tlačítkem níže.",
     qrLabel: "QR kód k zaplacení tvého dílu",

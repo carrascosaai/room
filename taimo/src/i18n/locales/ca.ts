@@ -585,6 +585,7 @@ const ca: Translation = {
     body: "Si has pagat amb la targeta de plàstic, apunta-ho amb un toc.",
   },
   misc: {
+    atmFee: "Comissió del caixer",
     nightlyDenied: "Taimo no et pot enviar avisos. Permet-los a la Configuració del mòbil i torna-ho a provar.",
     qrTooLong: "Aquest QR seria massa gran per llegir-lo. Fes servir el botó de sota per enviar l'enllaç.",
     qrLabel: "Codi QR per pagar la teva part",

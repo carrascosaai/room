@@ -585,6 +585,7 @@ const pt: Translation = {
     body: "Se pagaste com o cartão físico, regista-o num toque.",
   },
   misc: {
+    atmFee: "Comissão do multibanco",
     nightlyDenied: "O Taimo não te pode enviar notificações. Permite-as nas Definições do telemóvel e tenta de novo.",
     qrTooLong: "Este QR seria grande demais para ler. Usa o botão abaixo para enviar o link.",
     qrLabel: "Código QR para pagar a tua parte",

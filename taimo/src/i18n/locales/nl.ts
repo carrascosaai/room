@@ -585,6 +585,7 @@ const nl: Translation = {
     body: "Als je met je bankpas hebt betaald, noteer het met één tik.",
   },
   misc: {
+    atmFee: "Opnamekosten",
     nightlyDenied: "Taimo kan je geen meldingen sturen. Sta ze toe in de Instellingen van je telefoon en probeer het opnieuw.",
     qrTooLong: "Deze QR-code zou te groot zijn om te scannen. Gebruik de knop hieronder om de link te sturen.",
     qrLabel: "QR-code om je deel te betalen",

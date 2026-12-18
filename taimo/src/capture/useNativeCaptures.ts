@@ -6,7 +6,7 @@ import { drainPending, rebindListener, reportMissed } from 'taimo-capture';
 import { categoryStatus } from '@/domain/budget';
 import { parseCaptureParams, pendingKind, type CapturePayload } from '@/domain/capture';
 import { budgetCrossings } from '@/domain/insights';
-import { parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incoming';
+import { atmFee, parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
 import { PAYMENT_APPS, parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
@@ -45,6 +45,20 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
       const action = { type: 'setAccountBalance', account: r.account, amount: r.amount, date } as const;
       dispatch(action);
       current = reducer(current, action);
+    };
+    // La comisión del cajero («Comisión: 2,00 €») sí es un gasto (una vez, aunque el aviso llegue dos veces).
+    const addAtmFee = (raw: { title?: string; text?: string }, bank: string | undefined, app: string | undefined, date: string) => {
+      const fee = atmFee(raw, current.profile.currency);
+      if (!fee) return;
+      const merchant = i18n.t('misc.atmFee');
+      const t = new Date(date).getTime();
+      if (current.expenses.some((e) => e.merchant === merchant && e.amount === fee && Math.abs(new Date(e.date).getTime() - t) < 600_000)) return;
+      const expense = { id: newId(), amount: fee, merchant, category: 'otros' as const, date, source: 'notificacion' as const, ...(app ? { app } : {}), ...(bank ? { account: bank } : {}) };
+      const action = { type: 'addExpense', expense } as const;
+      dispatch(action);
+      current = reducer(current, action);
+      bump(bank, `${raw.title ?? ''}\n${raw.text ?? ''}`, -fee, date);
+      added++;
     };
     for (const item of items) {
       const kind = pendingKind(item, Platform.OS);
@@ -90,6 +104,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
       // Dinero sacado del cajero: al monedero, solo si ya usas el monedero de efectivo.
       if (kind === 'cash') {
         const got = parseCashWithdrawal(item as { title?: string; text?: string; postedAt?: string }, current.profile.currency);
+        addAtmFee(item as { title?: string; text?: string }, androidBank(item), item.package, (item as { postedAt?: string }).postedAt ?? new Date().toISOString());
         if (got) bump(androidBank(item), `${item.title ?? ''}\n${item.text ?? ''}`, -got.amount, got.date);
         const w = current.cash ? got : null;
         if (w) {
@@ -123,6 +138,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
           const w0 = inc ? null : parseCashWithdrawal(raw, current.profile.currency);
           // El Atajo a veces se dispara dos veces: el mismo importe en 10 minutos es la misma retirada.
           const w = current.cash && w0 && !(current.cash?.withdrawals ?? []).some((x) => x.amount === w0.amount && Math.abs(new Date(x.date).getTime() - new Date(w0.date).getTime()) < 600_000) ? w0 : null;
+          if (!inc && (!w0 || !current.cash || w)) addAtmFee(raw, item.app, item.app ? `ios:${item.app}` : undefined, raw.postedAt ?? new Date().toISOString());
           if (inc) bump(item.app, raw.text, inc.amount, inc.date);
           else if (w0 && (!current.cash || w)) bump(item.app, raw.text, -w0.amount, w0.date);
           const action = inc ? ({ type: 'addIncoming', incoming: inc } as const) : w ? ({ type: 'cashWithdraw', id: newId(), amount: w.amount, date: w.date } as const) : null;

@@ -610,6 +610,7 @@ const es: Translation = {
     body: "Si has pagado con la tarjeta de plástico, apúntalo en un toque.",
   },
   misc: {
+    atmFee: "Comisión del cajero",
     nightlyDenied: "Taimo no puede mandarte avisos. Permítelos en los Ajustes del móvil y vuelve a probar.",
     qrTooLong: "Este QR sería demasiado grande para leerlo. Usa el botón de abajo para mandar el enlace.",
     qrLabel: "Código QR para pagar tu parte",
