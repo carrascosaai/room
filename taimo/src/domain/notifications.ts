@@ -138,7 +138,7 @@ const LABEL_MERCHANT = /(?:destinatari[oa]|beneficiari[oa]|comercio|recipient|pa
 const LAST_AT = /\s+(?:en|at|chez|bei|presso|em|bij)\s+/iu;
 
 const isName = (c: string | undefined): boolean =>
-  !!c && c.length >= 2 && /\p{L}/u.test(c) && !CARD_HINT.test(c) && !PURCHASE.test(c);
+  !!c && c.length >= 2 && /\p{L}/u.test(c) && !CARD_HINT.test(c) && !PURCHASE.test(c) && !findMoney(c);
 
 function firstName(re: RegExp, s: string): string | null {
   const matches = re.global ? [...s.matchAll(re)] : [s.match(re)];

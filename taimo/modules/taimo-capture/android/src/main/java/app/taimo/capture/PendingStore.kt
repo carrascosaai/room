@@ -31,6 +31,31 @@ object PendingStore {
     return value
   }
 
+  private const val RECENT = "recent"
+  /** Un aviso igual dentro de este rato es el mismo aviso actualizado o repetido. */
+  private const val REPEAT_WINDOW_MS = 10 * 60 * 1000L
+
+  /**
+   * true si este aviso (misma app, mismo aviso y mismo texto) no se ha visto en
+   * los últimos minutos. Solo se guarda una huella (un número), no el texto.
+   */
+  @Synchronized
+  fun firstTime(context: Context, content: String, now: Long): Boolean {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val recent = try { JSONObject(prefs.getString(RECENT, "{}") ?: "{}") } catch (_: Throwable) { JSONObject() }
+    val hash = content.hashCode().toString()
+    val seen = recent.optLong(hash, -1L)
+    val fresh = JSONObject()
+    for (k in recent.keys()) {
+      val t = recent.optLong(k, 0L)
+      if (now - t < REPEAT_WINDOW_MS && fresh.length() < 100) fresh.put(k, t)
+    }
+    val repeated = seen >= 0 && now - seen < REPEAT_WINDOW_MS
+    if (!repeated) fresh.put(hash, now)
+    prefs.edit().putString(RECENT, fresh.toString()).apply()
+    return !repeated
+  }
+
   /** Apps cuyos avisos de pago el usuario ha pedido ignorar (la app las manda con setIgnoredApps). */
   fun ignoredApps(context: Context): Set<String> {
     val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(IGNORED, "[]") ?: "[]"

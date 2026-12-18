@@ -93,6 +93,14 @@ export function pendingKind(item: Record<string, unknown>, platform: string): 'n
 
 /** Ventana para considerar que dos capturas iguales son el mismo pago. */
 const DUPLICATE_WINDOW_MS = 3 * 60 * 1000;
+/**
+ * El aviso del banco puede llegar bastante después que el de Google Wallet o
+ * Apple Pay (a veces 20-30 minutos). Si vienen de apps distintas, se miran más
+ * minutos: un mismo importe en dos apps distintas casi seguro es el mismo pago.
+ */
+const CROSS_APP_WINDOW_MS = 45 * 60 * 1000;
+const WALLET_APPS = new Set(['com.google.android.apps.walletnfcrel', 'com.samsung.android.spay']);
+const isWallet = (app: string | undefined, source: string | undefined) => source === 'applepay' || (!!app && WALLET_APPS.has(app));
 
 /**
  * El mismo pago puede llegar dos veces: el Atajo que se dispara doble, o en
@@ -105,10 +113,15 @@ export function findDuplicate(expenses: Expense[], payload: CapturePayload): Exp
   const a = normalizeMerchant(payload.merchant);
   return expenses.find((e) => {
     const sameAmount = e.original && payload.currency && e.original.currency === payload.currency ? e.original.amount === payload.amount : e.amount === payload.amount;
-    if (!sameAmount || Math.abs(new Date(e.date).getTime() - t) >= DUPLICATE_WINDOW_MS) return false;
+    if (!sameAmount) return false;
+    const gap = Math.abs(new Date(e.date).getTime() - t);
+    const bothAuto = e.source !== 'manual' && e.source !== 'csv' && e.source !== 'fijo';
     const b = normalizeMerchant(e.merchant);
     const similar = a === b || (a.length >= 3 && b.includes(a)) || (b.length >= 3 && a.includes(b));
-    const bothAuto = e.source !== 'manual' && e.source !== 'csv' && e.source !== 'fijo';
+    // Wallet + banco del mismo pago: mismo importe, apps distintas y poco rato, si el comercio
+    // se parece o uno de los dos es la cartera (que a veces escribe el comercio distinto).
+    if (bothAuto && e.app !== payload.app && gap < CROSS_APP_WINDOW_MS && (similar || isWallet(e.app, e.source) || isWallet(payload.app, payload.source))) return true;
+    if (gap >= DUPLICATE_WINDOW_MS) return false;
     return similar || bothAuto;
   });
 }

@@ -40,6 +40,12 @@ const RULES: [CategoryId, string[]][] = [
 // Las palabras clave pasan por la misma normalización que el comercio (tildes, katakana…).
 // Primero las marcas de España (más concretas), después las palabras genéricas.
 let normalized: [CategoryId, string[]][] | null = null;
+/**
+ * Palabras que solo valen enteras: como principio de otra palabra significan otra
+ * cosa («superior», «esquina», «rentacar», «Mastercard», «cocinas», «caseras»,
+ * «dinero», «billar», «próximo», «lavadoras», «Generalitat», «L'Hospitalet»).
+ */
+const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'caser', 'diner', 'billa', 'proxim', 'unide', 'lavado', 'generali', 'hospital']);
 const normalizedRules = () => (normalized ??= [...CHAINS_ES, ...RULES].map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
 
 /**
@@ -56,12 +62,23 @@ export function categorize(
   const short = merchantKey(merchant);
   if (learned[short]) return learned[short];
   // Espacios alrededor para que palabras cortas ("bar ", "dia ") no coincidan
-  // dentro de otras ("barcelona", "diario").
+  // dentro de otras ("barcelona", "diario"). Las largas valen también al principio
+  // de una palabra («SUPERMERCADOSDEZA», «MERCADONAVALENCIA»), pero nunca en medio:
+  // «comidas» no es el taller Midas, ni «Amelia» el hotel Meliá, ni «esquina» el esquí.
+  // Gana la palabra que sale antes en el nombre (la marca suele ir primero:
+  // «MERCADONA L'HOSPITALET», «BURGER KING AEROPUERTO»); a igualdad, la más larga
+  // («uber eats» antes que «uber») y después el orden de las reglas.
   const padded = ` ${key} `;
+  const starts = ` ${key}`;
+  let best: { cat: CategoryId; pos: number; len: number } | null = null;
   for (const [cat, keywords] of normalizedRules()) {
-    if (keywords.some((k) => padded.includes(` ${k} `) || (k.length > 4 && key.includes(k)))) {
-      return cat;
+    for (const k of keywords) {
+      let pos = padded.indexOf(` ${k} `);
+      if (pos < 0 && k.length > 4 && !WHOLE_WORD.has(k)) pos = starts.indexOf(` ${k}`);
+      if (pos < 0) continue;
+      if (!best || pos < best.pos || (pos === best.pos && k.length > best.len)) best = { cat, pos, len: k.length };
     }
   }
+  if (best) return best.cat;
   return 'otros';
 }

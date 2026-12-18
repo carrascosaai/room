@@ -53,7 +53,12 @@ class TaimoNotificationListener : NotificationListenerService() {
     val rules = PaymentRules.get(this)
     val ignored = PendingStore.ignoredApps(this)
     if (rules.isPrivate(sbn.packageName, ignored)) return
-    val extras = sbn.notification?.extras ?: return
+    val notification = sbn.notification ?: return
+    // El aviso «resumen» de un grupo repite el último pago: contarlo sería apuntarlo dos veces.
+    if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+    // Avisos fijos (en curso, música, descargas…): nunca son un pago hecho.
+    if (notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
+    val extras = notification.extras ?: return
     val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
     val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
       ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString() ?: ""
@@ -72,6 +77,8 @@ class TaimoNotificationListener : NotificationListenerService() {
       }
       return
     }
+    // El banco a veces actualiza el mismo aviso (o lo vuelve a mostrar): solo cuenta la primera vez.
+    if (!PendingStore.firstTime(this, "${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) return
     PendingStore.append(this, item)
     notifyCaptured(amount.trim())
   }
