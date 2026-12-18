@@ -205,7 +205,7 @@ export const plainText = (s: string) => s.replace(/^[\p{Extended_Pictographic}\u
 export function moneyBackText(m: MoneyBack, i18n: I18n): { title: string; body: string } {
   const { t, money, date } = i18n;
   const day = (iso?: string) => (iso ? date(`${iso}T12:00:00`, { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-  const v = { merchant: m.merchant, amount: money(m.amount), date: day(m.until), before: money(m.before ?? 0), now: money(m.now ?? 0), monthly: money(m.now ?? Math.round(m.amount / 12)), paid: money(m.paid ?? 0), year: String(m.year ?? '') };
+  const v = { merchant: m.merchant, amount: money(m.amount), date: day(m.until), before: money(m.before ?? 0), now: money(m.now ?? 0), monthly: money(m.now ?? Math.round(m.amount / 12)), paid: money(m.paid ?? 0), year: String(m.year ?? ''), count: String(m.count ?? 0) };
   if (isTaxKind(m.kind)) return { title: t(`hm.${m.kind}Title` as TKey, v), body: t(`hm.${m.kind}Text` as TKey, v) };
   // Un primer cobro grande (anual): sin «al mes» ni «al año» inventados.
   if (m.kind === 'newSub' && m.yearly) return { title: t('back.newSubTitle', v), body: t('misc.newSubYearText', v) };

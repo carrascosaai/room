@@ -8,7 +8,7 @@ import type { AppState, Cents, Expense } from './types';
  * Taimo ya ve (pagos y tickets); no se manda nada a ningún sitio.
  */
 export type TaxKind = 'taxDonation' | 'taxNursery' | 'taxSchool' | 'taxSport' | 'taxRent';
-export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | 'bankFee' | 'overlap' | TaxKind;
+export type MoneyBackKind = 'double' | 'priceUp' | 'newSub' | 'returnWindow' | 'flight' | 'warranty' | 'bankFee' | 'overlap' | 'transitPass' | TaxKind;
 
 export interface MoneyBack {
   /** Estable entre aperturas (para poder descartarlo o marcarlo como recuperado). */
@@ -28,6 +28,8 @@ export interface MoneyBack {
   /** Renta: lo pagado en el año en ese tipo de gasto, y el año de la declaración. */
   paid?: Cents;
   year?: number;
+  /** Cuántos pagos suman `amount` (billetes sueltos). */
+  count?: number;
 }
 
 export interface MoneyBackState {
@@ -314,7 +316,29 @@ export function overlaps(expenses: Expense[], today: Date = new Date()): MoneyBa
   return out;
 }
 
-const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, bankFee: 4, overlap: 3, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
+/** Metro, autobús, tranvía y cercanías de ciudad (no AVE, ni taxis, ni gasolina). */
+const TRANSIT = /\b(?:metro|emt|tmb|tussam|bilbobus|bizkaibus|auvasa|tuvisa|dbus|titsa|guaguas|tranvia|tram|cercanias|rodalies|fgc|fgv|metrovalencia|euskotren|consorcio de transportes|crtm|bus urbano|autobuses urbanos|transportes urbanos)\b/;
+
+/**
+ * Muchos billetes sueltos de transporte en los últimos 30 días (20 o más, de 5 € o menos,
+ * que sumen 30 € o más): a lo mejor un abono te sale más barato. Uno al mes como mucho.
+ */
+export function transitPass(expenses: Expense[], today: Date = new Date()): MoneyBack[] {
+  const since = today.getTime() - 30 * DAY;
+  const rides = expenses.filter((e) => {
+    const t = new Date(e.date).getTime();
+    return !e.groupId && e.amount > 0 && e.amount <= 500 && t >= since && t <= today.getTime() + DAY && TRANSIT.test(normalizeMerchant(e.merchant));
+  });
+  const total = rides.reduce((s, e) => s + e.amount, 0);
+  if (rides.length < 20 || total < 3000) return [];
+  const counts = new Map<string, number>();
+  for (const e of rides) counts.set(e.merchant, (counts.get(e.merchant) ?? 0) + 1);
+  const merchant = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  return [{ id: `pass-${month}`, kind: 'transitPass', merchant, amount: total, count: rides.length }];
+}
+
+const URGENCY: Record<MoneyBackKind, number> = { double: 0, returnWindow: 1, newSub: 2, priceUp: 3, flight: 4, warranty: 6, bankFee: 4, overlap: 3, transitPass: 4, taxDonation: 5, taxNursery: 5, taxSchool: 5, taxSport: 5, taxRent: 5 };
 
 /** Todo lo que Taimo ha encontrado, lo más urgente primero. Quita lo descartado y lo ya recuperado. */
 export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: MoneyBackState }, today: Date = new Date(), opts: { spain?: boolean } = {}): MoneyBack[] {
@@ -325,6 +349,7 @@ export function findMoneyBack(state: Pick<AppState, 'expenses'> & { moneyBack?: 
     ...purchases(state.expenses, today),
     ...bankFees(state.expenses, today),
     ...overlaps(state.expenses, today),
+    ...transitPass(state.expenses, today),
     ...(opts.spain ? taxHints(state.expenses, today) : []),
   ];
   return all

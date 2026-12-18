@@ -26,6 +26,7 @@ const ICON: Record<MoneyBack['kind'], IconName> = {
   warranty: 'check',
   bankFee: 'card',
   overlap: 'repeat',
+  transitPass: 'ticket',
   taxDonation: 'heart',
   taxNursery: 'baby',
   taxSchool: 'graduation',
@@ -139,6 +140,9 @@ export default function Devuelve() {
                   <Button label={t('back.howClaim')} onPress={() => search(t('back.searchFee', { merchant: m.merchant }))} />
                   <Button label={plain(t('back.feeBack'))} variant="secondary" onPress={() => recovered(m)} />
                 </>
+              ) : null}
+              {m.kind === 'transitPass' ? (
+                <Button label={t('back.passSearch')} onPress={() => search(t('back.searchPass', { merchant: m.merchant }))} />
               ) : null}
               {m.kind === 'returnWindow' ? <Button label={plain(t('back.returned'))} variant="secondary" onPress={() => recovered(m)} /> : null}
               {m.kind === 'flight' ? (
