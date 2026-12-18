@@ -1,4 +1,4 @@
-import { monthKey } from './budget';
+import { daysInMonth, monthKey } from './budget';
 import type { CategoryId, Cents, Expense, Group, Recurring } from './types';
 
 const DAY = 86_400_000;
@@ -110,10 +110,12 @@ export function dueRecurring(
   const existing = new Set([...expenses.map((e) => e.id), ...(group.recurringSkipped ?? [])]);
   const out: Expense[] = [];
   for (const r of group.recurring ?? []) {
-    if (today.getDate() < r.day) continue;
+    // Día 31 (o 29, 30) en un mes más corto: se apunta el último día del mes.
+    const day = Math.min(r.day, daysInMonth(today));
+    if (today.getDate() < day) continue;
     const id = recurringExpenseId(r, month);
     if (existing.has(id)) continue;
-    const date = new Date(today.getFullYear(), today.getMonth(), r.day, 9, 0).toISOString();
+    const date = new Date(today.getFullYear(), today.getMonth(), day, 9, 0).toISOString();
     out.push({
       id,
       amount: r.amount,

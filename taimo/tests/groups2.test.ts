@@ -135,6 +135,16 @@ describe('piso y pareja: gastos fijos', () => {
     expect(dueRecurring(flat, due, new Date(2026, 9, 21), split).map((e) => e.merchant)).toEqual(['Luz']);
   });
 
+  it('el día 31 en febrero (o abril…) se apunta el último día del mes', () => {
+    const g = { ...flat, recurring: [{ id: 'alq31', name: 'Alquiler', amount: 90000, category: 'casa' as const, paidBy: 'me', day: 31 }] };
+    expect(dueRecurring(g, [], new Date(2027, 1, 27, 12), split)).toEqual([]);
+    const feb = dueRecurring(g, [], new Date(2027, 1, 28, 12), split);
+    expect(feb).toHaveLength(1);
+    expect(new Date(feb[0].date).getDate()).toBe(28);
+    expect(new Date(feb[0].date).getMonth()).toBe(1);
+    expect(dueRecurring(g, [], new Date(2027, 3, 30, 12), split)).toHaveLength(1);
+  });
+
   it('presupuesto común del mes: solo cuentan los gastos de este mes', () => {
     const g = { ...flat, budget: 50000 };
     const plan = groupBudgetPlan(g, [exp({ groupId: 'piso', amount: 20000, date: new Date(2026, 9, 3).toISOString() }), exp({ groupId: 'piso', amount: 99999, date: new Date(2026, 8, 3).toISOString() })], new Date(2026, 9, 14))!;
