@@ -129,12 +129,15 @@ export function findMoney(text: string, home = 'EUR'): Money | null {
 
 // «Saldo disponible: 1.234,56 €», «Saldo del Pocket EUR: 27,97 €», «Available balance: €27.97».
 // No vale «Saldo por debajo de 30 €» (es un aviso, no tu saldo) ni el límite de la tarjeta.
-const BALANCE_LABEL = /(?:saldo|balance|kontostand|solde|beschikbaar saldo|tillgängligt saldo|saldo disponível)(?![^\n\d]{0,20}(?:por debajo|below|under|bajo|low|m[ií]nimo|minimum))[^\d\n€$£+−-]{0,28}/giu;
+const BALANCE_LABEL = /(?:saldo|balance|kontostand|solde|beschikbaar saldo|tillgängligt saldo|saldo disponível)(?![^\n\d]{0,20}(?:por debajo|below|under|bajo|low|m[ií]nimo|minimum|insuficiente|insufficient))[^\d\n€$£+−.!?-]{0,28}/giu;
 
 /** El saldo que trae el aviso, en céntimos (negativo si está en números rojos). null si no lo trae. */
 export function findBalance(text: string, home = 'EUR'): { amount: Cents; currency: string } | null {
   for (const m of text.matchAll(BALANCE_LABEL)) {
     const rest = text.slice(m.index! + m[0].length, m.index! + m[0].length + 24);
+    // «Nuevo saldo: 0,00 €»: un cero no es un importe para findAllMoney.
+    const zero = rest.match(/^\s*[-−]?\s*0(?:[.,]0{1,2})?\s*(€|eur\b)/iu);
+    if (zero) return { amount: 0, currency: 'EUR' };
     const money = findAllMoney(rest, home)[0];
     if (!money || money.index > 3) continue;
     const negative = /^\s*[-−]/.test(rest);

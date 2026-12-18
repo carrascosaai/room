@@ -9,6 +9,9 @@ describe('Saldo de cada cuenta (lo que dice el aviso)', () => {
     expect(findBalance('Compra de 12,40 € en MERCADONA. Saldo disponible: 1.234,56 €')).toEqual({ amount: 123456, currency: 'EUR' });
     expect(findBalance('You paid €0.99 at Apple. Available balance: €27.97')).toEqual({ amount: 2797, currency: 'EUR' });
     expect(findBalance('Pago de 50,00 €. Saldo: -12,30 €')).toEqual({ amount: -1230, currency: 'EUR' });
+    expect(findBalance('Cargo de 30 €. Nuevo saldo: 0,00 €')).toEqual({ amount: 0, currency: 'EUR' });
+    expect(findBalance('Compra 12,40 EUR MERCADONA. Saldo actual 1.234,56 EUR')).toEqual({ amount: 123456, currency: 'EUR' });
+    expect(findBalance('Tu saldo es de 845,20 €')).toEqual({ amount: 84520, currency: 'EUR' });
   });
 
   it('no es saldo: avisos de saldo bajo, límite o nada', () => {
@@ -16,6 +19,8 @@ describe('Saldo de cada cuenta (lo que dice el aviso)', () => {
     expect(findBalance('Your balance is below €30')).toBeNull();
     expect(findBalance('Compra de 12,40 € en MERCADONA')).toBeNull();
     expect(findBalance('Límite disponible de la tarjeta: 2.000 €')).toBeNull();
+    expect(findBalance('Consulta tu saldo en la app. Pago de 12 € en Zara')).toBeNull();
+    expect(findBalance('Saldo insuficiente para realizar el pago de 20 €')).toBeNull();
   });
 
   it('va con el pago en iPhone y Android', () => {
