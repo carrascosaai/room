@@ -17,7 +17,7 @@ import { detectSubscriptions, nextCharge } from '@/domain/insights';
 import { splitByWeights, splitEqually } from '@/domain/groups';
 import { useAutoRefreshRates } from '@/fx/useRates';
 import { useWidgetSync } from '@/widget/useWidgetSync';
-import { useI18n } from '@/i18n';
+import { discreetI18n, useI18n } from '@/i18n';
 import { onNotificationOpen, scheduleNightlyReminder, scheduleSubscriptionAlerts, scheduleWeeklySummary, scheduleMonthlyRecap } from '@/notifications/local';
 import { StoreProvider, useStore } from '@/store/store';
 import { useGroupSync } from '@/sync/useGroupSync';
@@ -63,17 +63,17 @@ function BackgroundWork() {
   useEffect(() => setIgnoredApps(state.ignoredApps ?? []), [ignoredKey]);
 
   // Aviso el día antes de cada cobro de suscripción.
-  const subsKey = `${state.expenses.length}:${i18n.lang}`;
+  const subsKey = `${state.expenses.length}:${i18n.lang}:${!!state.profile.hideAmounts}`;
   useEffect(() => {
     const subs = detectSubscriptions(state.expenses).map((sub) => ({ merchant: sub.merchant, monthly: sub.monthly, next: nextCharge(sub) }));
-    scheduleSubscriptionAlerts(subs, i18n).catch(() => {});
+    scheduleSubscriptionAlerts(subs, discreetI18n(i18n, state.profile.hideAmounts)).catch(() => {});
   }, [subsKey]);
 
   // Resumen semanal con los números al día y en el idioma elegido.
-  const summaryKey = `${state.expenses.length}:${JSON.stringify(state.budgets)}:${i18n.lang}:${i18n.currency}`;
+  const summaryKey = `${state.expenses.length}:${JSON.stringify(state.budgets)}:${i18n.lang}:${i18n.currency}:${!!state.profile.hideAmounts}`;
   useEffect(() => {
-    if (state.onboarded) scheduleWeeklySummary(state, i18n).catch(() => {});
-    if (state.onboarded) scheduleMonthlyRecap(state, i18n).catch(() => {});
+    if (state.onboarded) scheduleWeeklySummary(state, discreetI18n(i18n, state.profile.hideAmounts)).catch(() => {});
+    if (state.onboarded) scheduleMonthlyRecap(state, discreetI18n(i18n, state.profile.hideAmounts)).catch(() => {});
   }, [summaryKey, state.onboarded]);
 
   // Recordatorio de cada noche (iPhone, tarjeta de plástico) y abrir la pantalla al tocar un aviso.

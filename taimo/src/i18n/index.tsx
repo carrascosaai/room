@@ -127,3 +127,10 @@ export function useI18n(): I18n {
   const currency: CurrencyCode = isCurrency(state.profile.currency) ? state.profile.currency : 'EUR';
   return useMemo(() => makeI18n(lang, currency), [lang, currency]);
 }
+
+/** Modo discreto: las notificaciones (se ven con el móvil bloqueado) no enseñan cantidades. */
+export function discreetI18n(i18n: I18n, hidden?: boolean): I18n {
+  if (!hidden) return i18n;
+  const dots = () => '••••';
+  return { ...i18n, money: dots, moneyShort: dots, moneyIn: dots };
+}

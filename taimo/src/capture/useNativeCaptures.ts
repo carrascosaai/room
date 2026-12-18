@@ -10,7 +10,7 @@ import { parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incomi
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
 import { parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
-import type { I18n } from '@/i18n';
+import { discreetI18n, type I18n } from '@/i18n';
 import { notifyNow } from '@/notifications/local';
 import { expenseFromCapture, newId, reducer, useStore } from '@/store/store';
 import { purchaseMessage } from '@/ui/messages';
@@ -138,7 +138,7 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
     onCaptured?.(added);
     // Si estos pagos te han hecho llegar al 80 % o pasarte en alguna categoría, avisa.
     for (const alert of budgetCrossings(before, current)) {
-      notifyNow('Taimo', purchaseMessage(i18n, categoryStatus(current, alert.category))).catch(() => {});
+      notifyNow('Taimo', purchaseMessage(discreetI18n(i18n, current.profile.hideAmounts), categoryStatus(current, alert.category))).catch(() => {});
     }
   }, [dispatch, onCaptured, defaultMerchant, i18n]);
 

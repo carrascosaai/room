@@ -164,6 +164,8 @@ function tidyName(c: string): string {
     .replace(/\s*\((?:[A-Z]{2,3})\)\s*$/u, '')
     // «AMAZON.COM (23,10 €)»: el importe convertido entre paréntesis no es parte del nombre.
     .replace(/\s*\(\s*[\d\p{Sc}][^)]*\)?\s*$/u, '')
+    // «Apple ⚒️», «Mercadona 🛒»: los emojis que pone el banco (Revolut) no son del nombre.
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]+/gu, ' ')
     .replace(/[\s:;,.\-–·|]+$/u, '')
     .replace(/\s{2,}/g, ' ')
     .trim();

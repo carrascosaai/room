@@ -45,7 +45,7 @@ let normalized: [CategoryId, string[]][] | null = null;
  * cosa («superior», «esquina», «rentacar», «Mastercard», «cocinas», «caseras»,
  * «dinero», «billar», «próximo», «lavadoras», «Generalitat», «L'Hospitalet»).
  */
-const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'caser', 'diner', 'billa', 'proxim', 'unide', 'lavado', 'generali', 'hospital']);
+const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'caser', 'diner', 'billa', 'proxim', 'unide', 'lavado', 'generali', 'hospital', 'apple']);
 const normalizedRules = () => (normalized ??= [...CHAINS_ES, ...RULES].map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
 
 /**
@@ -74,8 +74,10 @@ export function categorize(
   // Gana la palabra que sale antes en el nombre (la marca suele ir primero:
   // «MERCADONA L'HOSPITALET», «BURGER KING AEROPUERTO»); a igualdad, la más larga
   // («uber eats» antes que «uber») y después el orden de las reglas.
-  const padded = ` ${key} `;
-  const starts = ` ${key}`;
+  // «APPLE PAY MERCADONA»: la forma de pago delante no dice nada del comercio.
+  const shop = key.replace(/^(?:apple|google|samsung) pay\s+(?=\S)/, '');
+  const padded = ` ${shop} `;
+  const starts = ` ${shop}`;
   let best: { cat: CategoryId; pos: number; len: number } | null = null;
   for (const [cat, keywords] of normalizedRules()) {
     for (const k of keywords) {

@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { impulseSavings, wishReadyAt } from '@/domain/habits';
 import { parseAmount } from '@/domain/money';
-import { useI18n } from '@/i18n';
+import { discreetI18n, useI18n } from '@/i18n';
 import { scheduleWishReminder } from '@/notifications/local';
 import { newId, useStore } from '@/store/store';
 import { Button, Card, Input, Muted, Row, Screen } from '@/ui/components';
@@ -27,7 +27,7 @@ export default function Wishlist() {
     if (!name.trim() || !value) return;
     const wish = { id: newId(), name: name.trim(), amount: value, createdAt: new Date().toISOString() };
     dispatch({ type: 'addWish', wish });
-    scheduleWishReminder(wish, i18n).catch(() => {});
+    scheduleWishReminder(wish, discreetI18n(i18n, state.profile.hideAmounts)).catch(() => {});
     setName('');
     setAmount('');
   }
