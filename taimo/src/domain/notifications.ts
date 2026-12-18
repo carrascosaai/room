@@ -200,6 +200,30 @@ export interface ParseOptions {
 }
 
 /**
+ * Fecha que trae el propio aviso («Compra del 31/12 a las 23:50»). Solo se usa si
+ * es de un día anterior a cuando llegó el aviso y como mucho de 7 días antes: así
+ * una compra del 31 de diciembre avisada el 1 de enero cuenta en diciembre.
+ */
+export function noticeDate(text: string, postedAt: string): string {
+  const arrived = new Date(postedAt);
+  if (Number.isNaN(arrived.getTime())) return postedAt;
+  const m = text.match(/(?:^|[\s(])(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?(?![\d/,.-])(?:,?\s+(?:a las\s+|at\s+)?(\d{1,2})[:.h](\d{2}))?/);
+  if (!m) return postedAt;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return postedAt;
+  const yearOf = (y: string | undefined) => (y ? (y.length === 2 ? 2000 + Number(y) : Number(y)) : arrived.getFullYear());
+  let when = new Date(yearOf(m[3]), month - 1, day, m[4] ? Number(m[4]) : 12, m[5] ? Number(m[5]) : 0);
+  // «31/12» leído el 1 de enero es del año anterior.
+  if (!m[3] && when.getTime() > arrived.getTime() + 86_400_000) when = new Date(when.getFullYear() - 1, month - 1, day, when.getHours(), when.getMinutes());
+  if (when.getDate() !== day) return postedAt;
+  const sameDay = when.getFullYear() === arrived.getFullYear() && when.getMonth() === arrived.getMonth() && when.getDate() === arrived.getDate();
+  const ageDays = (arrived.getTime() - when.getTime()) / 86_400_000;
+  if (sameDay || ageDays < 0 || ageDays > 7) return postedAt;
+  return when.toISOString();
+}
+
+/**
  * Convierte una notificación de pago de cualquier banco, cartera o SMS del
  * mundo en un gasto, o null si no es un pago con tarjeta. En las apps que
  * conocemos basta con el importe y una palabra de pago; en cualquier otra
@@ -225,7 +249,7 @@ export function parsePaymentNotification(n: RawNotification, opts: ParseOptions 
     card: PAYMENT_APPS[n.package] ?? (n.title.trim().slice(0, 32) || undefined),
     category: categorize(merchant, opts.learned ?? {}),
     source: 'notificacion',
-    date: n.postedAt,
+    date: noticeDate(full, n.postedAt),
     app: n.package,
     account: accountName(PAYMENT_APPS[n.package] ?? n.title, full),
   };
@@ -314,7 +338,7 @@ export function parseBankNotice(
     card: bank || undefined,
     category: r.category ?? categorize(merchant, opts.learned ?? {}),
     source: 'notificacion',
-    date: opts.postedAt ?? (opts.now ?? new Date()).toISOString(),
+    date: noticeDate(text, opts.postedAt ?? (opts.now ?? new Date()).toISOString()),
     app: bank ? `ios:${bank}` : undefined,
     account: accountName(bank, text),
   };
