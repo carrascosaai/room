@@ -150,6 +150,9 @@ function norm(h: string): string {
 }
 
 /** Un movimiento leído de un extracto: lo gastado (positivo) y su moneda si el fichero la dice. */
+/** Tope de un movimiento importado (1.000 millones): más es un número roto del archivo. */
+export const MAX_IMPORT_CENTS = 100_000_000_000;
+
 export interface BankRow {
   date: string;
   merchant: string;
@@ -222,7 +225,8 @@ export function csvBankRows(text: string): BankRowsResult {
     // Si el fichero solo trae importes positivos, son todos gastos.
     if (cols.amount !== -1 && !anySpendSigned && value !== null) value = Math.abs(value);
     const date = parseDate(r[cols.date] ?? '', order);
-    if (value === null || value <= 0 || !date) {
+    // Más de 1.000 millones es un error del archivo, no un gasto.
+    if (value === null || value <= 0 || value > MAX_IMPORT_CENTS || !date) {
       skipped++;
       return;
     }

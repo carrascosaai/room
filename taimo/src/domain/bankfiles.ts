@@ -1,4 +1,4 @@
-import { csvBankRows, detectDateOrder, parseDate, type BankRow, type BankRowsResult } from './csv';
+import { csvBankRows, MAX_IMPORT_CENTS, detectDateOrder, parseDate, type BankRow, type BankRowsResult } from './csv';
 import { parseAmount } from './money';
 
 /**
@@ -29,7 +29,9 @@ export function parseBankFile(text: string): BankFileResult {
   const clean = text.replace(/^﻿/, '');
   const format = detectFormat(clean);
   const parsers = { csv: csvBankRows, ofx: parseOfx, qif: parseQif, camt: parseCamt, mt940: parseMt940 };
-  return { format, ...parsers[format](clean) };
+  const { rows, skipped } = parsers[format](clean);
+  const ok = rows.filter((r) => Number.isFinite(r.amount) && r.amount > 0 && r.amount <= MAX_IMPORT_CENTS);
+  return { format, rows: ok, skipped: skipped + rows.length - ok.length };
 }
 
 const tag = (block: string, name: string) => block.match(new RegExp(`<${name}>\\s*([^<\\r\\n]*)`, 'i'))?.[1]?.trim() ?? '';
