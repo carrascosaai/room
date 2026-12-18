@@ -169,6 +169,37 @@ export function buildPush(state: AppState, groupId: string): GroupPush {
   return { group: meta, members, expenses, settlements };
 }
 
+const okId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 64;
+const okDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+const okCents = (v: unknown): v is number => Number.isInteger(v) && Math.abs(v as number) <= 1e11;
+
+/**
+ * Lo que llega del servidor lo escriben otros móviles: si algo viene roto
+ * (sin fecha, importe que no es número…), se descarta en vez de romper la lista.
+ */
+function cleanSnapshot(s: GroupSnapshot): GroupSnapshot {
+  const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+  const shares = (v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(okCents) ? (v as Record<string, Cents>) : null;
+  return {
+    ...s,
+    group: { ...s.group, name: typeof s.group?.name === 'string' ? s.group.name : '', emoji: typeof s.group?.emoji === 'string' && s.group.emoji ? s.group.emoji : '👥' },
+    members: list<RemoteMember>(s.members)
+      .filter((m) => m && okId(m.id))
+      .map((m) => ({ ...m, name: typeof m.name === 'string' ? m.name : '', claimed: m.claimed === true })),
+    expenses: list<RemoteExpense>(s.expenses).flatMap((e) => {
+      if (!e || !okId(e.id)) return [];
+      if (e.deleted === true) return [e];
+      const sh = shares(e.shares);
+      if (!okCents(e.amount) || !okDate(e.date) || !sh) return [];
+      return [{ ...e, shares: sh, merchant: typeof e.merchant === 'string' ? e.merchant : '', paidBy: typeof e.paidBy === 'string' ? e.paidBy : '' }];
+    }),
+    settlements: list<RemoteSettlement>(s.settlements).filter(
+      (t) => t && okId(t.id) && (t.deleted === true || (okCents(t.amount) && okDate(t.date) && okId(t.from) && okId(t.to))),
+    ),
+  };
+}
+
 const newer = (a: string | undefined, b: string) => (a ?? EPOCH) > b;
 
 /**
@@ -185,6 +216,7 @@ export function applySnapshot(
 ): AppState {
   const local = state.groups.find((g) => g.id === groupId);
   if (!local) return state;
+  snapshot = cleanSnapshot(snapshot);
 
   // Miembros
   const localMembers = new Map(local.members.map((m) => [m.id, m]));

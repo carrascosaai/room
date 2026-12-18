@@ -517,7 +517,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     budgets: s.budgets && typeof s.budgets === 'object' ? s.budgets : {},
     // Un solo gasto roto (copia antigua, almacenamiento dañado…) no puede tumbar la app.
     expenses: arr(s.expenses).map((e) => sanitizeExpense(e, folderIds)).filter((e): e is Expense => !!e),
-    groups: arr(s.groups).filter((g) => g && typeof g === 'object' && typeof g.id === 'string').map((g) => ({ ...g, members: arr(g.members) })),
+    groups: arr(s.groups).filter((g) => g && typeof g === 'object' && typeof g.id === 'string').map((g) => ({ ...g, emoji: typeof g.emoji === 'string' && g.emoji ? g.emoji : '👥', name: typeof g.name === 'string' ? g.name : '', members: arr(g.members) })),
     settlements: arr(s.settlements),
     tombstones: arr(s.tombstones),
     learnedCategories: s.learnedCategories && typeof s.learnedCategories === 'object' ? s.learnedCategories : {},

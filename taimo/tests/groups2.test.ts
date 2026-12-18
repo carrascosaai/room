@@ -170,4 +170,24 @@ describe('sincronización v2', () => {
     const editedLocally = { ...state, groups: [{ ...group, updatedAt: '2026-10-05T00:00:00.000Z', budget: 99900 }] };
     expect(applySnapshot(editedLocally, 'g', snap, '2026-10-04T00:00:00.000Z').groups[0].budget).toBe(99900);
   });
+
+  it('descarta lo que llega roto de otro móvil en vez de romper la lista', () => {
+    const snap = {
+      group: { id: 'g', name: null, emoji: undefined, code: 'ABCDEFGHJKMNPQRS' },
+      members: [null, { id: 'ana', name: 5 }],
+      expenses: [
+        null,
+        { id: 'sinfecha', amount: 500, shares: {}, updatedAt: '2026-10-03T00:00:00.000Z' },
+        { id: 'raro', amount: 'mucho', date: '2026-10-03T00:00:00.000Z', shares: {} },
+        { id: 'bueno', amount: 900, merchant: null, category: 'comida', date: '2026-10-03T10:00:00.000Z', paidBy: 'ana', shares: { me: 450, ana: 450 }, source: 'manual', updatedAt: '2026-10-03T00:00:00.000Z', deleted: false },
+      ],
+      settlements: 'nada',
+    } as unknown as GroupSnapshot;
+    const next = applySnapshot(state, 'g', snap, '2026-10-04T00:00:00.000Z');
+    const mine = next.expenses.filter((e) => e.groupId === 'g');
+    expect(mine.map((e) => e.id)).toEqual(['bueno']);
+    expect(mine[0].merchant).toBe('');
+    expect(next.groups[0]).toMatchObject({ name: '', emoji: '👥' });
+    expect(next.groups[0].members.find((m) => m.id === 'ana')?.name).toBe('');
+  });
 });
