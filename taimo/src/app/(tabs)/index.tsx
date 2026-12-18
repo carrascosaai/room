@@ -14,7 +14,7 @@ import { tidyMerchant } from '@/domain/notifications';
 import { lowBalances } from '@/domain/lowBalance';
 import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
-import { useI18n } from '@/i18n';
+import { useI18n, discreetI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
@@ -322,7 +322,7 @@ function TransferCheck() {
 /** «Laura te ha mandado 25 € por Bizum: ¿es lo que te debía en «Piso»?» */
 function IncomingCheck() {
   const { state, dispatch } = useStore();
-  const i18n = useI18n();
+  const i18n = discreetI18n(useI18n(), !!state.profile.hideAmounts);
   const fs = useFontScale();
   const match = useMemo(() => incomingMatch(state), [state]);
   if (!match) return null;
@@ -366,7 +366,7 @@ function IncomingCheck() {
 
 function RefundCheck() {
   const { state, dispatch } = useStore();
-  const i18n = useI18n();
+  const i18n = discreetI18n(useI18n(), !!state.profile.hideAmounts);
   const fs = useFontScale();
   const match = useMemo(() => refundMatch(state), [state]);
   if (!match) return null;
