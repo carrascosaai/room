@@ -9,10 +9,11 @@ import { homeOf, monthSummary, myShare } from '@/domain/budget';
 import { allCategories } from '@/domain/categories';
 import { detectSubscriptions } from '@/domain/insights';
 import { findMoneyBack, foundTotal } from '@/domain/moneyback';
+import { incomingMatch } from '@/domain/incoming';
 import { transfersToCheck } from '@/domain/scam';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
-import { useStore } from '@/store/store';
+import { newId, useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
 import { FoundCard, HeroCard, moneyBackTitle, plainText, QuickActions } from '@/ui/hero';
@@ -180,6 +181,7 @@ export default function Home() {
         ) : null}
 
         {offset === 0 && !folder ? <TransferCheck /> : null}
+        {offset === 0 && !folder ? <IncomingCheck /> : null}
 
         <AutoStatus on={auto} />
 
@@ -269,6 +271,51 @@ function TransferCheck() {
           style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
         >
           <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.bizumKnown')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** «Laura te ha mandado 25 € por Bizum: ¿es lo que te debía en «Piso»?» */
+function IncomingCheck() {
+  const { state, dispatch } = useStore();
+  const i18n = useI18n();
+  const fs = useFontScale();
+  const match = useMemo(() => incomingMatch(state), [state]);
+  if (!match) return null;
+  const settle = () => {
+    dispatch({
+      type: 'addSettlement',
+      settlement: { id: newId(), groupId: match.group.id, from: match.member.id, to: match.me.id, amount: match.amount, date: new Date().toISOString() },
+    });
+    dispatch({ type: 'checkTransfer', id: match.incoming.id });
+  };
+  return (
+    <View style={{ padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${colors.accent}55` }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="users" size={20} color={colors.onAccent} />
+        </View>
+        <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>
+          {i18n.t('hm.bizumInTitle', { name: match.incoming.from, amount: i18n.money(match.incoming.amount) })}
+        </Text>
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>{i18n.t('hm.bizumInBody', { group: match.group.name })}</Text>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={settle}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.onAccent, fontSize: fs(15), fontWeight: '700' }}>{i18n.t('hm.bizumInYes')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => dispatch({ type: 'checkTransfer', id: match.incoming.id })}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+        >
+          <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.bizumInNo')}</Text>
         </Pressable>
       </View>
     </View>

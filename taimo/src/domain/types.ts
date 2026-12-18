@@ -244,6 +244,8 @@ export interface AppState {
   moneyBack?: import('./moneyback').MoneyBackState;
   /** Bizum grandes a alguien nuevo que ya has comprobado (ids de gasto). */
   checkedTransfers?: string[];
+  /** Bizum que te han mandado (para marcar pagada una deuda de grupo). Se borran a los 30 días. */
+  incoming?: import('./incoming').IncomingTransfer[];
   /** Monedero de efectivo: lo sacado del cajero y el último recuento. */
   cash?: import('./cash').CashWallet;
   /**

@@ -6,6 +6,7 @@ import { drainPending, rebindListener, reportMissed } from 'taimo-capture';
 import { categoryStatus } from '@/domain/budget';
 import { parseCaptureParams, pendingKind, type CapturePayload } from '@/domain/capture';
 import { budgetCrossings } from '@/domain/insights';
+import { parseIncoming } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
 import { FALLBACK } from '@/fx/fx';
 import { parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
@@ -48,6 +49,16 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         dispatch(action);
         current = reducer(current, action);
         added++;
+        continue;
+      }
+      // Bizum que te han mandado: no es un gasto; se guarda para saldar deudas de grupo.
+      if (kind === 'incoming') {
+        const inc = parseIncoming(item as { title?: string; text?: string; postedAt?: string }, newId());
+        if (inc) {
+          const action = { type: 'addIncoming', incoming: inc } as const;
+          dispatch(action);
+          current = reducer(current, action);
+        }
         continue;
       }
       let payload: CapturePayload | null;

@@ -27,6 +27,8 @@ class PaymentRules private constructor(json: JSONObject) {
   private val bankApp = Regex(json.getString("bankApp"), RegexOption.IGNORE_CASE)
   /** «12,40 € en MERCADONA», «MERCADONA · 12,40 €»: en apps de banco, un comercio con importe ya es un pago. */
   private val merchantHint = Regex(json.getString("merchantHint"), RegexOption.MULTILINE)
+  /** «Has recibido un Bizum de 25 € de LAURA»: dinero que te mandan (para saldar deudas de grupo). */
+  private val incoming: Regex? = json.optString("incoming", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val balanceBefore = Regex("(${json.getString("balance")})[^\\d]{0,25}$", RegexOption.IGNORE_CASE)
   private val money: List<Regex>
 
@@ -58,6 +60,16 @@ class PaymentRules private constructor(json: JSONObject) {
         (cardDigits.containsMatchIn(full) || merchantHint.containsMatchIn(full))
     }
     return if (isPayment) amount else null
+  }
+
+  /** Importe de un Bizum que te han mandado, solo en apps de banco conocidas; si no, null. */
+  fun incomingBizum(pkg: String, ignored: Set<String>, title: String, text: String): String? {
+    val re = incoming ?: return null
+    if (pkg in deny || pkg in ignored) return null
+    if (pkg !in apps && !bankApp.containsMatchIn(pkg)) return null
+    val full = "$title\n$text"
+    if (!re.containsMatchIn(full)) return null
+    return findAmount(full)
   }
 
   /**

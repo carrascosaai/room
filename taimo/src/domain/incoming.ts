@@ -1,0 +1,99 @@
+import rules from '../../modules/taimo-capture/android/src/main/assets/taimo_payment_rules.json';
+
+import { normalizeMerchant } from './categorize';
+import { balances, suggestTransfers } from './groups';
+import { findMoney } from './notifications';
+import type { AppState, Cents, Group, Member } from './types';
+
+/**
+ * Bizum que te mandan («Has recibido un Bizum de 25 € de LAURA GARCIA»). No son
+ * gastos: sirven para marcar como pagada la deuda de esa persona en un grupo.
+ * Solo se guarda el importe, el nombre y la fecha, y se borran a los 30 días.
+ */
+export interface IncomingTransfer {
+  id: string;
+  amount: Cents;
+  from: string;
+  date: string;
+}
+
+const INCOMING = new RegExp(rules.incoming, 'iu');
+const KEEP_DAYS = 30;
+const ASK_DAYS = 14;
+export const MAX_INCOMING = 30;
+
+/** «… de LAURA GARCIA», «LAURA te ha enviado…», «Ordenante: Laura». */
+const FROM_LABEL = /(?:ordenante|remitente|emisor|enviado por|from)\s*:?\s*(\p{L}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|$)/iu;
+const FROM_DE = /\bde\s+(\p{Lu}[\p{L} .'’-]{1,40}?)\s*(?=[.,;:!\n(]|\s+(?:por|con|concepto|via|vía)\b|$)/u;
+const FROM_START = /(?:^|\n)\s*(\p{Lu}[\p{L} .'’-]{1,40}?)\s+te\s+ha(?:n)?\s+(?:enviado|mandado|hecho)/u;
+
+/** Lee un aviso de Bizum recibido. null si no lo es o no dice quién lo manda. */
+export function parseIncoming(raw: { title?: string; text?: string; postedAt?: string }, id: string): IncomingTransfer | null {
+  const full = `${raw.title ?? ''}\n${raw.text ?? ''}`;
+  if (!INCOMING.test(full)) return null;
+  const money = findMoney(full);
+  if (!money || money.amount <= 0 || money.amount > 100_000_000) return null;
+  const rest = full.replace(money.raw, ' ');
+  const from = (rest.match(FROM_LABEL)?.[1] ?? rest.match(FROM_START)?.[1] ?? rest.match(FROM_DE)?.[1] ?? '').trim();
+  if (!from || /\bbizum\b/i.test(from)) return null;
+  const date = raw.postedAt && !Number.isNaN(new Date(raw.postedAt).getTime()) ? raw.postedAt : new Date().toISOString();
+  return { id, amount: money.amount, from: from.slice(0, 40), date };
+}
+
+/** Añade uno nuevo (sin repetir) y borra los viejos. */
+export function addIncoming(list: IncomingTransfer[] | undefined, item: IncomingTransfer, now = new Date()): IncomingTransfer[] {
+  const since = now.getTime() - KEEP_DAYS * 86_400_000;
+  const same = (a: IncomingTransfer) => a.amount === item.amount && a.from === item.from && Math.abs(new Date(a.date).getTime() - new Date(item.date).getTime()) < 10 * 60_000;
+  const kept = (list ?? []).filter((a) => new Date(a.date).getTime() >= since && !same(a));
+  return [...kept, item].slice(-MAX_INCOMING);
+}
+
+const words = (s: string) => normalizeMerchant(s).split(' ').filter((w) => w.length >= 2);
+
+/** ¿El nombre del Bizum es este miembro? «LAURA GARCIA» ↔ «Laura»; «Laura G.» ↔ «LAURA GARCIA LOPEZ». */
+export function sameName(bizumName: string, member: string): boolean {
+  const a = words(bizumName);
+  const b = words(member);
+  if (!a.length || !b.length || a[0] !== b[0]) return false;
+  // Con más de una palabra en los dos, la segunda tiene que encajar (o ser la inicial).
+  if (a.length > 1 && b.length > 1) return a[1].startsWith(b[1]) || b[1].startsWith(a[1]);
+  return true;
+}
+
+export interface IncomingMatch {
+  incoming: IncomingTransfer;
+  group: Group;
+  member: Member;
+  me: Member;
+  /** Lo que se marca como pagado: lo recibido, sin pasar de lo que te debía. */
+  amount: Cents;
+}
+
+/**
+ * El primer Bizum recibido (de las últimas 2 semanas, sin contestar) que encaja
+ * con alguien de un grupo que te debe dinero. Si el nombre encaja con dos
+ * personas distintas, no se adivina.
+ */
+export function incomingMatch(state: AppState, now = new Date()): IncomingMatch | null {
+  const since = now.getTime() - ASK_DAYS * 86_400_000;
+  const done = new Set(state.checkedTransfers ?? []);
+  for (const inc of [...(state.incoming ?? [])].reverse()) {
+    if (done.has(inc.id) || new Date(inc.date).getTime() < since) continue;
+    const found: IncomingMatch[] = [];
+    for (const group of state.groups) {
+      const me = group.members.find((m) => m.isMe);
+      if (!me) continue;
+      const owed = suggestTransfers(balances(group, state.expenses, state.settlements)).filter((t) => t.to === me.id);
+      for (const t of owed) {
+        const member = group.members.find((m) => m.id === t.from);
+        if (member && sameName(inc.from, member.name)) found.push({ incoming: inc, group, member, me, amount: Math.min(inc.amount, t.amount) });
+      }
+    }
+    const people = new Set(found.map((f) => normalizeMerchant(f.member.name)));
+    if (found.length && people.size === 1) {
+      // Si te debe en varios grupos, el que tenga una deuda igual a lo recibido; si no, el primero.
+      return found.find((f) => f.amount === f.incoming.amount && f.amount > 0) ?? found[0];
+    }
+  }
+  return null;
+}

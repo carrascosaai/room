@@ -35,6 +35,8 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - Devoluciones («te han devuelto…»), «¿Has hecho tú esta compra?» y operaciones denegadas o anuladas no son gastos: `tests/notices-refunds.test.ts`.
   - Comprobar estafas (`scam.ts`): multas falsas de la DGT, devoluciones falsas de Hacienda y «introduzca su tarjeta» son alarma alta; un aviso de envío normal («tu pedido llega mañana») no. Prueba: `tests/scam-es.test.ts`.
   - Modo discreto: el ojo de la tarjeta del mes oculta las cantidades del inicio y del widget (`profile.hideAmounts`).
+  - Bizum grande (100 € o más) enviado a alguien a quien nunca habías pagado: el inicio pregunta «¿Lo has comprobado?» (`transfersToCheck` en `scam.ts`, `expense.bizum`).
+  - Bizum recibidos: Android los guarda aparte (`kind: "incoming"`, regla `incoming` del JSON) y nunca son gastos. Si el nombre encaja con alguien que te debe en un grupo, el inicio propone marcarlo como pagado (`src/domain/incoming.ts`). Prueba: `tests/bizum-incoming.test.ts`.
   - Comercios: unas 2000 marcas y abreviaturas del extracto («REST.», «CAFET.»). Prueba: `tests/merchants-more.test.ts`.
   - Datos guardados: en trozos si son grandes (`store/persist.ts`); si no se pueden leer, no se pisan y se guarda aparte (`RESCUE_KEY`); al cargar se limpian los gastos rotos. Lo que llega de otro móvil del grupo también se limpia (`cleanSnapshot` en `sync.ts`).
 - **«Paga tu parte»**

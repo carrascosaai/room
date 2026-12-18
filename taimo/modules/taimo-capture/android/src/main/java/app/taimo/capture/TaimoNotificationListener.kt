@@ -71,6 +71,14 @@ class TaimoNotificationListener : NotificationListenerService() {
     }
     val amount = rules.match(sbn.packageName, ignored, title, text)
     if (amount == null) {
+      // Un Bizum que te han mandado: no es un gasto, pero sirve para marcar pagada una deuda del grupo.
+      if (rules.incomingBizum(sbn.packageName, ignored, title, text) != null) {
+        if (PendingStore.firstTime(this, "in|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
+          item.put("kind", "incoming")
+          PendingStore.append(this, item)
+        }
+        return
+      }
       // Modo comprobación (lo enciende el usuario): guarda los avisos con importe que no se apuntan.
       if (PendingStore.diagnostics(this) && rules.looksLikeMoney(sbn.packageName, ignored, title, text)) {
         PendingStore.addMissed(this, item)

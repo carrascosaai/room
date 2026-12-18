@@ -9,6 +9,7 @@ import { eventForAction } from '@/domain/betaEvents';
 import { rebaseKid, sanitizeKids, type Kid, type KidMove } from '@/domain/allowance';
 import { restoredState } from '@/domain/backup';
 import { adjusted, withWithdrawal, type CashWallet } from '@/domain/cash';
+import { addIncoming, MAX_INCOMING, type IncomingTransfer } from '@/domain/incoming';
 import { findDuplicate, type CapturePayload } from '@/domain/capture';
 import type { Challenge } from '@/domain/challenges';
 import type { Wish } from '@/domain/habits';
@@ -92,6 +93,8 @@ export type Action =
   | { type: 'setHideAmounts'; on: boolean }
   /** «¿Has comprobado este Bizum?»: ya lo has mirado (o es de confianza). */
   | { type: 'checkTransfer'; id: string }
+  /** Bizum recibido (aviso del banco). */
+  | { type: 'addIncoming'; incoming: IncomingTransfer }
   | { type: 'setTrusted'; trusted?: { name: string; phone: string } }
   | { type: 'moneyBackDismiss'; id: string }
   | { type: 'moneyBackRecovered'; id: string; amount: Cents }
@@ -194,6 +197,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, profile: { ...state.profile, theme: action.theme } };
     case 'setSimple':
       return { ...state, profile: { ...state.profile, simple: action.on } };
+    case 'addIncoming':
+      return { ...state, incoming: addIncoming(state.incoming, action.incoming) };
     case 'checkTransfer':
       return { ...state, checkedTransfers: [...(state.checkedTransfers ?? []).filter((x) => x !== action.id), action.id].slice(-200) };
     case 'setHideAmounts':
@@ -534,6 +539,7 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     rollover: s.rollover && typeof s.rollover === 'object' && !Array.isArray(s.rollover) ? s.rollover : undefined,
     checkins: Array.isArray(s.checkins) ? s.checkins.filter((d) => typeof d === 'string') : undefined,
     kids: sanitizeKids(s.kids),
+    incoming: Array.isArray(s.incoming) ? s.incoming.filter((x) => x && typeof x.id === 'string' && typeof x.from === 'string' && Number.isInteger(x.amount) && x.amount > 0 && typeof x.date === 'string').slice(-MAX_INCOMING) : undefined,
     checkedTransfers: Array.isArray(s.checkedTransfers) ? s.checkedTransfers.filter((x) => typeof x === 'string').slice(-200) : undefined,
     folders,
   };
