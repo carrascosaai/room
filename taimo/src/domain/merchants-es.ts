@@ -112,4 +112,8 @@ export const CHAINS_ES: [CategoryId, string[]][] = [
   ['deporte', ['gimn', 'polid', 'polidep', 'pisc', 'pisc municipal', 'pisc mpal', 'c deportivo', 'ctro deportivo', 'c dep', 'club dep', 'inst deportivas']],
   ['transporte', ['autoesc', 'gasol', 'aparc', 'aparcam', 'neum', 'lavad coches', 'tall', 'tall mec', 'est serv', 'autop', 'pkg', 'parkg', 'ee ss', 'tallers']],
   ['ocio', ['htl', 'teatr', 'aptos', 'apto turistico', 'adm lot', 'admon lot', 'lot nac', 'loteria nac', 'apart hotel', 'hostal res']],
+  // Lote 11 (diciembre 2026): formas raras del extracto de compras por internet.
+  ['ocio', ['ea origin', 'ea games', 'ea com', 'electronic arts origin']],
+  ['suscripciones', ['google cloud', 'msft', 'msft store']],
+  ['comer', ['taco', 'taco shop']],
 ];

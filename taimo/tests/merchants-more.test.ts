@@ -172,3 +172,15 @@ describe('lote 10: abreviaturas del extracto', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 11: compras por internet tal como salen en el extracto (diciembre 2026).
+describe('lote 11: compras por internet en el extracto', () => {
+  const cases: [string, string][] = [
+    ['AMZN Mktp ES*2K4L', 'compras'], ['PAYPAL *VINTED', 'compras'], ['KLARNA*ZALANDO', 'compras'], ['TEMU.COM', 'compras'],
+    ['GOOGLE *YouTube', 'suscripciones'], ['APPLE.COM/BILL', 'suscripciones'], ['OPENAI *CHATGPT SUBSCR', 'suscripciones'], ['GOOGLE*CLOUD', 'suscripciones'], ['MSFT *<E0400', 'suscripciones'],
+    ['EA *ORIGIN', 'ocio'], ['STEAMGAMES.COM 4259522985', 'ocio'], ['AIRBNB * HMABC123', 'ocio'],
+    ['SUMUP *BAR PEPE', 'comer'], ['ZETTLE_*CAFE LUNA', 'comer'], ['SQ *TACO SHOP', 'comer'], ['UBER * EATS PENDING', 'comer'],
+    ['BOLT.EU/O/2312', 'transporte'], ['WWW.RENFE.COM', 'transporte'], ['CABIFY*TRIP', 'transporte'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
