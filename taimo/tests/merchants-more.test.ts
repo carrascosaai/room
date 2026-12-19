@@ -215,3 +215,15 @@ describe('lote 14: tipos de local y «train»', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 15 (diciembre 2026): marcas del índice público de OpenStreetMap, revisadas a mano.
+describe('lote 15: marcas de OpenStreetMap', () => {
+  const cases: [string, string][] = [
+    ['Caja Rural de Navarra', 'otros'], ['Laboral Kutxa', 'otros'], ['Le Pain Quotidien', 'comer'], ['Wingstop', 'comer'], ['Buenas Migas', 'comer'],
+    ['Superspar', 'super'], ['Coaliment', 'super'], ['Fastned', 'transporte'], ['Bizkaibizi', 'transporte'], ['Megarama', 'ocio'],
+    ['Silken Hoteles', 'ocio'], ['Hyatt Regency', 'ocio'], ['Hunkemoller', 'compras'], ['Marypaz', 'compras'], ['Equivalenza', 'compras'],
+    ['Maxcolchon', 'casa'], ['BoConcept', 'casa'], ['Mrs Sporty', 'deporte'], ['Quironprevencion', 'salud'],
+    ['Barcelona', 'otros'], ['Calle Vidal', 'otros'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
