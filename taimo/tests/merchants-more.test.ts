@@ -194,3 +194,13 @@ describe('lote 12: huecos y ONG', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 13 (diciembre 2026): «Camper» solo como palabra entera.
+describe('lote 13: huecos y Camper', () => {
+  const cases: [string, string][] = [
+    ['Pollos El Campero', 'comer'], ['Huevos Camperos', 'super'], ['Camper', 'compras'], ['Camper Van Rental', 'transporte'],
+    ['El Tapeo', 'comer'], ['Birreria Roma', 'comer'], ['PdPaola', 'compras'], ['Majorica', 'compras'], ['Motorola', 'compras'],
+    ['BBVA', 'otros'], ['Revolut', 'otros'], ['Cetelem', 'otros'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
