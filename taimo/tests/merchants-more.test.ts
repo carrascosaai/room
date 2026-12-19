@@ -123,3 +123,19 @@ describe('lote 7: marcas, inmobiliarias y productos de la tierra', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 8: nombres en catalán, euskera y gallego (diciembre 2026).
+describe('lote 8: catalán, euskera y gallego', () => {
+  const cases: [string, string][] = [
+    ['Harategia Mikel', 'super'], ['Okindegia Txomin', 'super'], ['Peixeria Rosa', 'super'], ['Queviures Montse', 'super'],
+    ['Sagardotegia Petritegi', 'comer'], ['Kafetegia Zuri', 'comer'], ['Xeaderia Italia', 'comer'],
+    ['Ileapaindegia Ane', 'compras'], ['Liburudenda Elkar', 'compras'], ['Perruqueria Marta', 'compras'], ['Papereria Pons', 'compras'], ['Zapataria Lema', 'compras'],
+    ['Bugaderia Neta', 'casa'], ['Serralleria Puig', 'casa'], ['Ferraxeria Otero', 'casa'],
+    ['Farmazia Etxeberria', 'salud'], ['Botika Zabala', 'salud'],
+    ['Ikastola Txantxiku', 'estudios'], ['Euskaltegia AEK', 'estudios'], ['Colexio Peleteiro', 'estudios'], ['Llar d infants', 'estudios'],
+    ['Kiroldegia Anoeta', 'deporte'], ['Poliesportiu Municipal', 'deporte'], ['Ximnasio Atlantico', 'deporte'],
+    ['Benzinera Petrocat', 'transporte'], ['Aparcament Municipal', 'transporte'], ['Aparcadoiro Praza', 'transporte'], ['Aparkalekua Bilbao', 'transporte'],
+    ['Zinemak Golem', 'ocio'], ['Antzokia Arriaga', 'ocio'], ['Casa de pages Mas Pla', 'ocio'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
