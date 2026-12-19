@@ -139,3 +139,19 @@ describe('lote 8: catalán, euskera y gallego', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 9: tipos de tienda que caían en «Otros» (diciembre 2026).
+describe('lote 9: tipos de tienda y servicio', () => {
+  const cases: [string, string][] = [
+    ['Abaceria Paco', 'super'], ['Hueveria La Granja', 'super'], ['Salazones Garcia', 'super'],
+    ['Asadero Los Pollos', 'comer'], ['Bodegon Andaluz', 'comer'], ['Espeteria El Moreno', 'comer'], ['Bar de copas Luna', 'comer'],
+    ['Sastreria Lopez', 'compras'], ['Copia de llaves Express', 'compras'], ['Reparacion de calzado Juan', 'compras'],
+    ['Mamparas Lux', 'casa'], ['Alquiler de maquinaria Sur', 'casa'], ['Pladur y reformas', 'casa'],
+    ['Podologa Ana Ruiz', 'salud'], ['Protesico dental Gil', 'salud'], ['Centro de mayores San Jose', 'salud'],
+    ['Clases de piano Clara', 'estudios'], ['Academia de dibujo Arte', 'estudios'], ['Socorrismo curso', 'estudios'],
+    ['Alquiler de pista padel', 'deporte'], ['Myprotein', 'deporte'], ['Futbol sala Los Leones', 'deporte'], ['Club de ajedrez', 'deporte'],
+    ['Alquiler de furgonetas Sur', 'transporte'], ['Autocaravanas Ruiz', 'transporte'], ['Carroceria Hermanos', 'transporte'], ['Billete de tren', 'transporte'],
+    ['Videoclub Star', 'ocio'], ['Castillos hinchables Pepe', 'ocio'], ['Feria de abril caseta', 'ocio'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
