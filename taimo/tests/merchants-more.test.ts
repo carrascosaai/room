@@ -69,3 +69,19 @@ describe('lote 3 de comercios de España', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 4 de comercios de España (diciembre 2026).
+describe('lote 4 de comercios de España', () => {
+  const cases: [string, string][] = [
+    ['Froiz', 'super'], ['Supermercados Lupa', 'super'], ['Mercado Central de Valencia', 'super'], ['Lavinia', 'super'],
+    ['Casa Montana', 'comer'], ['Honest Greens', 'comer'], ['Grosso Napoletano', 'comer'], ['Horchateria Santa Catalina', 'comer'], ['Dunkin Donuts', 'comer'],
+    ['EESS REPSOL 1234', 'transporte'], ['Ballenoil', 'transporte'], ['Parking Saba Atocha', 'transporte'], ['Metrovalencia', 'transporte'], ['Binter Canarias', 'transporte'], ['Norauto', 'transporte'],
+    ['Curenergia', 'casa'], ['Emasesa', 'casa'], ['Comunidad de propietarios', 'casa'], ['Idealista', 'casa'], ['Verisure', 'casa'], ['Lavanderia autoservicio', 'casa'],
+    ['Quironsalud', 'salud'], ['Clinica dental Sonrisa', 'salud'], ['Multiopticas', 'salud'], ['Fisioterapia Lopez', 'salud'], ['Laboratorios Echevarne', 'salud'],
+    ['Universidad de Sevilla', 'estudios'], ['IES Ramon y Cajal', 'estudios'], ['Autoescola Pujol', 'estudios'], ['Kumon', 'estudios'], ['Escuela infantil Los Pitufos', 'estudios'],
+    ['Druni', 'compras'], ['Barberia Paco', 'compras'], ['Jugueteria Poly', 'compras'], ['Estanco n 5', 'compras'], ['Dona Manolita', 'ocio'], ['Administracion de loterias 7', 'ocio'],
+    ['Teatro Real', 'ocio'], ['Museo del Prado', 'ocio'], ['Parador de Cuenca', 'ocio'], ['PortAventura', 'ocio'], ['Ticketmaster', 'ocio'], ['Steam games', 'ocio'],
+    ['Basic Fit', 'deporte'], ['Playtomic', 'deporte'], ['Baqueira Beret', 'deporte'], ['Club Nautico', 'deporte'], ['Rockthesport', 'deporte'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
