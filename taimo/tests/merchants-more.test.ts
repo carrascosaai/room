@@ -85,3 +85,15 @@ describe('lote 4 de comercios de España', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 5 de comercios (diciembre 2026).
+describe('lote 5 de comercios de España', () => {
+  const cases: [string, string][] = [
+    ['Mitele Plus', 'suscripciones'], ['NordVPN', 'suscripciones'], ['Strava', 'suscripciones'], ['Tinder Gold', 'suscripciones'], ['Discord Nitro', 'suscripciones'], ['HelloFresh', 'suscripciones'], ['GeForce Now', 'suscripciones'],
+    ['Rodilla', 'comer'], ['Taco Bell', 'comer'], ['Llaollao', 'comer'], ['Pulperia A Garnacha', 'comer'], ['Guachinche Juan', 'comer'], ['Trattoria Roma', 'comer'],
+    ['Fruteria Manoli', 'super'], ['Carniceria Hermanos Garcia', 'super'], ['Tienda latina', 'super'],
+    ['Pronovias', 'compras'], ['Casa de Diego', 'compras'], ['Norma Comics', 'compras'], ['Sunglass Hut', 'compras'],
+    ['Placas solares', 'casa'], ['Ascensores Orona', 'casa'], ['Cerrajero 24 horas', 'casa'], ['Colegio Mayor', 'estudios'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
