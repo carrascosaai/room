@@ -184,3 +184,13 @@ describe('lote 11: compras por internet en el extracto', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 12: huecos con nombres normales; las ONG van a «Otros» (diciembre 2026).
+describe('lote 12: huecos y ONG', () => {
+  const cases: [string, string][] = [
+    ['Panificadora San Juan', 'comer'], ['Gastrotaberna', 'comer'], ['Hosteleria Andaluza SL', 'comer'],
+    ['Vinos y cavas', 'super'], ['Automocion Sur', 'transporte'], ['Imprenta Graficas Sur', 'compras'], ['CTT Express', 'compras'], ['Correduria de seguros', 'casa'],
+    ['Medicos Sin Fronteras', 'otros'], ['Cruz Roja', 'otros'], ['Caritas', 'otros'], ['Parroquia San Juan', 'otros'], ['Donativo', 'otros'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});

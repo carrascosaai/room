@@ -116,4 +116,11 @@ export const CHAINS_ES: [CategoryId, string[]][] = [
   ['ocio', ['ea origin', 'ea games', 'ea com', 'electronic arts origin']],
   ['suscripciones', ['google cloud', 'msft', 'msft store']],
   ['comer', ['taco', 'taco shop']],
+  // Lote 12 (diciembre 2026): huecos encontrados probando nombres de comercio normales; las ONG van a «Otros» (no son médicos ni tiendas).
+  ['comer', ['panificadora', 'panificadoras', 'gastrotaberna', 'gastro taberna', 'hosteleria', 'hostelera', 'grupo hostelero', 'restauracion moderna', 'restauracion colectiva']],
+  ['super', ['vinos y cavas', 'cavas y vinos', 'cavas', 'vinos y licores de', 'distribuidora de bebidas', 'bebidas y licores']],
+  ['transporte', ['automocion', 'automoviles', 'automoviles de', 'concesionario automoviles', 'motor y automocion']],
+  ['compras', ['artes graficas', 'graficas', 'graficas de', 'ctt express', 'ctt', 'correos express envio', 'envialia', 'tipsa', 'zeleris', 'paack', 'celeritas', 'tourline express', 'genei', 'packlink', 'sendcloud', 'mondial relay', 'inpost', 'punto pack']],
+  ['casa', ['correduria de seguros', 'correduria', 'corredores de seguros', 'agencia de seguros', 'mediador de seguros', 'seguros de', 'seguros la', 'seguros el']],
+  ['otros', ['medicos sin fronteras', 'medicos del mundo', 'farmaceuticos sin fronteras', 'payasos sin fronteras', 'ingenieros sin fronteras', 'veterinarios sin fronteras', 'educacion sin fronteras', 'cruz roja', 'caritas', 'unicef', 'acnur', 'save the children', 'greenpeace', 'intermon oxfam', 'oxfam', 'ayuda en accion', 'manos unidas', 'aldeas infantiles', 'plan internacional', 'amnistia internacional', 'wwf', 'proactiva open arms', 'open arms', 'banco de alimentos', 'fundacion vicente ferrer', 'entreculturas', 'accion contra el hambre', 'aecc', 'asociacion espanola contra el cancer', 'fundacion josep carreras', 'donacion', 'donativo', 'donativos', 'limosna', 'cuota de socio ong', 'parroquia', 'parroquia de', 'diezmo', 'ofrenda']],
 ];
