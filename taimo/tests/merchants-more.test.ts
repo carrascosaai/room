@@ -204,3 +204,14 @@ describe('lote 13: huecos y Camper', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 14 (diciembre 2026): tipos de local que faltaban; «train» solo como palabra entera.
+describe('lote 14: tipos de local y «train»', () => {
+  const cases: [string, string][] = [
+    ['La Trainera', 'comer'], ['Teteria Marroqui', 'comer'], ['Izakaya Tokio', 'comer'], ['Bar de Pintxos', 'comer'],
+    ['Amazon Fresh', 'super'], ['Ecomarket', 'super'], ['PC Componentes', 'compras'], ['Drugstore', 'compras'], ['New Yorker', 'compras'],
+    ['Todo para el hogar', 'casa'], ['Wallbox', 'transporte'], ['Patinetes Electricos', 'transporte'], ['Hotel Riu', 'ocio'],
+    ['Muay Thai Club', 'deporte'], ['AMPA Colegio', 'estudios'], ['Protesis Dental', 'salud'], ['Halal Kebab', 'comer'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});

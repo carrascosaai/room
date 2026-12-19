@@ -45,7 +45,7 @@ let normalized: [CategoryId, string[]][] | null = null;
  * cosa («superior», «esquina», «rentacar», «Mastercard», «cocinas», «caseras»,
  * «dinero», «billar», «próximo», «lavadoras», «Generalitat», «L'Hospitalet», «Pollos El Campero»).
  */
-const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'caser', 'diner', 'billa', 'proxim', 'unide', 'lavado', 'generali', 'hospital', 'apple', 'camper']);
+const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'caser', 'diner', 'billa', 'proxim', 'unide', 'lavado', 'generali', 'hospital', 'apple', 'camper', 'train']);
 const normalizedRules = () => (normalized ??= [...CHAINS_ES, ...RULES].map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
 
 /**
