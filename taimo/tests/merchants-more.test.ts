@@ -110,3 +110,16 @@ describe('lote 6: comercios de viaje', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 7 (diciembre 2026).
+describe('lote 7: marcas, inmobiliarias y productos de la tierra', () => {
+  const cases: [string, string][] = [
+    ['Toyota Madrid Taller', 'transporte'], ['Peugeot Concesionario', 'transporte'], ['Neumaticos Andres', 'transporte'], ['OcasionPlus', 'transporte'], ['Curso de recuperacion de puntos', 'transporte'],
+    ['Pikolinos', 'compras'], ['Freshly Cosmetics', 'compras'], ['Lladro', 'compras'], ['Nespresso Boutique', 'compras'], ['Le Creuset', 'compras'],
+    ['New Balance', 'deporte'], ['Hoka', 'deporte'],
+    ['Century 21', 'casa'], ['Engel Volkers', 'casa'], ['Habitissimo', 'casa'], ['Vaillant', 'casa'], ['Karcher', 'casa'],
+    ['Enrique Tomas', 'super'], ['Cinco Jotas', 'super'], ['Mantecados de Estepa', 'super'], ['Cestas de Navidad', 'super'],
+    ['Viena Capellanes', 'comer'], ['Bunoleria', 'comer'], ['Salon de celebraciones', 'comer'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
