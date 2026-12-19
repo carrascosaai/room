@@ -155,3 +155,20 @@ describe('lote 9: tipos de tienda y servicio', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 10: abreviaturas del extracto del banco (diciembre 2026).
+describe('lote 10: abreviaturas del extracto', () => {
+  const cases: [string, string][] = [
+    ['CHARCUT. ANA', 'super'], ['FRUTER. ANA', 'super'], ['MERC. MUNICIPAL', 'super'],
+    ['RTE. EL PUERTO', 'comer'], ['HELAD. ITALIA', 'comer'], ['TABERN. PACO', 'comer'], ['CONFIT. LA', 'comer'],
+    ['FARM. LDA GARCIA', 'salud'], ['FCIA. LOPEZ', 'salud'], ['OPT. VISION', 'salud'], ['HOSP. SAN JUAN', 'salud'], ['CLIN. VET. GATO', 'salud'],
+    ['JOYER. SUR', 'compras'], ['ZAPAT. LOPEZ', 'compras'], ['FLORIST. ROSA', 'compras'], ['KIOSC. ANA', 'compras'], ['ESTET. BELLA', 'compras'],
+    ['DROGUER. SUR', 'casa'], ['TINTOR. ANA', 'casa'], ['MUEBL. PEPE', 'casa'], ['LAVANDER. SUR', 'casa'],
+    ['ACAD. INGLES', 'estudios'], ['COLEG. SANTA ANA', 'estudios'], ['PAPELER. ANA', 'estudios'], ['LIBR. CERVANTES', 'estudios'], ['ESC. INFANTIL', 'estudios'],
+    ['GIMN. SUR', 'deporte'], ['POLID. MUNICIPAL', 'deporte'], ['PISC. MUNICIPAL', 'deporte'],
+    ['GASOL. SUR', 'transporte'], ['APARC. CENTRO', 'transporte'], ['NEUM. SUR', 'transporte'], ['TALL. RUIZ', 'transporte'], ['AUTOESC. PEPE', 'transporte'],
+    ['HTL. PLAZA', 'ocio'], ['TEATR. REAL', 'ocio'], ['ADM. LOT. 12', 'ocio'], ['APTOS. MAR', 'ocio'],
+    ['INFORMACION Y TURISMO', 'otros'], ['La Fontana', 'otros'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
