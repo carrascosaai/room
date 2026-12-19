@@ -227,3 +227,14 @@ describe('lote 15: marcas de OpenStreetMap', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 16 (diciembre 2026): transporte de cada ciudad, salud pública y mutuas, aguas.
+describe('lote 16: transporte urbano, salud pública y aguas', () => {
+  const cases: [string, string][] = [
+    ['Bizkaibus', 'transporte'], ['Euskotren Trena', 'transporte'], ['Villavesas', 'transporte'], ['Metro de Tenerife', 'transporte'], ['Renfe Avant', 'transporte'],
+    ['Servicio Madrileno de Salud', 'salud'], ['Korian', 'salud'], ['Activa Mutua', 'salud'], ['Taigua', 'casa'], ['Emivasa', 'casa'],
+    ['Little Caesars', 'comer'], ['Western Union', 'otros'], ['Club Med', 'ocio'], ['Ted Baker', 'compras'], ['Petit Casino', 'super'],
+    ['La Plana', 'otros'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});
