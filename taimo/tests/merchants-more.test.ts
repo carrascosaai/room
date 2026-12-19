@@ -97,3 +97,16 @@ describe('lote 5 de comercios de España', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 6: de viaje fuera de España (diciembre 2026).
+describe('lote 6: comercios de viaje', () => {
+  const cases: [string, string][] = [
+    ['TESCO EXPRESS LONDON', 'super'], ['Pingo Doce Lisboa', 'super'], ['Albert Heijn', 'super'], ['Carrefour Market FR', 'super'],
+    ['Pret A Manger', 'comer'], ['Pasteis de Belem', 'comer'], ['Nandos', 'comer'], ['Vapiano', 'comer'],
+    ['SNCF Connect', 'transporte'], ['Transport for London', 'transporte'], ['Deutsche Bahn', 'transporte'], ['Eurowings', 'transporte'], ['Via Verde', 'transporte'],
+    ['Musee du Louvre', 'ocio'], ['Disneyland Paris', 'ocio'], ['Premier Inn', 'ocio'], ['Hostelworld', 'ocio'], ['Oceanario de Lisboa', 'ocio'],
+    ['Galeries Lafayette', 'compras'], ['Harrods', 'compras'], ['McArthurGlen', 'compras'],
+    ['Pharmacie de la Gare', 'salud'], ['Doctolib', 'salud'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});

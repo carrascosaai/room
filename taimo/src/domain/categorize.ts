@@ -49,6 +49,36 @@ const WHOLE_WORD = new Set(['super', 'esqui', 'renta', 'master', 'cocina', 'case
 const normalizedRules = () => (normalized ??= [...CHAINS_ES, ...RULES].map(([cat, words]) => [cat, words.map(normalizeMerchant).filter(Boolean)]));
 
 /**
+ * Índice de las palabras clave para no recorrer las ~8000 en cada comercio:
+ * por la primera palabra de la clave (coincidencia entera) y, para las de una
+ * sola palabra de 5 letras o más, por sus 5 primeras letras (coincidencia al
+ * principio de una palabra). Da exactamente el mismo resultado que mirarlas todas.
+ */
+type Entry = { cat: CategoryId; k: string; order: number; prefixOk: boolean };
+let index: { exact: Map<string, Entry[]>; pre5: Map<string, Entry[]> } | null = null;
+function ruleIndex() {
+  if (index) return index;
+  const exact = new Map<string, Entry[]>();
+  const pre5 = new Map<string, Entry[]>();
+  const add = (m: Map<string, Entry[]>, key: string, e: Entry) => {
+    const list = m.get(key);
+    if (list) list.push(e);
+    else m.set(key, [e]);
+  };
+  let order = 0;
+  for (const [cat, keywords] of normalizedRules()) {
+    for (const k of keywords) {
+      const e: Entry = { cat, k, order: order++, prefixOk: k.length > 4 && !WHOLE_WORD.has(k) };
+      const sp = k.indexOf(' ');
+      if (sp < 0 && e.prefixOk) add(pre5, k.slice(0, 5), e);
+      else add(exact, sp < 0 ? k : k.slice(0, sp), e);
+    }
+  }
+  return (index = { exact, pre5 });
+}
+
+
+/**
  * Devuelve la categoría más probable para un comercio. Primero mira lo que el
  * usuario ya corrigió antes (`learned`), después las reglas por palabra clave.
  */
@@ -80,15 +110,26 @@ export function categorize(
   const shop = key.replace(/^(?:apple|google|samsung) pay\s+(?=\S)/, '');
   const padded = ` ${shop} `;
   const starts = ` ${shop}`;
-  let best: { cat: CategoryId; pos: number; len: number } | null = null;
-  for (const [cat, keywords] of normalizedRules()) {
-    for (const k of keywords) {
-      let pos = padded.indexOf(` ${k} `);
-      if (pos < 0 && k.length > 4 && !WHOLE_WORD.has(k)) pos = starts.indexOf(` ${k}`);
-      if (pos < 0) continue;
-      if (!best || pos < best.pos || (pos === best.pos && k.length > best.len)) best = { cat, pos, len: k.length };
+  // Para cada clave: dónde sale entera por primera vez y dónde empieza una palabra.
+  const { exact, pre5 } = ruleIndex();
+  const seen = new Map<Entry, { whole: number; start: number }>();
+  let off = 0;
+  for (const w of shop.split(' ')) {
+    const cands = [...(exact.get(w) ?? []), ...(w.length >= 5 ? pre5.get(w.slice(0, 5)) ?? [] : [])];
+    for (const e of cands) {
+      let s = seen.get(e);
+      if (!s) seen.set(e, (s = { whole: -1, start: -1 }));
+      if (s.whole < 0 && padded.startsWith(` ${e.k} `, off)) s.whole = off;
+      if (s.start < 0 && e.prefixOk && starts.startsWith(` ${e.k}`, off)) s.start = off;
     }
+    off += w.length + 1;
   }
-  if (best) return best.cat;
+  let best: { e: Entry; pos: number } | null = null;
+  for (const [e, s] of seen) {
+    const pos = s.whole >= 0 ? s.whole : s.start;
+    if (pos < 0) continue;
+    if (!best || pos < best.pos || (pos === best.pos && (e.k.length > best.e.k.length || (e.k.length === best.e.k.length && e.order < best.e.order)))) best = { e, pos };
+  }
+  if (best) return best.e.cat;
   return 'otros';
 }
