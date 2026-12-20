@@ -71,7 +71,7 @@
 | `java scripts/CheckRules.java` | 16 reglas correctas |
 | Recorrido de 49 pantallas (web) | 0 errores |
 | `expo prebuild` Android | Correcto; manifiesto revisado |
-| CI de Android (compilación + emulador) | [RESULTADO DEL ÚLTIMO COMMIT] |
+| CI de Android (compilación + reglas en Java + permisos + emulador) | **Verde** en c171699. Antes falló una vez por un error mío (los textos de permisos de iPhone se copiaban a Android y la comprobación «lint» de Google lo rechazaba); corregido. |
 | Compilación de iOS | **No ejecutada** |
 | Móviles reales | No ejecutadas en esta sesión |
 
