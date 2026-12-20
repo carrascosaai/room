@@ -6,7 +6,7 @@ import { category } from '@/domain/categories';
 import type { CategoryId } from '@/domain/types';
 import { useStore } from '@/store/store';
 
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { applyFontScale, colors, font, fs, radius, scheme, space } from './theme';
 
 /**
@@ -99,6 +99,13 @@ export function Button({
 }
 
 /** Botón grande y claro para las acciones principales (Inicio). */
+// Los emojis de los botones grandes se ven como iconos de línea, como en el resto de la app.
+// (Los que no están aquí, como el emoji de un grupo, se dejan tal cual.)
+const BUTTON_ICONS: Record<string, IconName> = {
+  '✅': 'check', '✓': 'check', '✋': 'x', '🅿️': 'car', '🏧': 'card', '🏷️': 'folder', '💬': 'message',
+  '💳': 'card', '💶': 'cash', '📤': 'share', '🤔': 'search', '🚫': 'x', '📷': 'camera',
+};
+
 export function BigButton({ label, emoji, onPress, variant = 'primary' }: { label: string; emoji?: string; onPress: () => void; variant?: 'primary' | 'secondary' }) {
   const primary = variant === 'primary';
   const fs = useFontScale();
@@ -121,7 +128,11 @@ export function BigButton({ label, emoji, onPress, variant = 'primary' }: { labe
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      {emoji ? <Text style={{ fontSize: fs(primary ? 26 : 22), color: primary ? colors.onPrimary : colors.text, fontWeight: '700' }}>{emoji}</Text> : null}
+      {emoji && BUTTON_ICONS[emoji] ? (
+        <Icon name={BUTTON_ICONS[emoji]} size={fs(20)} color={primary ? colors.onPrimary : colors.text} stroke={2.2} />
+      ) : emoji ? (
+        <Text style={{ fontSize: fs(primary ? 26 : 22), color: primary ? colors.onPrimary : colors.text, fontWeight: '700' }}>{emoji}</Text>
+      ) : null}
       <Text style={{ flexShrink: 1, textAlign: 'center', fontSize: fs(17), fontWeight: '600', color: primary ? colors.onPrimary : colors.text }}>{label}</Text>
     </Pressable>
   );
