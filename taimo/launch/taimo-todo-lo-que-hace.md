@@ -1,6 +1,6 @@
 # Taimo: todo lo que hace, en qué móviles funciona y qué falta para lanzarla
 
-*Documento de evaluación. Fecha: 20 de diciembre de 2026.*
+*Documento de evaluación. Fecha: 20 de diciembre de 2026 (2.ª versión, después de una auditoría completa de lanzamiento).*
 
 ---
 
@@ -15,6 +15,7 @@ Eres un evaluador externo. Te paso la descripción completa y honesta de una app
 5. **Compara con la competencia** (Fintonic, Splitwise, Tricount, Wallet de BudgetBakers, Monefy, Spendee, YNAB, Emma…). ¿Por qué alguien la descargaría en vez de esas?
 6. **Propón un orden de trabajo** para las próximas 4–8 semanas, para un equipo de 2 personas que no son programadores y que trabajan con una IA que programa.
 7. Si algo de este documento te parece poco claro o contradictorio, dilo.
+8. Ya se ha hecho una auditoría de lanzamiento (sección 6 bis). Di si la clasificación final («lista para beta en Android, no para tiendas») te parece correcta y qué se ha pasado por alto.
 
 Contesta en español.
 
@@ -94,6 +95,11 @@ Una app **gratis** de finanzas personales que **apunta sola cada pago que haces,
 ### 3.1 Cómo funciona la detección en Android
 
 Taimo tiene una lista de **101 apps de banco y cartera de todo el mundo**. Cuando una de ellas muestra un aviso, Taimo lo lee y decide si es **un pago que ya has hecho**. Si no está seguro, no lo apunta.
+
+**Importante: qué está probado de verdad y qué no**
+- **Con avisos reales sacados de un móvil**: BBVA, Revolut y Santander.
+- **Con textos de ejemplo** escritos a partir de los formatos conocidos, no de un móvil: el resto de bancos de esta lista.
+- Que un banco esté en la lista **no garantiza** que funcione; hay que confirmarlo con probadores en la beta. La app ya no promete «cualquier banco».
 
 **España**
 - BBVA, Santander, CaixaBank, imagin, ING, Openbank, Sabadell, Bankinter, Kutxabank, Unicaja, ABANCA, EVO.
@@ -271,7 +277,7 @@ El resto está en «Ajustes» y «Más opciones».
 2. Enseña un **QR**.
 3. Los amigos lo abren **en el navegador, sin instalar nada**, tocan lo que han tomado y ven su parte.
 4. Pagan con **Bizum** (en dos toques: número + importe), **IBAN**, **PayPal** o **Revolut**, o marcan **«pagado en efectivo»**.
-5. Mandan un aviso por WhatsApp. Al abrirlo, Taimo apunta quién ha pagado, y en el presupuesto de quien pagó **solo cuenta lo suyo**.
+5. Mandan un aviso por WhatsApp. Al abrirlo, Taimo apunta lo que esa persona **dice** que ha pagado («Laura dice que te ha pagado 12 €. Compruébalo en tu banco»), porque Taimo no puede comprobar un Bizum ni una transferencia. En el presupuesto de quien pagó **solo cuenta lo suyo**.
 6. Hay **recordatorio** para los que faltan.
 
 Todo viaja dentro del QR y de los enlaces: **no hace falta servidor ni cuenta**.
@@ -331,14 +337,15 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
 ### 4.12 Datos: copias, importar y exportar
 
 - **Copia de seguridad en un archivo**: todo, menos los datos de la cuenta de inicio de sesión.
-- **Copia en la nube** (Supabase), sin la cuenta ni los ingresos. Depende del servidor, que aún no existe.
+- **Copia en la nube** (Supabase). No lleva la cuenta ni el dinero que entra: ni lo que ganas, ni la nómina, ni los Bizum o transferencias recibidos, ni el saldo de las cuentas. Al restaurarla, esos datos se quedan los del móvil. Depende del servidor, que aún no existe.
 - **Exportar a CSV**, con «;» para Excel en España.
 - **Importar extractos del banco** de cualquier país: CSV en cualquier idioma, OFX/QFX, QIF, CAMT.053 (SEPA) y MT940. Solo se importan los gastos.
 - **Protección de datos guardados**:
   - Se guardan en trozos si son grandes.
   - Si no se pueden leer, no se pisan.
   - Al cargar se limpian los gastos rotos.
-- **Borrar la cuenta**: preparado en el servidor.
+- **Borrar la cuenta**: preparado en el servidor (borra la copia y el usuario; los grupos compartidos no, porque son de todos los miembros).
+- **Borrar todos mis datos** del móvil: borra también los pagos que la parte de Android aún no había pasado a la app, los avisos guardados del modo comprobación y la sesión iniciada.
 
 ### 4.13 Otros
 
@@ -361,13 +368,18 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
 ## 5. Privacidad (cómo se tratan los datos)
 
 **Lo que se queda en el móvil**
-- Los gastos personales, las cuentas y los ingresos.
+- Los gastos personales (salvo que actives la copia en la nube).
+- Lo que ganas, la nómina, los Bizum recibidos y los saldos: **nunca salen**, tampoco en la copia en la nube.
+- El texto de los avisos del banco.
 
 **Lo que sale del móvil, y solo si el usuario lo usa**
 1. Los **gastos de un grupo** compartido, para sincronizarlos con los demás miembros.
-2. La **copia en la nube**, sin cuenta ni ingresos.
+2. La **copia en la nube**, sin cuenta, sin dinero que entra y sin saldos.
 3. Las **estadísticas anónimas** de la beta, con permiso.
 4. La descarga de **tipos de cambio**, que no lleva datos del usuario.
+5. La **copia automática de Android** en Google Drive, si el usuario la tiene activada en su móvil (la hace Android, no Taimo; está pendiente decidir si se desactiva).
+
+Por eso la app ya **no** dice «nada sale del móvil», sino que el texto de los avisos no sale del móvil.
 
 **Lo que nunca hace**
 - Pedir las claves del banco.
@@ -396,17 +408,66 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
 - Las reglas de detección están en un archivo común (JSON) que usan a la vez la parte Android (Kotlin) y la parte común (TypeScript).
 
 **Pruebas**
-- Unas **2 380 pruebas automáticas** (Vitest). Cubren la detección de avisos reales de bancos españoles (BBVA, Revolut, Santander…), anuncios, devoluciones, nómina, cajero, recargas, estafas, comercios y repartos.
+- **2 383 pruebas automáticas** (Vitest). Cubren la detección de avisos reales de bancos españoles (BBVA, Revolut, Santander…), anuncios, devoluciones, nómina, cajero, recargas, estafas, comercios y repartos.
 - Comprobación de tipos (TypeScript) sin errores.
 
-**Compilación continua (GitHub Actions)**
-- Cada cambio compila el APK de Android.
+**Compilación continua (GitHub Actions)**, en verde en el último cambio
+- Cada cambio pasa las pruebas y compila el APK de Android.
+- Comprueba que todas las reglas de detección funcionan también con las expresiones de Java que usa Android.
+- Comprueba que el APK no pide el permiso «mostrar sobre otras apps» (se ha quitado porque no se usaba).
 - Lo instala en un **emulador Android 14** y comprueba que la captura funciona de principio a fin.
+- La compilación de **iPhone no se ha hecho nunca**: necesita la cuenta de Apple.
 
 **Otros**
 - **Actualizaciones sin pasar por la tienda** (Expo EAS Update), preparadas para la rama de pruebas.
 - **Servidor**: Supabase. Seis migraciones escritas (grupos, copias, pagos, seguridad, borrar cuenta), probadas en local, **sin aplicar** porque el proyecto aún no está creado.
 - **Inicio de sesión**: Apple y Google, preparado; depende de Supabase.
+
+---
+
+## 6 bis. Auditoría de lanzamiento (20-12-2026)
+
+Se ha revisado todo el código pensando en publicar: seguridad, privacidad, servidor, captura, pantallas, permisos, dependencias y textos legales. Los resultados están en `launch/LAUNCH_AUDIT.md`, `RELEASE_CHECKLIST.md`, `TEST_PLAN.md`, `PRIVACY_REVIEW.md`, `STORE_LISTING.md`, `KNOWN_LIMITATIONS.md` e `INFORME_FINAL.md`.
+
+### Fallos encontrados y corregidos
+
+| Gravedad | Fallo | Arreglo |
+|---|---|---|
+| Grave (privacidad) | La copia en la nube prometía no llevar los ingresos, pero subía la nómina, los Bizum recibidos y los saldos. | Ya no los sube. Tres pruebas nuevas. |
+| Importante | «Borrar todos mis datos» dejaba pagos pendientes en Android (podían reaparecer) y la sesión iniciada. | Ahora lo borra todo. |
+| Importante | «Paga tu parte» decía «X ha pagado» sin poder comprobarlo. | Ahora dice «X dice que te ha pagado… Compruébalo en tu banco», en 20 idiomas. |
+| Importante | La bienvenida y la pantalla del permiso prometían «cualquier banco, de cualquier país» y «nada sale del móvil». | Ahora: «si tu banco te avisa», «más de 100 bancos y carteras», «el texto de los avisos no sale de tu móvil». También en las fichas de la tienda. |
+| Menor | El APK pedía «mostrar sobre otras apps» sin usarlo. | Quitado. |
+| Menor | Los permisos de iPhone (cámara, fotos, Face ID) solo estaban en inglés. | Añadidos en español. |
+| Menor | La compatibilidad de las reglas con Android solo se comprobaba a mano. | Ahora se comprueba en cada compilación. |
+
+### Comprobado y correcto
+
+- **No hay claves ni contraseñas** en el código.
+- **Servidor**: las tablas de los grupos están cerradas; solo se accede con el código del grupo (16 caracteres al azar, imposible de adivinar). La copia en la nube solo la puede leer su dueño. Falta probarlo en un servidor real.
+- **Sin servidor configurado**, la app **esconde** los grupos compartidos, el inicio de sesión y la copia en la nube: no hay botones que lleven a algo que no funciona.
+- **Las 49 pantallas** se abren sin errores, con datos y vacías.
+- **Accesibilidad en el código**: no se ha encontrado ningún botón de solo icono sin nombre para el lector de pantalla (falta probar con TalkBack y VoiceOver).
+
+### Pendiente técnico que salió en la auditoría
+
+- **Antes de la primera versión de tienda**: cambiar cómo se marcan las actualizaciones por internet (`runtimeVersion` a `fingerprint`). Así una actualización nunca llega a una versión con una parte nativa distinta. No se ha cambiado aún para no romper las pruebas en iPhone con Expo Go.
+- **Decidir** si se mantiene la copia automática de Android en Google Drive (`allowBackup`).
+- **Avisos de seguridad de algunas librerías** (`npm audit`): casi todos de herramientas de compilación, que no van dentro de la app. Uno afecta a la lectura de enlaces (un enlace preparado a propósito podría colgar la app); se arregla al pasar al siguiente SDK de Expo. Se intentó una actualización automática y rompía la instalación; se deshizo.
+- **Datos del móvil sin cifrado propio**: dependen del cifrado del sistema (lo normal en estas apps).
+- **Grupos sin dueño**: cualquiera con el código puede cambiar el grupo (como en Tricount), y no hay plazo de borrado de grupos inactivos.
+
+### Para el abogado
+
+- Lectura de notificaciones: base legal y si hace falta una evaluación de impacto.
+- Estadísticas anónimas en las páginas web de invitados, sin pedir permiso (no se guarda nada en su navegador).
+- Edad mínima.
+- Contratos con Supabase, PostHog, Vercel y Expo.
+- Plazos de conservación de los datos.
+
+### Clasificación tras la auditoría
+
+**LISTA PARA BETA, solo en Android.** No está lista para publicar en las tiendas. La beta de iPhone necesita la cuenta de Apple.
 
 ---
 
@@ -432,6 +493,9 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
    - Textos (borradores en `launch/store-listing-es.md` y `-en.md`).
    - Capturas de pantalla, icono, vídeo corto.
 8. **Correo de soporte** y una página web sencilla con la política de privacidad.
+9. **Pruebas en móviles reales** con el plan de `launch/TEST_PLAN.md`: al menos 4 marcas de Android (Samsung, Xiaomi, Pixel o Motorola, Oppo) y 6 bancos, y al menos un iPhone por TestFlight.
+10. **Cambiar `runtimeVersion`** antes de la primera versión de tienda (ver 6 bis).
+11. **Revisión de un abogado** de los puntos de 6 bis.
 
 ### 7.2 Muy recomendable
 
@@ -460,8 +524,10 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
 7. **Asistente limitado** a preguntas típicas; no es un chat de IA.
 8. **Muchas funciones**: puede abrumar. La app intenta esconder lo avanzado en «Más opciones», pero conviene valorar qué enseñar en la primera versión.
 9. **Traducciones**: los 20 idiomas están, pero muchos son traducción automática y no los ha revisado un nativo. En algunos idiomas se dice «categoría» donde en español se dice «carpeta».
-10. **Pruebas en móviles reales**: pocas hasta ahora (un Samsung y un iPhone con iOS 27). El resto son pruebas automáticas y en emulador.
-11. **Equipo**: dos personas no programadoras; el mantenimiento depende de trabajar con una IA.
+10. **Pruebas en móviles reales**: pocas hasta ahora (un Samsung y un iPhone con iOS 27). El resto son pruebas automáticas y en emulador. Solo tres bancos (BBVA, Revolut, Santander) se han probado con avisos reales.
+11. **«Paga tu parte» no comprueba pagos**: apunta lo que cada amigo dice haber pagado.
+12. **Nada del iPhone se ha probado con la app instalada de verdad** (Atajos, Siri, widget, Face ID, lectura de tickets): falta TestFlight.
+13. **Equipo**: dos personas no programadoras; el mantenimiento depende de trabajar con una IA.
 
 ---
 
@@ -473,3 +539,5 @@ Ventaja actual de Taimo: Bizum + sin instalar + en cualquier bar.
 - ¿Qué riesgo real ves de que Google rechace el permiso de leer notificaciones, y cómo lo presentarías?
 - ¿Qué modelo de negocio recomendarías sin traicionar el «gratis y sin dar las claves del banco»?
 - ¿Qué mediciones son imprescindibles en la beta para decidir si seguir?
+- ¿Desactivarías la copia automática de Android en Google Drive en una app de finanzas?
+- ¿Lanzarías la primera versión sin servidor (sin grupos compartidos entre móviles) para salir antes, o esperarías a tenerlo?
