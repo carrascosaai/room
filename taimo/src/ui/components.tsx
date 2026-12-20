@@ -225,15 +225,16 @@ export function CategoryBadge({ id, size = 40 }: { id: CategoryId; size?: number
   );
 }
 
-export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+export function Chip({ label, selected, onPress, icon, iconColor }: { label: string; selected?: boolean; onPress: () => void; icon?: IconName; iconColor?: string }) {
   const fs = useFontScale();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      style={[st().chip, selected && { backgroundColor: colors.text, borderColor: colors.text }]}
+      style={[st().chip, icon && { flexDirection: 'row', alignItems: 'center', gap: 6 }, selected && { backgroundColor: colors.text, borderColor: colors.text }]}
     >
+      {icon ? <Icon name={icon} size={fs(16)} color={selected ? colors.bg : iconColor ?? colors.text} /> : null}
       <Text style={{ color: selected ? colors.bg : colors.text, fontSize: fs(15), fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );

@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { monthKey } from '@/domain/budget';
-import { category } from '@/domain/categories';
 import { smallHabits } from '@/domain/habits';
 import { detectSubscriptions, nextCharge } from '@/domain/insights';
 import { changePct, changeText, periodStats, shiftAnchor, type Bucket, type Period, type Range } from '@/domain/stats';
@@ -266,7 +265,7 @@ export default function Stats() {
           {stats.byCategory.map((c) => (
             <View key={c.category} style={{ gap: space.xs }}>
               <Row>
-                <Text style={{ fontSize: 18 }}>{category(c.category).emoji}</Text>
+                <CategoryBadge id={c.category} size={28} />
                 <Text style={{ color: colors.text, flex: 1 }}>{t(`cat.${c.category}`)}</Text>
                 <Text style={{ color: colors.text, fontWeight: '600' }}>{money(c.total)}</Text>
                 <Muted style={{ width: 40, textAlign: 'right' }}>{Math.round((c.total / stats.total) * 100)}%</Muted>

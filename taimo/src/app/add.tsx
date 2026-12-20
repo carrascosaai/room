@@ -350,7 +350,9 @@ export default function AddExpense() {
           {CATEGORIES.map((c) => (
             <Chip
               key={c.id}
-              label={`${c.emoji} ${t(`cat.${c.id}`)}`}
+              label={t(`cat.${c.id}`)}
+              icon={c.icon}
+              iconColor={c.color}
               selected={shownCat === c.id}
               onPress={() => {
                 setCat(c.id);

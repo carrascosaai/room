@@ -351,9 +351,8 @@ export default function Settings() {
             <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{t('fixa.proposalTitle')}</Text>
             {CATEGORIES.filter((c) => proposal.budgets[c.id] !== undefined).map((c) => (
               <Row key={c.id} style={{ justifyContent: 'space-between' }}>
-                <Text style={{ color: colors.text, flex: 1 }}>
-                  {c.emoji} {t(`cat.${c.id}`)}
-                </Text>
+                <CategoryBadge id={c.id} size={26} />
+                <Text style={{ color: colors.text, flex: 1 }}>{t(`cat.${c.id}`)}</Text>
                 <Muted>{state.budgets[c.id] ? money(state.budgets[c.id]!) : '—'}</Muted>
                 <Text style={{ color: colors.text, fontWeight: '700' }}> → {money(proposal.budgets[c.id]!)}</Text>
               </Row>

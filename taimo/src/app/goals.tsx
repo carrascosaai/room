@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 
 import { monthKey } from '@/domain/budget';
-import { category } from '@/domain/categories';
 import { goalPerMonth } from '@/domain/insights';
 import { rolloverRows } from '@/domain/rollover';
 import { parseAmount } from '@/domain/money';
@@ -11,7 +10,7 @@ import type { Goal } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { relativeTime } from '@/i18n/core';
 import { newId, useStore } from '@/store/store';
-import { Button, Card, Chip, H2, Input, Muted, ProgressBar, Row, Screen } from '@/ui/components';
+import { Button, Card, Chip, H2, Input, Muted, ProgressBar, Row, Screen, CategoryBadge } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { colors, space } from '@/ui/theme';
 
@@ -107,7 +106,7 @@ function Rollover() {
           return (
             <Card key={r.category} style={r.on ? { borderColor: colors.primary } : undefined}>
               <Row>
-                <Text style={{ fontSize: 26 }}>{category(r.category).emoji}</Text>
+                <CategoryBadge id={r.category} size={36} />
                 <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600', flex: 1 }}>{label}</Text>
                 <Switch
                   accessibilityLabel={label}

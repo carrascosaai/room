@@ -87,7 +87,7 @@ export default function Challenges() {
         <Text style={{ color: colors.text, fontWeight: '700' }}>{t('ch.noCategory', { category: t(`cat.${cat}`).toLowerCase() })}</Text>
         <Row style={{ flexWrap: 'wrap' }}>
           {CATS.map((c) => (
-            <Chip key={c} label={`${category(c).emoji} ${t(`cat.${c}`)}`} selected={cat === c} onPress={() => setCat(c)} />
+            <Chip key={c} label={t(`cat.${c}`)} icon={category(c).icon} iconColor={category(c).color} selected={cat === c} onPress={() => setCat(c)} />
           ))}
         </Row>
         {running('noCategory', cat) ? <Muted>✓ {t('fixa.challengeRunning')}</Muted> : <Button label={t('ch.start')} onPress={() => start('noCategory')} />}
