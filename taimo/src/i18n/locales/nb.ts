@@ -431,7 +431,7 @@ const nb: Translation = {
     over: "{amount} over budsjett",
     shared: "Din del av delte utgifter: {amount}",
     count: "Førte utgifter: {count}",
-    auto: "Ført automatisk ⚡: {count}",
+    auto: "Ført automatisk: {count}",
     share: "Del oppsummeringen",
   },
   subx: {

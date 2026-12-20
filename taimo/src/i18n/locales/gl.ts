@@ -431,7 +431,7 @@ const gl: Translation = {
     over: "Pasácheste {amount} do orzamento",
     shared: "A túa parte dos gastos compartidos: {amount}",
     count: "Gastos apuntados: {count}",
-    auto: "Apuntados sós ⚡: {count}",
+    auto: "Apuntados sós: {count}",
     share: "Compartir o resumo",
   },
   subx: {

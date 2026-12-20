@@ -116,6 +116,7 @@ export function ListRow({
   chevron = !!onPress,
   destructive,
   trailing,
+  titleLines = 1,
 }: {
   icon?: IconName;
   iconColor?: string;
@@ -128,6 +129,8 @@ export function ListRow({
   chevron?: boolean;
   destructive?: boolean;
   trailing?: ReactNode;
+  /** Líneas del título antes de cortarlo con «…» (1 en listas; más en frases largas). */
+  titleLines?: number;
 }) {
   const fs = useFontScale();
   const tint = destructive ? colors.danger : iconColor ?? colors.text;
@@ -140,8 +143,8 @@ export function ListRow({
           </View>
         ) : null)}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text numberOfLines={1} style={{ color: destructive ? colors.danger : colors.text, fontSize: fs(16), fontWeight: '500' }}>{title}</Text>
-        {subtitle ? <Text numberOfLines={2} style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{subtitle}</Text> : null}
+        <Text numberOfLines={titleLines} style={{ color: destructive ? colors.danger : colors.text, fontSize: fs(16), fontWeight: '500' }}>{title}</Text>
+        {subtitle ? <Text numberOfLines={3} style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{subtitle}</Text> : null}
       </View>
       {value ? <Text style={{ color: valueColor ?? colors.textMuted, fontSize: fs(15), fontWeight: '500' }}>{value}</Text> : null}
       {trailing}

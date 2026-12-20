@@ -431,7 +431,7 @@ const fr: Translation = {
     over: "{amount} au-dessus du budget",
     shared: "Ta part des dépenses partagées : {amount}",
     count: "Dépenses notées : {count}",
-    auto: "Notées automatiquement ⚡ : {count}",
+    auto: "Notées automatiquement : {count}",
     share: "Partager mon bilan",
   },
   subx: {

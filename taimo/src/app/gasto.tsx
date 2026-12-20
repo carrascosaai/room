@@ -273,7 +273,7 @@ export default function Gasto() {
 
         <View style={{ gap: space.sm }}>
           <Button label={t('common.save')} onPress={save} disabled={!valid} />
-          {editing ? <Button label={t('s2.delete')} variant="ghost" onPress={remove} /> : null}
+          {editing ? <Button label={t('s2.delete')} variant="danger" onPress={remove} /> : null}
         </View>
       </ScrollView>
     </SafeAreaView>

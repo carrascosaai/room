@@ -431,7 +431,7 @@ const sv: Translation = {
     over: "{amount} över budget",
     shared: "Din del av delade utgifter: {amount}",
     count: "Bokförda utgifter: {count}",
-    auto: "Bokförda automatiskt ⚡: {count}",
+    auto: "Bokförda automatiskt: {count}",
     share: "Dela min sammanfattning",
   },
   subx: {

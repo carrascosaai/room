@@ -462,7 +462,7 @@ const en = {
     over: "{amount} over budget",
     shared: "Your share of shared expenses: {amount}",
     count: "Expenses logged: {count}",
-    auto: "Logged automatically ⚡: {count}",
+    auto: "Logged automatically: {count}",
     share: "Share my recap",
   },
   subx: {

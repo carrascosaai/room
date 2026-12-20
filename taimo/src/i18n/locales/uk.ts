@@ -431,7 +431,7 @@ const uk: Translation = {
     over: "Бюджет перевищено на {amount}",
     shared: "Твоя частка спільних витрат: {amount}",
     count: "Записано витрат: {count}",
-    auto: "Записано самостійно ⚡: {count}",
+    auto: "Записано самостійно: {count}",
     share: "Поділитися підсумком",
   },
   subx: {

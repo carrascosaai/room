@@ -456,7 +456,7 @@ const es: Translation = {
     over: "Te pasaste {amount} del presupuesto",
     shared: "Tu parte de los gastos compartidos: {amount}",
     count: "Gastos apuntados: {count}",
-    auto: "Apuntados solos ⚡: {count}",
+    auto: "Apuntados solos: {count}",
     share: "Compartir mi resumen",
   },
   subx: {

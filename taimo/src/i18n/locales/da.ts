@@ -431,7 +431,7 @@ const da: Translation = {
     over: "{amount} over budget",
     shared: "Din del af delte udgifter: {amount}",
     count: "Noterede udgifter: {count}",
-    auto: "Noteret automatisk ⚡: {count}",
+    auto: "Noteret automatisk: {count}",
     share: "Del min opsummering",
   },
   subx: {

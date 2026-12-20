@@ -150,7 +150,7 @@ export default function Carpeta() {
 
         <View style={{ gap: space.sm }}>
           <Button label={t('common.save')} onPress={save} disabled={!label.trim()} />
-          {editing ? <Button label={t('s2.deleteFolder')} variant="ghost" onPress={remove} /> : null}
+          {editing ? <Button label={t('s2.deleteFolder')} variant="danger" onPress={remove} /> : null}
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -83,7 +83,7 @@ export default function Recap() {
         {r.count > 0 ? (
           <ListGroup>
             {lines.map((l) => (
-              <ListRow key={l.text} icon={l.icon} leading={l.top && r.top ? <CategoryBadge id={r.top.category} size={36} /> : undefined} title={l.text} />
+              <ListRow key={l.text} icon={l.icon} leading={l.top && r.top ? <CategoryBadge id={r.top.category} size={36} /> : undefined} title={l.text} titleLines={3} />
             ))}
           </ListGroup>
         ) : (

@@ -431,7 +431,7 @@ const nl: Translation = {
     over: "{amount} over budget",
     shared: "Jouw deel van gedeelde uitgaven: {amount}",
     count: "Genoteerde uitgaven: {count}",
-    auto: "Vanzelf genoteerd ⚡: {count}",
+    auto: "Vanzelf genoteerd: {count}",
     share: "Deel mijn overzicht",
   },
   subx: {

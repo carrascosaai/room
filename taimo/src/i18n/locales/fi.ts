@@ -431,7 +431,7 @@ const fi: Translation = {
     over: "{amount} yli budjetin",
     shared: "Osuutesi jaetuista kuluista: {amount}",
     count: "Kirjatut kulut: {count}",
-    auto: "Kirjattu itsestään ⚡: {count}",
+    auto: "Kirjattu itsestään: {count}",
     share: "Jaa yhteenveto",
   },
   subx: {

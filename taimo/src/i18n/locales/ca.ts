@@ -431,7 +431,7 @@ const ca: Translation = {
     over: "Et vas passar {amount} del pressupost",
     shared: "La teva part de les despeses compartides: {amount}",
     count: "Despeses apuntades: {count}",
-    auto: "Apuntades soles ⚡: {count}",
+    auto: "Apuntades soles: {count}",
     share: "Compartir el resum",
   },
   subx: {

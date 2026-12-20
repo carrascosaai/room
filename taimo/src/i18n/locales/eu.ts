@@ -431,7 +431,7 @@ const eu: Translation = {
     over: "Aurrekontua {amount} gainditu zenuen",
     shared: "Zure zatia gastu partekatuetan: {amount}",
     count: "Apuntatutako gastuak: {count}",
-    auto: "Bakarrik apuntatuak ⚡: {count}",
+    auto: "Bakarrik apuntatuak: {count}",
     share: "Partekatu laburpena",
   },
   subx: {

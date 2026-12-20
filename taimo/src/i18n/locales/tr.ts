@@ -431,7 +431,7 @@ const tr: Translation = {
     over: "Bütçeyi {amount} aştın",
     shared: "Ortak harcamalardaki payın: {amount}",
     count: "Kaydedilen harcama: {count}",
-    auto: "Kendiliğinden kaydedilen ⚡: {count}",
+    auto: "Kendiliğinden kaydedilen: {count}",
     share: "Özetimi paylaş",
   },
   subx: {

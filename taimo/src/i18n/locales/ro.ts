@@ -431,7 +431,7 @@ const ro: Translation = {
     over: "{amount} peste buget",
     shared: "Partea ta din cheltuielile comune: {amount}",
     count: "Cheltuieli înregistrate: {count}",
-    auto: "Înregistrate singure ⚡: {count}",
+    auto: "Înregistrate singure: {count}",
     share: "Distribuie rezumatul",
   },
   subx: {

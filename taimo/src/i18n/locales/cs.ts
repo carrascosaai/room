@@ -431,7 +431,7 @@ const cs: Translation = {
     over: "{amount} nad rozpočet",
     shared: "Tvůj podíl na společných výdajích: {amount}",
     count: "Zapsané výdaje: {count}",
-    auto: "Zapsané samy ⚡: {count}",
+    auto: "Zapsané samy: {count}",
     share: "Sdílet shrnutí",
   },
   subx: {
