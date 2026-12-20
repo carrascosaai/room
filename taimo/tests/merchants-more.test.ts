@@ -238,3 +238,14 @@ describe('lote 16: transporte urbano, salud pública y aguas', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 17 (diciembre 2026): «+» de las marcas, bocatas, casas de comidas, fibra.
+describe('lote 17: «+», bocatas, fibra y casas de comidas', () => {
+  const cases: [string, string][] = [
+    ['MOVISTAR+', 'suscripciones'], ['DISNEY+', 'suscripciones'], ['CANAL+', 'suscripciones'], ['Movistar', 'casa'],
+    ['VIPSMART', 'comer'], ['BOCAT. EL TUNEL', 'comer'], ['El Bocata', 'comer'], ['Casa Ciriaco', 'comer'], ['La Tasca', 'comer'],
+    ['Supermercados Dialprix', 'super'], ['Jamones y Embutidos', 'super'], ['Movistar Fibra', 'casa'], ['Digi Fibra', 'casa'],
+    ['Fondation Maeght', 'otros'], ['Ventanas Lopez', 'casa'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});

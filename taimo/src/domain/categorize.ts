@@ -7,6 +7,8 @@ export function normalizeMerchant(merchant: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    // «MOVISTAR+», «DISNEY+», «CANAL+»: el «+» de la marca se lee «plus».
+    .replace(/(\p{L})\+(?=$|[^\p{L}\p{N}])/gu, '$1 plus')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
