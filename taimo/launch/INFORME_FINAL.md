@@ -142,3 +142,13 @@ Ver PRIVACY_REVIEW.md. El principal es que el RLS y el borrado de cuenta no se h
 - Se puede dar a probadores con el APK o con la prueba cerrada de Google Play.
 - **No** está lista para publicar en las tiendas.
 - La beta de iPhone necesita antes la cuenta de Apple.
+
+## Añadido la noche del 20-12-2026
+
+- A9: guardar solo el último cambio; prueba con 20.000 pagos.
+- A10: registro de fallos solo en el móvil, limpio de datos, que se manda desde «Danos tu opinión».
+- A11: borrado de grupos sin uso en 24 meses (migración probada en un Postgres local; falta decidir el plazo y activar pg_cron).
+- A12: importes con dos números, límite de importe y días bien contados con el cambio de hora.
+- Capturas de tienda en `launch/screenshots/` y 5 marcas más en su carpeta.
+- Pruebas: 2.410 en verde. CI en verde (APK y emulador) en `5987fd1`.
+- La clasificación no cambia: **lista para beta (Android)**.
