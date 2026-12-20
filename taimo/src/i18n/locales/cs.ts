@@ -95,6 +95,9 @@ const cs: Translation = {
     addManually: 'Přidat ručně',
     howTo: 'Jak to nastavit',
     defaultMerchant: 'Platba kartou',
+    topUpTitle: "Přesunuli jste peníze do {name}",
+    topUpText: "Jsou to vaše peníze, které jen mění místo, takže to není výdaj. Co zaplatíte z {name}, se zapíše.",
+    topUpAdd: "Přesto zapsat jako výdaj",
   },
   automation: {
     screenTitle: 'Automatické zapisování',

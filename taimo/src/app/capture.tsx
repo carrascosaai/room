@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { categoryStatus } from '@/domain/budget';
-import { parseCaptureParams } from '@/domain/capture';
+import { parseCaptureParams, type CapturePayload } from '@/domain/capture';
 import type { Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { expenseFromCapture, reducer, useStore } from '@/store/store';
 import { Button, Card, CategoryBadge, Muted, Row, Screen, Title } from '@/ui/components';
 import { purchaseMessage } from '@/ui/messages';
+import { Icon } from '@/ui/Icon';
 import { colors, space } from '@/ui/theme';
 
 /**
@@ -23,6 +24,7 @@ export default function Capture() {
   const { t, money } = i18n;
   const [result, setResult] = useState<{ expense: Expense; duplicate: boolean; message: string } | null>(null);
   const [error, setError] = useState(false);
+  const [topUp, setTopUp] = useState<CapturePayload | null>(null);
   const done = useRef(false);
 
   useEffect(() => {
@@ -31,6 +33,11 @@ export default function Capture() {
     const payload = parseCaptureParams(params, state.learnedCategories, new Date(), t('capture.defaultMerchant'), state.profile.currency);
     if (!payload) {
       setError(true);
+      return;
+    }
+    // Recargar tu Revolut (o similar) no es gastar: se explica y se puede apuntar igualmente.
+    if (payload.topUp) {
+      setTopUp(payload);
       return;
     }
     let next = state;
@@ -55,6 +62,31 @@ export default function Capture() {
         <Muted>{t('capture.errorText')}</Muted>
         <Button label={t('capture.addManually')} onPress={() => router.replace('/gasto')} />
         <Button label={t('capture.howTo')} variant="secondary" onPress={() => router.replace('/automation')} />
+      </Screen>
+    );
+  }
+
+  if (topUp) {
+    return (
+      <Screen>
+        <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xl }}>
+          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="repeat" size={32} color={colors.primary} />
+          </View>
+          <Text style={{ color: colors.text, fontSize: 44, fontWeight: '700' }}>{money(topUp.amount)}</Text>
+          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{t('capture.topUpTitle', { name: topUp.merchant })}</Text>
+          <Muted style={{ textAlign: 'center' }}>{t('capture.topUpText', { name: topUp.merchant })}</Muted>
+        </View>
+        <Button label={t('capture.ok')} onPress={() => router.replace('/')} />
+        <Button
+          label={t('capture.topUpAdd')}
+          variant="secondary"
+          onPress={() => {
+            const { expense, duplicate } = expenseFromCapture(state, { ...topUp, topUp: undefined });
+            if (!duplicate) dispatch({ type: 'addExpense', expense });
+            router.replace('/');
+          }}
+        />
       </Screen>
     );
   }

@@ -95,6 +95,9 @@ const pl: Translation = {
     addManually: 'Dodaj ręcznie',
     howTo: 'Zobacz, jak to ustawić',
     defaultMerchant: 'Płatność kartą',
+    topUpTitle: "Przeniesiono pieniądze do {name}",
+    topUpText: "To Twoje pieniądze zmieniające miejsce, więc nie liczą się jako wydatek. To, za co zapłacisz z {name}, zostanie zapisane.",
+    topUpAdd: "Mimo to zapisz jako wydatek",
   },
   automation: {
     screenTitle: 'Automatyczne zapisywanie',

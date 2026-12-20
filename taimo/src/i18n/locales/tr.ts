@@ -95,6 +95,9 @@ const tr: Translation = {
     addManually: 'Elle ekle',
     howTo: 'Nasıl kurulacağını gör',
     defaultMerchant: 'Kartla ödeme',
+    topUpTitle: "{name} hesabına para aktardın",
+    topUpText: "Kendi paranın yer değiştirmesi, bu yüzden harcama sayılmaz. {name} ile ödediklerin kaydedilecek.",
+    topUpAdd: "Yine de harcama olarak kaydet",
   },
   automation: {
     screenTitle: 'Otomatik kayıt',

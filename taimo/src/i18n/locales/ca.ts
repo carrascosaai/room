@@ -95,6 +95,9 @@ const ca: Translation = {
     addManually: 'Afegeix a mà',
     howTo: 'Mira com configurar-ho',
     defaultMerchant: 'Pagament amb targeta',
+    topUpTitle: "Has passat diners a {name}",
+    topUpText: "Són els teus diners canviant de lloc, així que no compta com a despesa. El que paguis des de {name} sí que s'apuntarà.",
+    topUpAdd: "Apuntar-ho com a despesa igualment",
   },
   automation: {
     screenTitle: 'Registre automàtic',

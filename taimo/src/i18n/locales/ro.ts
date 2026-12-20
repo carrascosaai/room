@@ -95,6 +95,9 @@ const ro: Translation = {
     addManually: 'Adaugă manual',
     howTo: 'Vezi cum se configurează',
     defaultMerchant: 'Plată cu cardul',
+    topUpTitle: "Ai mutat bani în {name}",
+    topUpText: "Sunt banii tăi care își schimbă locul, deci nu e o cheltuială. Ce plătești din {name} va fi înregistrat.",
+    topUpAdd: "Înregistrează totuși ca cheltuială",
   },
   automation: {
     screenTitle: 'Înregistrare automată',

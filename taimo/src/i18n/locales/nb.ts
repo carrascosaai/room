@@ -95,6 +95,9 @@ const nb: Translation = {
     addManually: 'Legg til manuelt',
     howTo: 'Se hvordan du setter det opp',
     defaultMerchant: 'Kortbetaling',
+    topUpTitle: "Du flyttet penger til {name}",
+    topUpText: "Det er dine egne penger som bytter plass, så det teller ikke som et forbruk. Det du betaler med {name} blir registrert.",
+    topUpAdd: "Registrer som utgift likevel",
   },
   automation: {
     screenTitle: 'Automatisk føring',

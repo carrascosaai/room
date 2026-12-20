@@ -126,6 +126,9 @@ const en = {
     addManually: 'Add manually',
     howTo: 'See how to set it up',
     defaultMerchant: 'Card payment',
+    topUpTitle: "You moved money to {name}",
+    topUpText: "It's your own money changing place, so it doesn't count as spending. What you pay from {name} will be logged.",
+    topUpAdd: "Log it as spending anyway",
   },
   automation: {
     screenTitle: 'Automatic logging',

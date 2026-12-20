@@ -95,6 +95,9 @@ const gl: Translation = {
     addManually: 'Engadir a man',
     howTo: 'Ver como configuralo',
     defaultMerchant: 'Pagamento con tarxeta',
+    topUpTitle: "Pasaches diñeiro a {name}",
+    topUpText: "É o teu diñeiro cambiando de sitio, así que non conta como gasto. O que pagues desde {name} si se apuntará.",
+    topUpAdd: "Apuntalo como gasto igualmente",
   },
   automation: {
     screenTitle: 'Rexistro automático',

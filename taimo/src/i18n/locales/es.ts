@@ -120,6 +120,9 @@ const es: Translation = {
     addManually: 'Añadir a mano',
     howTo: 'Ver cómo configurarlo',
     defaultMerchant: 'Pago con tarjeta',
+    topUpTitle: "Has pasado dinero a {name}",
+    topUpText: "Es tu dinero cambiando de sitio, así que no cuenta como gasto. Lo que pagues desde {name} sí se apuntará.",
+    topUpAdd: "Apuntarlo como gasto igualmente",
   },
   automation: {
     screenTitle: 'Registro automático',

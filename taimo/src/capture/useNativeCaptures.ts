@@ -159,6 +159,8 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         const when = item.date ? new Date(item.date) : new Date();
         payload = parseCaptureParams(item, current.learnedCategories, Number.isNaN(when.getTime()) ? new Date() : when, defaultMerchant, current.profile.currency);
       }
+      // Recargar tu Revolut (o similar) desde otro banco no es un gasto.
+      if (payload?.topUp) continue;
       if (!payload) {
         // Para la pantalla «¿Funciona?» (solo se guarda si el modo comprobación está encendido).
         if (kind === 'notification') reportMissed(item);

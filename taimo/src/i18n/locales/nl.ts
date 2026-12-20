@@ -95,6 +95,9 @@ const nl: Translation = {
     addManually: 'Handmatig toevoegen',
     howTo: 'Bekijk hoe je het instelt',
     defaultMerchant: 'Kaartbetaling',
+    topUpTitle: "Je hebt geld naar {name} overgezet",
+    topUpText: "Het is je eigen geld dat van plek wisselt, dus het telt niet als uitgave. Wat je met {name} betaalt, wordt wel genoteerd.",
+    topUpAdd: "Toch als uitgave noteren",
   },
   automation: {
     screenTitle: 'Automatisch noteren',

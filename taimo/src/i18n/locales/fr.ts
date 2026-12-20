@@ -95,6 +95,9 @@ const fr: Translation = {
     addManually: 'Ajouter à la main',
     howTo: 'Voir comment le configurer',
     defaultMerchant: 'Paiement par carte',
+    topUpTitle: "Vous avez transféré de l'argent vers {name}",
+    topUpText: "C'est votre argent qui change de place : ce n'est pas une dépense. Ce que vous payez avec {name} sera noté.",
+    topUpAdd: "L'enregistrer quand même comme dépense",
   },
   automation: {
     screenTitle: 'Enregistrement automatique',

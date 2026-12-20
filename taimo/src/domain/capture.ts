@@ -26,6 +26,18 @@ export interface CapturePayload {
   bizum?: boolean;
   /** Saldo de la cuenta que trae el aviso, en tu moneda (negativo: números rojos). */
   balance?: Cents;
+  /** Recarga de tu propia cuenta (Revolut, N26…): dinero que cambia de sitio, no un gasto. */
+  topUp?: boolean;
+}
+
+/**
+ * Pagar con la tarjeta de un banco para meter dinero en otra cuenta tuya (Revolut, N26,
+ * Wise…) no es gastar: el gasto llega cuando pagas desde esa cuenta.
+ */
+const TOP_UP = /^(?:revolut|wise|transferwise|n26|bunq|monzo|starling|bnext|vivid(?: money)?|monese|skrill|neteller|paysera|wirex|lydia|sumeria|trade republic|myinvestor|indexa(?: capital)?|binance|coinbase|bit2me)(?![\p{L}])/iu;
+
+export function isOwnTopUp(merchant: string): boolean {
+  return TOP_UP.test(merchant.trim());
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -69,6 +81,7 @@ export function parseCaptureParams(
   const requested = first(params.category);
   const sourceParam = first(params.source);
   return {
+    ...(isOwnTopUp(merchant) ? { topUp: true } : {}),
     amount,
     merchant,
     card: first(params.card)?.trim().slice(0, CAPTURE_MAX_CARD).trim() || undefined,

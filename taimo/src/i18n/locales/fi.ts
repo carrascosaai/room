@@ -95,6 +95,9 @@ const fi: Translation = {
     addManually: 'Lisää käsin',
     howTo: 'Katso ohjeet',
     defaultMerchant: 'Korttimaksu',
+    topUpTitle: "Siirsit rahaa palveluun {name}",
+    topUpText: "Omat rahasi vain vaihtavat paikkaa, joten se ei ole kulu. Se, mitä maksat palvelulla {name}, kirjataan.",
+    topUpAdd: "Kirjaa kuluksi silti",
   },
   automation: {
     screenTitle: 'Automaattinen kirjaus',

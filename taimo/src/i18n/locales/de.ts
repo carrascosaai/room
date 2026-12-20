@@ -95,6 +95,9 @@ const de: Translation = {
     addManually: 'Manuell hinzufügen',
     howTo: 'Einrichtung ansehen',
     defaultMerchant: 'Kartenzahlung',
+    topUpTitle: "Du hast Geld zu {name} verschoben",
+    topUpText: "Das ist dein eigenes Geld, das den Ort wechselt – keine Ausgabe. Was du mit {name} bezahlst, wird erfasst.",
+    topUpAdd: "Trotzdem als Ausgabe erfassen",
   },
   automation: {
     screenTitle: 'Automatisches Erfassen',

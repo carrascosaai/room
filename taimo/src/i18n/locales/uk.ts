@@ -95,6 +95,9 @@ const uk: Translation = {
     addManually: 'Додати вручну',
     howTo: 'Як це налаштувати',
     defaultMerchant: 'Оплата карткою',
+    topUpTitle: "Ви переказали гроші на {name}",
+    topUpText: "Це ваші власні гроші, що змінюють місце, тож це не витрата. Те, що ви сплатите з {name}, буде записано.",
+    topUpAdd: "Усе одно записати як витрату",
   },
   automation: {
     screenTitle: 'Автоматичний запис',

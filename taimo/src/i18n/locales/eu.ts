@@ -95,6 +95,9 @@ const eu: Translation = {
     addManually: 'Gehitu eskuz',
     howTo: 'Ikusi nola konfiguratu',
     defaultMerchant: 'Txartel bidezko ordainketa',
+    topUpTitle: "Dirua {name}-ra pasatu duzu",
+    topUpText: "Zure dirua da lekuz aldatzen, beraz ez da gastua. {name}-tik ordaintzen duzuna bai apuntatuko da.",
+    topUpAdd: "Gastu gisa apuntatu hala ere",
   },
   automation: {
     screenTitle: 'Erregistro automatikoa',

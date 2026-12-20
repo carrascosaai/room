@@ -95,6 +95,9 @@ const sv: Translation = {
     addManually: 'Lägg till manuellt',
     howTo: 'Se hur du ställer in det',
     defaultMerchant: 'Kortbetalning',
+    topUpTitle: "Du flyttade pengar till {name}",
+    topUpText: "Det är dina egna pengar som byter plats, så det räknas inte som en utgift. Det du betalar med {name} registreras.",
+    topUpAdd: "Registrera som utgift ändå",
   },
   automation: {
     screenTitle: 'Automatisk bokföring',

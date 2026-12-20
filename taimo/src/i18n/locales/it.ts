@@ -95,6 +95,9 @@ const it: Translation = {
     addManually: 'Aggiungi a mano',
     howTo: 'Vedi come configurarlo',
     defaultMerchant: 'Pagamento con carta',
+    topUpTitle: "Hai spostato denaro su {name}",
+    topUpText: "Sono soldi tuoi che cambiano posto, quindi non è una spesa. Quello che paghi con {name} verrà registrato.",
+    topUpAdd: "Registrala comunque come spesa",
   },
   automation: {
     screenTitle: 'Registrazione automatica',
