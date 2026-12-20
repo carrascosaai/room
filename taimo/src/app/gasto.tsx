@@ -150,7 +150,7 @@ export default function Gasto() {
               autoFocus={!editing}
               accessibilityLabel={t('s2.amount')}
               // El ancho sigue a lo escrito, para que el símbolo (€, $…) quede pegado al número.
-              style={{ color: colors.text, fontSize: fs(52), fontWeight: '700', letterSpacing: -1.5, width: Math.max(2, (amountText || `0${sep}00`).length) * fs(52) * 0.6 + 6, textAlign: 'center', padding: 0 }}
+              style={{ color: colors.text, fontSize: fs(52), fontWeight: '700', letterSpacing: -1.5, width: Math.max(2, (amountText || `0${sep}00`).length) * fs(52) * 0.6 + 6, textAlign: 'center', padding: 0, ...({ outlineStyle: 'none' } as object) }}
             />
             <Text style={{ color: colors.textMuted, fontSize: fs(28), fontWeight: '600', marginLeft: 6 }}>{symbol}</Text>
           </View>
