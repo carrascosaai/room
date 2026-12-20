@@ -112,6 +112,15 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
   - Acuerdo con Visa/Mastercard (o Fidel API) para avisos de cada pago con tarjeta: completaría el iPhone.
   - Solicitud a Apple por la DMA europea.
 
+## Auditoría de lanzamiento (20-12-2026)
+
+- Documentos en `launch/`: `LAUNCH_AUDIT.md` (problemas P0–P3 y lo arreglado), `RELEASE_CHECKLIST.md`, `TEST_PLAN.md`, `PRIVACY_REVIEW.md`, `STORE_LISTING.md` y `KNOWN_LIMITATIONS.md`. Clasificación: **lista para beta (Android)**, no para tiendas.
+- La copia en la nube (`makeCloudBackup`) no lleva lo que ganas, la nómina, los Bizum/transferencias recibidos ni los saldos; al restaurarla se quedan los del móvil. Prueba: `tests/security.test.ts`.
+- «Borrar todos mis datos» también vacía la cola nativa, el modo comprobación y la sesión.
+- No prometer de más: nada de «cualquier banco» ni «nada sale del móvil»; en «Paga tu parte» es «dice que ha pagado» (Taimo no puede comprobar un Bizum).
+- CI comprueba las reglas con Java (`scripts/CheckRules.java`) y que el APK no pide `SYSTEM_ALERT_WINDOW`.
+- Antes de la primera build de tienda: `runtimeVersion` a `fingerprint` (hoy `sdkVersion` para no romper Expo Go).
+
 ## Beta con 300 personas (preparada, diciembre 2026)
 
 - Plan completo: `launch/beta-300.md` (cifras de éxito, olas, mensajes, cuestionario, decisión).

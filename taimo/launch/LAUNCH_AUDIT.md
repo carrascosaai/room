@@ -219,7 +219,7 @@ La ficha de la tienda (`store-listing-es.md`) **sí** habla de sincronizar grupo
 
 | Gravedad | Punto |
 |---|---|
-| **P2** | **Sin revisión con lector de pantalla** (TalkBack, VoiceOver). Muchos botones de solo icono pueden no tener `accessibilityLabel`. Hay que revisarlo en un móvil real. |
+| **P2** | **Sin revisión con lector de pantalla** (TalkBack, VoiceOver) en un móvil real. En el código: 79 `accessibilityLabel`, y una búsqueda automática no encontró ningún botón de solo icono sin nombre. Falta comprobar el orden de lectura y los gráficos. |
 | **P2** | **Traducciones automáticas sin revisar** por nativos (salvo español). |
 
 ---
