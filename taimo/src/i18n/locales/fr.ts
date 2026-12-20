@@ -513,7 +513,7 @@ const fr: Translation = {
     yours: "Ta part",
     paste: "📋 Coller un avis de paiement",
     pasteNone: "Aucun avis de paiement copié. Copie le message WhatsApp et réessaie.",
-    claimAdded: "{name} a payé {amount} ✅",
+    claimAdded: "{name} dit t'avoir payé {amount}. Vérifie-le dans ta banque.",
     claimUnknown: "Cet avis concerne une table qui n’est pas sur ce téléphone.",
     seeTable: "Voir la table",
     openApp: "Ouvrir dans Taimo",

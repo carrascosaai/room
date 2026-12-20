@@ -513,7 +513,7 @@ const fi: Translation = {
     yours: "Sinun osuutesi",
     paste: "📋 Liitä maksuilmoitus",
     pasteNone: "Maksuilmoitusta ei ole kopioitu. Kopioi WhatsApp-viesti ja yritä uudelleen.",
-    claimAdded: "{name} maksoi {amount} ✅",
+    claimAdded: "{name} sanoo maksaneensa {amount}. Tarkista se pankistasi.",
     claimUnknown: "Tämä ilmoitus koskee pöytää, jota ei ole tässä puhelimessa.",
     seeTable: "Näytä pöytä",
     openApp: "Avaa Taimossa",

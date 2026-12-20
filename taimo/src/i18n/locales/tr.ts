@@ -513,7 +513,7 @@ const tr: Translation = {
     yours: "Senin payın",
     paste: "📋 Ödeme bildirimi yapıştır",
     pasteNone: "Kopyalanmış bir ödeme bildirimi yok. WhatsApp mesajını kopyala ve tekrar dene.",
-    claimAdded: "{name} {amount} ödedi ✅",
+    claimAdded: "{name}, {amount} ödediğini söylüyor. Bankandan kontrol et.",
     claimUnknown: "Bu bildirim bu telefonda olmayan bir masaya ait.",
     seeTable: "Masayı gör",
     openApp: "Taimo’da aç",

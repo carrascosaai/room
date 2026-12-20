@@ -513,7 +513,7 @@ const nl: Translation = {
     yours: "Jouw deel",
     paste: "📋 Betaalbericht plakken",
     pasteNone: "Er is geen betaalbericht gekopieerd. Kopieer het WhatsApp-bericht en probeer het opnieuw.",
-    claimAdded: "{name} heeft {amount} betaald ✅",
+    claimAdded: "{name} zegt {amount} te hebben betaald. Controleer het bij je bank.",
     claimUnknown: "Dit bericht hoort bij een tafel die niet op deze telefoon staat.",
     seeTable: "Bekijk de tafel",
     openApp: "Openen in Taimo",

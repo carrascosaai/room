@@ -513,7 +513,7 @@ const pl: Translation = {
     yours: "Twoja część",
     paste: "📋 Wklej potwierdzenie płatności",
     pasteNone: "Nie skopiowano żadnego potwierdzenia płatności. Skopiuj wiadomość z WhatsAppa i spróbuj jeszcze raz.",
-    claimAdded: "{name}: zapłacono {amount} ✅",
+    claimAdded: "{name} mówi, że zapłacił(a) {amount}. Sprawdź to w swoim banku.",
     claimUnknown: "To potwierdzenie dotyczy stołu, którego nie ma na tym telefonie.",
     seeTable: "Zobacz stół",
     openApp: "Otwórz w Taimo",

@@ -20,6 +20,7 @@ import { CURRENCIES, LANGUAGES, useI18n } from '@/i18n';
 import { ensureNotificationPermission } from '@/notifications/local';
 import { newId, useStore } from '@/store/store';
 import { canLock, unlock } from '@/auth/lock';
+import { clearMissed, drainPending, setDiagnostics } from 'taimo-capture';
 import { BetaSetting } from '@/beta/BetaAsk';
 import { AuthButtons } from '@/ui/AuthButtons';
 import { Button, Card, CategoryBadge, Chip, H2, Input, Muted, Row, Screen, Title } from '@/ui/components';
@@ -486,6 +487,12 @@ export default function Settings() {
             variant="danger"
             onPress={() =>
               confirm(t('settings.resetConfirm'), t('common.cancel'), t('common.delete'), () => {
+                // Además de lo guardado en la app, se borra lo que guarda la parte nativa:
+                // pagos aún sin recoger, avisos del modo comprobación y la sesión iniciada.
+                drainPending();
+                clearMissed();
+                setDiagnostics(false);
+                signOut().catch(() => {});
                 dispatch({ type: 'reset' });
                 router.replace('/onboarding');
               })

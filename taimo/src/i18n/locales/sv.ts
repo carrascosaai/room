@@ -513,7 +513,7 @@ const sv: Translation = {
     yours: "Din del",
     paste: "📋 Klistra in ett betalningsbesked",
     pasteNone: "Inget betalningsbesked är kopierat. Kopiera WhatsApp-meddelandet och försök igen.",
-    claimAdded: "{name} har betalat {amount} ✅",
+    claimAdded: "{name} säger att hen har betalat {amount}. Kolla det i din bank.",
     claimUnknown: "Det här beskedet gäller ett bord som inte finns på den här mobilen.",
     seeTable: "Se bordet",
     openApp: "Öppna i Taimo",

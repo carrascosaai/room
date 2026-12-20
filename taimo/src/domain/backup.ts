@@ -21,10 +21,22 @@ export function makeBackup(state: AppState, now: Date = new Date()): BackupFile 
 /**
  * Lo que se sube a la nube (copia privada en Supabase): lo mismo que el archivo
  * pero sin la cuenta ni los ingresos, que la app promete que no salen del móvil.
+ * «Ingresos» es todo el dinero que entra y lo que tienes: lo que ganas al mes,
+ * la nómina, los Bizum y transferencias recibidos y el saldo de cada cuenta.
  */
 export function makeCloudBackup(state: AppState): AppState {
   const { income: _income, ...profile } = exportableProfile(state.profile);
-  return { ...state, profile };
+  const { incoming: _incoming, salary: _salary, ...rest } = state;
+  const out: AppState = { ...rest, profile };
+  if (state.accounts) {
+    out.accounts = Object.fromEntries(
+      Object.entries(state.accounts).map(([key, info]) => {
+        const { balance: _balance, ...kept } = info;
+        return [key, kept];
+      }),
+    );
+  }
+  return out;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -79,5 +91,16 @@ export function restoredState(current: AppState, incoming: AppState): AppState {
   if (profile.account === undefined) delete profile.account;
   if (profile.lock === undefined) delete profile.lock;
   if (profile.income === undefined) delete profile.income;
-  return { ...clean, onboarded: true, profile };
+  const out: AppState = { ...clean, onboarded: true, profile };
+  // Las copias en la nube no traen el dinero que entra ni los saldos: se quedan los de este móvil.
+  if (out.incoming === undefined && current.incoming !== undefined) out.incoming = current.incoming;
+  if (out.salary === undefined && current.salary !== undefined) out.salary = current.salary;
+  if (out.accounts && current.accounts) {
+    const accounts = { ...out.accounts };
+    for (const [key, info] of Object.entries(current.accounts)) {
+      if (info.balance && accounts[key] && !accounts[key].balance) accounts[key] = { ...accounts[key], balance: info.balance };
+    }
+    out.accounts = accounts;
+  }
+  return out;
 }

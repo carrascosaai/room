@@ -86,10 +86,12 @@ If you turn on the lock, the operating system checks your identity. Taimo only g
 Signing in is **optional**. If you do:
 
 - **Account data:** user ID, email address (with Apple it may be a private relay address), provider (Apple or Google) and the basic profile data the provider shares (e.g. name). Handled by our authentication provider (Supabase Auth).
-- **Private backup:** shortly after each change, Taimo automatically uploads a copy of your app data: expenses (including personal ones and their notes), budgets, groups, goals, challenges, wishlist, settings and "how people pay you". **It does not include your income.**
+- **Private backup:** shortly after each change, Taimo automatically uploads a copy of your app data: expenses (including personal ones and their notes), budgets, groups, goals, challenges, wishlist, settings and "how people pay you". **It does not include your income** or money coming in: not your monthly pay, salary deposits, Bizum or transfers you receive, or your account balances.
 - Only you can read your backup: database access is restricted to your user (row-level security).
 - Purpose: so you don't lose your data and can restore it on another phone.
 - Legal basis: **performance of the service you request** (Art. 6(1)(b) GDPR).
+
+**Android's own backup.** If Google backup is turned on in your Android phone, Android may store app data (Taimo's too), encrypted, in your Google account so you can restore it on a new phone. Android does this, not Taimo, and you control it in your phone's Settings → Google → Backup. [DECIDE: keep it or turn it off in the app (`allowBackup`).]
 
 If you sign out, backups stop. To delete your account and backup, see section 9.
 

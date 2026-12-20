@@ -513,7 +513,7 @@ const ca: Translation = {
     yours: "El teu",
     paste: "📋 Enganxar un avís de pagament",
     pasteNone: "No hi ha cap avís de pagament copiat. Copia el missatge de WhatsApp i torna-ho a provar.",
-    claimAdded: "{name} ha pagat {amount} ✅",
+    claimAdded: "{name} diu que t'ha pagat {amount}. Comprova-ho al teu banc.",
     claimUnknown: "Aquest avís és d’una taula que no és en aquest mòbil.",
     seeTable: "Veure la taula",
     openApp: "Obrir a Taimo",

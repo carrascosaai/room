@@ -86,10 +86,12 @@ Si activas el bloqueo, el sistema operativo comprueba tu identidad. Taimo solo r
 Iniciar sesión es **opcional**. Si lo haces:
 
 - **Datos de la cuenta:** identificador de usuario, correo electrónico (con Apple puede ser una dirección de reenvío privada), proveedor (Apple o Google) y los datos básicos de perfil que el proveedor comparta (por ejemplo, nombre). Los gestiona nuestro proveedor de autenticación (Supabase Auth).
-- **Copia privada:** Taimo sube automáticamente, poco después de cada cambio, una copia de tus datos de la app: gastos (también los personales y sus notas), presupuestos, grupos, metas, retos, lista de deseos, ajustes y «cómo te pagan». **No incluye tus ingresos.**
+- **Copia privada:** Taimo sube automáticamente, poco después de cada cambio, una copia de tus datos de la app: gastos (también los personales y sus notas), presupuestos, grupos, metas, retos, lista de deseos, ajustes y «cómo te pagan». **No incluye tus ingresos** ni el dinero que entra: ni lo que ganas al mes, ni la nómina, ni los Bizum o transferencias que recibes, ni el saldo de tus cuentas.
 - Solo tú puedes leer tu copia: el acceso está limitado a tu usuario en la base de datos (control de acceso por fila).
 - Finalidad: que no pierdas tus datos y puedas recuperarlos en otro móvil.
 - Base legal: **ejecución del servicio que solicitas** (art. 6.1.b RGPD).
+
+**Copia automática de Android.** Si tienes activada la copia de seguridad de Google en tu móvil Android, Android puede guardar los datos de las apps (también los de Taimo) en tu cuenta de Google, cifrados, para recuperarlos si cambias de móvil. Esa copia la hace Android, no Taimo, y la controlas tú en Ajustes del móvil → Google → Copia de seguridad. [DECIDIR: mantenerla o desactivarla en la app (`allowBackup`).]
 
 Si cierras sesión, se deja de subir la copia. Para borrar tu cuenta y tu copia, consulta el apartado 9.
 

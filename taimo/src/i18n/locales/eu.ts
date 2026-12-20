@@ -513,7 +513,7 @@ const eu: Translation = {
     yours: "Zurea",
     paste: "📋 Itsatsi ordainketa-abisu bat",
     pasteNone: "Ez dago ordainketa-abisurik kopiatuta. Kopiatu WhatsAppeko mezua eta saiatu berriro.",
-    claimAdded: "{name}: {amount} ordainduta ✅",
+    claimAdded: "{name}(e)k {amount} ordaindu dizula dio. Egiaztatu zure bankuan.",
     claimUnknown: "Abisu hau mugikor honetan ez dagoen mahai batena da.",
     seeTable: "Ikusi mahaia",
     openApp: "Ireki Taimon",

@@ -513,7 +513,7 @@ const de: Translation = {
     yours: "Dein Teil",
     paste: "📋 Zahlungsnachricht einfügen",
     pasteNone: "Es ist keine Zahlungsnachricht kopiert. Kopier die WhatsApp-Nachricht und versuch es nochmal.",
-    claimAdded: "{name} hat {amount} bezahlt ✅",
+    claimAdded: "{name} sagt, {amount} bezahlt zu haben. Prüfe es in deiner Bank.",
     claimUnknown: "Diese Nachricht gehört zu einem Tisch, der nicht auf diesem Handy ist.",
     seeTable: "Tisch ansehen",
     openApp: "In Taimo öffnen",

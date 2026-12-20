@@ -26,7 +26,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.taimo"
+      "package": "app.taimo",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -104,6 +107,9 @@
     },
     "updates": {
       "url": "https://u.expo.dev/1b976485-3526-48df-910d-377172f6fe70"
+    },
+    "locales": {
+      "es": "./native/locales/es.json"
     }
   }
 }

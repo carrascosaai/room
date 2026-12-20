@@ -544,7 +544,7 @@ const en = {
     yours: "Your part",
     paste: "📋 Paste a payment notice",
     pasteNone: "There's no payment notice copied. Copy the WhatsApp message and try again.",
-    claimAdded: "{name} paid {amount} ✅",
+    claimAdded: "{name} says they paid {amount}. Check it in your bank.",
     claimUnknown: "This notice is for a table that isn't on this phone.",
     seeTable: "See the table",
     openApp: "Open in Taimo",

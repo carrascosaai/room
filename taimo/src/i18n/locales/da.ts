@@ -513,7 +513,7 @@ const da: Translation = {
     yours: "Din del",
     paste: "📋 Indsæt en betalingsbesked",
     pasteNone: "Der er ingen betalingsbesked kopieret. Kopiér WhatsApp-beskeden og prøv igen.",
-    claimAdded: "{name} har betalt {amount} ✅",
+    claimAdded: "{name} siger, at de har betalt {amount}. Tjek det i din bank.",
     claimUnknown: "Denne besked hører til et bord, der ikke er på denne mobil.",
     seeTable: "Se bordet",
     openApp: "Åbn i Taimo",

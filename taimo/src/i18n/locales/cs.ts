@@ -513,7 +513,7 @@ const cs: Translation = {
     yours: "Tvoje část",
     paste: "📋 Vložit oznámení o platbě",
     pasteNone: "Není zkopírované žádné oznámení o platbě. Zkopíruj zprávu z WhatsAppu a zkus to znovu.",
-    claimAdded: "{name}: zaplaceno {amount} ✅",
+    claimAdded: "{name} říká, že zaplatil(a) {amount}. Ověř si to v bance.",
     claimUnknown: "Toto oznámení patří ke stolu, který na tomto telefonu není.",
     seeTable: "Zobrazit stůl",
     openApp: "Otevřít v Taimo",

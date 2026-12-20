@@ -513,7 +513,7 @@ const ro: Translation = {
     yours: "Partea ta",
     paste: "📋 Lipește o confirmare de plată",
     pasteNone: "Nu e copiată nicio confirmare de plată. Copiază mesajul de pe WhatsApp și încearcă din nou.",
-    claimAdded: "{name} a plătit {amount} ✅",
+    claimAdded: "{name} spune că ți-a plătit {amount}. Verifică în banca ta.",
     claimUnknown: "Confirmarea asta e pentru o masă care nu e pe acest telefon.",
     seeTable: "Vezi masa",
     openApp: "Deschide în Taimo",

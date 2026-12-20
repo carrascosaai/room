@@ -35,6 +35,42 @@ describe('copia en la nube', () => {
   });
 });
 
+describe('copia en la nube: el dinero que entra no sale del móvil', () => {
+  const rich: AppState = {
+    ...withPrivate,
+    salary: { amount: 185000, date: '2026-12-01T08:00:00.000Z' },
+    incoming: [{ id: 'i1', amount: 1500, from: 'LAURA', date: '2026-12-02T10:00:00.000Z', bizum: true }],
+    accounts: { 'bbva:1234': { name: 'BBVA', whose: 'half', balance: { amount: 274000, date: '2026-12-03T10:00:00.000Z' } } },
+  };
+
+  it('no sube la nómina, los Bizum recibidos ni los saldos', () => {
+    const cloud = makeCloudBackup(rich);
+    expect(cloud.salary).toBeUndefined();
+    expect(cloud.incoming).toBeUndefined();
+    expect(cloud.accounts?.['bbva:1234']).toEqual({ name: 'BBVA', whose: 'half' });
+    const text = JSON.stringify(cloud);
+    expect(text).not.toContain('185000');
+    expect(text).not.toContain('274000');
+    expect(text).not.toContain('LAURA');
+    // El estado del móvil no se toca.
+    expect(rich.accounts?.['bbva:1234'].balance?.amount).toBe(274000);
+  });
+
+  it('al restaurar la copia de la nube se conservan los del móvil', () => {
+    const restored = restoredState(rich, makeCloudBackup(rich));
+    expect(restored.salary).toEqual(rich.salary);
+    expect(restored.incoming).toEqual(rich.incoming);
+    expect(restored.accounts?.['bbva:1234'].balance?.amount).toBe(274000);
+    expect(restored.accounts?.['bbva:1234'].whose).toBe('half');
+  });
+
+  it('una copia en archivo sí lo lleva todo (es tuya)', () => {
+    const file = makeBackup(rich);
+    expect(file.state.salary?.amount).toBe(185000);
+    expect(file.state.accounts?.['bbva:1234'].balance?.amount).toBe(274000);
+  });
+});
+
 describe('restaurar copias', () => {
   it('nunca importa el bloqueo ni la cuenta de un archivo', () => {
     const file = makeBackup({ ...withPrivate, profile: { ...withPrivate.profile, lock: false } });

@@ -513,7 +513,7 @@ const it: Translation = {
     yours: "La tua parte",
     paste: "📋 Incolla un avviso di pagamento",
     pasteNone: "Non c’è nessun avviso di pagamento copiato. Copia il messaggio di WhatsApp e riprova.",
-    claimAdded: "{name} ha pagato {amount} ✅",
+    claimAdded: "{name} dice di averti pagato {amount}. Controlla nella tua banca.",
     claimUnknown: "Questo avviso è di un tavolo che non è su questo telefono.",
     seeTable: "Vedi il tavolo",
     openApp: "Apri in Taimo",

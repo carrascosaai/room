@@ -513,7 +513,7 @@ const gl: Translation = {
     yours: "O teu",
     paste: "📋 Pegar un aviso de pagamento",
     pasteNone: "Non hai ningún aviso de pagamento copiado. Copia a mensaxe de WhatsApp e volve probar.",
-    claimAdded: "{name} pagou {amount} ✅",
+    claimAdded: "{name} di que che pagou {amount}. Compróbao no teu banco.",
     claimUnknown: "Este aviso é dunha mesa que non está neste móbil.",
     seeTable: "Ver a mesa",
     openApp: "Abrir en Taimo",

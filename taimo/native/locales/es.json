@@ -1,0 +1,5 @@
+{
+  "NSCameraUsageDescription": "Taimo usa la cámara para leer tus tickets. Las fotos se quedan en tu móvil.",
+  "NSPhotoLibraryUsageDescription": "Taimo lee los tickets de tus fotos. Se quedan en tu móvil.",
+  "NSFaceIDUsageDescription": "Taimo usa Face ID para que nadie vea tus gastos."
+}
