@@ -211,7 +211,12 @@ export function TxRow({ expense, hidden }: { expense: Expense; /** Modo discreto
           <Text numberOfLines={1} style={{ color: colors.text, fontSize: fs(16), fontWeight: '500' }}>{expense.merchant || folder}</Text>
           <Text numberOfLines={1} style={{ color: colors.textMuted, fontSize: fs(13.5) }}>{sub}</Text>
         </View>
-        <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '600' }}>{hidden ? '••••' : `−${i18n.money(amount)}`}</Text>
+        {/* De la empresa: no cuenta, así que se ve el importe tachado y en gris (no «−0,00 €»). */}
+        {expense.whose === 'work' && !group && amount === 0 ? (
+          <Text style={{ color: colors.textFaint, fontSize: fs(16), fontWeight: '600', textDecorationLine: 'line-through' }}>{hidden ? '••••' : i18n.money(expense.amount)}</Text>
+        ) : (
+          <Text style={{ color: colors.text, fontSize: fs(16), fontWeight: '600' }}>{hidden ? '••••' : `−${i18n.money(amount)}`}</Text>
+        )}
       </View>
     </Pressable>
   );
@@ -219,3 +224,30 @@ export function TxRow({ expense, hidden }: { expense: Expense; /** Modo discreto
 
 /** Color del icono de una carpeta (para usar fuera de CategoryBadge). */
 export const folderColor = (id: Expense['category']) => category(id).color;
+
+/** Pastilla de carpeta para filtrar (icono de línea, nombre y, si hay, el importe). */
+export function FolderChip({ label, amount, icon, color, selected, onPress }: { label: string; amount?: string; icon?: Parameters<typeof Icon>[0]['name']; color?: string; selected?: boolean; onPress: () => void }) {
+  const fs = useFontScale();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      accessibilityLabel={amount ? `${label}, ${amount}` : label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 14,
+        minHeight: 40,
+        borderRadius: radius.pill,
+        backgroundColor: selected ? colors.text : colors.surface,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      {icon ? <Icon name={icon} size={16} color={selected ? colors.bg : color ?? colors.textMuted} /> : null}
+      <Text style={{ color: selected ? colors.bg : colors.text, fontSize: fs(14.5), fontWeight: '600' }}>{label}</Text>
+      {amount ? <Text style={{ color: selected ? colors.bg : colors.textMuted, fontSize: fs(14), opacity: selected ? 0.8 : 1 }}>{amount}</Text> : null}
+    </Pressable>
+  );
+}

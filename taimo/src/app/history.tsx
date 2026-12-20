@@ -8,7 +8,7 @@ import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
 import { Button, Card, Chip, Empty, Input, Muted, Row, Screen } from '@/ui/components';
-import { ExpenseRow } from '@/ui/ExpenseRow';
+import { FolderChip, ListGroup, TxRow } from '@/ui/kit';
 import { colors, space } from '@/ui/theme';
 
 const PAGE = 150;
@@ -51,12 +51,12 @@ export default function History() {
     <Screen>
       <Input value={query} onChangeText={(v) => { setQuery(v); setLimit(PAGE); }} placeholder={t('history.search')} autoCorrect={false} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        <Chip label={t('history.all')} selected={!cat && !groupId} onPress={() => { setCat(null); setGroupId(null); }} />
+        <FolderChip label={t('history.all')} selected={!cat && !groupId} onPress={() => { setCat(null); setGroupId(null); }} />
         {state.groups.map((g) => (
-          <Chip key={g.id} label={`${g.emoji} ${g.name}`} selected={groupId === g.id} onPress={() => setGroupId(groupId === g.id ? null : g.id)} />
+          <FolderChip key={g.id} label={g.name} icon="users" selected={groupId === g.id} onPress={() => setGroupId(groupId === g.id ? null : g.id)} />
         ))}
         {usedCats.map((c) => (
-          <Chip key={c.id} label={`${c.emoji} ${t(`cat.${c.id}`)}`} selected={cat === c.id} onPress={() => setCat(cat === c.id ? null : c.id)} />
+          <FolderChip key={c.id} label={t(`cat.${c.id}`)} icon={c.icon} color={c.color} selected={cat === c.id} onPress={() => setCat(cat === c.id ? null : c.id)} />
         ))}
       </ScrollView>
 
@@ -72,11 +72,11 @@ export default function History() {
             <Text style={{ color: colors.textMuted, fontWeight: '600' }}>{capitalize(date(d.items[0].date, { weekday: 'long', day: 'numeric', month: 'long' }))}</Text>
             <Muted>{money(d.total)}</Muted>
           </Row>
-          <Card>
+          <ListGroup>
             {d.items.map((e) => (
-              <ExpenseRow key={e.id} expense={e} groups={state.groups} timeOnly />
+              <TxRow key={e.id} expense={e} hidden={!!state.profile.hideAmounts} />
             ))}
-          </Card>
+          </ListGroup>
         </View>
       ))}
 

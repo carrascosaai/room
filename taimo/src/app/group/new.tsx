@@ -10,14 +10,16 @@ import { newId, useStore } from '@/store/store';
 import { Button, Card, Chip, H2, Input, Muted, Row, Screen, Title } from '@/ui/components';
 import { CurrencyButton, CurrencyPicker } from '@/ui/CurrencyPicker';
 import { DateField } from '@/ui/DateField';
+import type { IconName } from '@/ui/Icon';
 import { IncomeSplit } from '@/ui/IncomeSplit';
+import { ListGroup, ListRow } from '@/ui/kit';
 import { colors, space } from '@/ui/theme';
 
-const KINDS: { id: GroupKind; emoji: string; hint: TKey }[] = [
-  { id: 'couple', emoji: '❤️', hint: 'kind.coupleHint' },
-  { id: 'flat', emoji: '🏠', hint: 'kind.flatHint' },
-  { id: 'trip', emoji: '✈️', hint: 'kind.tripHint' },
-  { id: 'other', emoji: '👥', hint: 'kind.otherHint' },
+const KINDS: { id: GroupKind; icon: IconName; color: string; hint: TKey }[] = [
+  { id: 'couple', icon: 'heart', color: '#F25C7A', hint: 'kind.coupleHint' },
+  { id: 'flat', icon: 'home', color: '#2BB8A3', hint: 'kind.flatHint' },
+  { id: 'trip', icon: 'plane', color: '#5B8CFF', hint: 'kind.tripHint' },
+  { id: 'other', icon: 'users', color: '#A78BFA', hint: 'kind.otherHint' },
 ];
 
 const EMOJIS: Record<GroupKind, string[]> = {
@@ -53,20 +55,18 @@ export default function NewGroup() {
     return (
       <Screen>
         <Muted>{t('gx.type')}</Muted>
-        {KINDS.map((k) => (
-          <Pressable key={k.id} accessibilityRole="button" onPress={() => { setKind(k.id); setEmoji(EMOJIS[k.id][0]); }}>
-            <Card>
-              <Row>
-                <Text style={{ fontSize: 32 }}>{k.emoji}</Text>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <H2>{t(`kind.${k.id}`)}</H2>
-                  <Muted>{t(k.hint)}</Muted>
-                </View>
-                <Text style={{ color: colors.primary, fontSize: 22 }}>›</Text>
-              </Row>
-            </Card>
-          </Pressable>
-        ))}
+        <ListGroup>
+          {KINDS.map((k) => (
+            <ListRow
+              key={k.id}
+              icon={k.icon}
+              iconColor={k.color}
+              title={t(`kind.${k.id}`)}
+              subtitle={t(k.hint)}
+              onPress={() => { setKind(k.id); setEmoji(EMOJIS[k.id][0]); }}
+            />
+          ))}
+        </ListGroup>
         <Button label={t('common.cancel')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Screen>
     );

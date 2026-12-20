@@ -19,7 +19,7 @@ import { newId, useStore } from '@/store/store';
 import { Button, useFontScale } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
 import { FoundCard, HeroCard, moneyBackTitle, plainText, QuickActions } from '@/ui/hero';
-import { IconButton, ListGroup, ListRow, SectionLabel, TxRow } from '@/ui/kit';
+import { FolderChip, IconButton, ListGroup, ListRow, SectionLabel, TxRow } from '@/ui/kit';
 import { livesInSpain } from '@/ui/region';
 import { colors, radius, space } from '@/ui/theme';
 
@@ -428,32 +428,6 @@ function SubscriptionsRow() {
         onPress={() => router.push('/suscripciones')}
       />
     </ListGroup>
-  );
-}
-
-function FolderChip({ label, amount, icon, color, selected, onPress }: { label: string; amount?: string; icon?: Parameters<typeof Icon>[0]['name']; color?: string; selected?: boolean; onPress: () => void }) {
-  const fs = useFontScale();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
-      accessibilityLabel={amount ? `${label}, ${amount}` : label}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 14,
-        minHeight: 40,
-        borderRadius: radius.pill,
-        backgroundColor: selected ? colors.text : colors.surface,
-        opacity: pressed ? 0.7 : 1,
-      })}
-    >
-      {icon ? <Icon name={icon} size={16} color={selected ? colors.bg : color ?? colors.textMuted} /> : null}
-      <Text style={{ color: selected ? colors.bg : colors.text, fontSize: fs(14.5), fontWeight: '600' }}>{label}</Text>
-      {amount ? <Text style={{ color: selected ? colors.bg : colors.textMuted, fontSize: fs(14), opacity: selected ? 0.8 : 1 }}>{amount}</Text> : null}
-    </Pressable>
   );
 }
 
