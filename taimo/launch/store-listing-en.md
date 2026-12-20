@@ -52,7 +52,7 @@ Taimo is a free app to keep track of your spending without effort: it tells you 
 • Taimo guesses the category, learns from your corrections and avoids duplicates.
 
 🍽️ PAY YOUR PART
-Dinner with friends? Snap the receipt and show a QR code. Everyone scans it with their camera, taps what they had and pays you their part by Bizum, PayPal, Revolut or bank transfer. They don't need to install anything. They let you know on WhatsApp and Taimo records who has paid.
+Dinner with friends? Snap the receipt and show a QR code. Everyone scans it with their camera, taps what they had and pays you their part by Bizum, PayPal, Revolut or bank transfer. They don't need to install anything. They let you know on WhatsApp and Taimo records what each person says they paid.
 
 💸 MONEY THAT'S YOURS
 Taimo checks your payments and tells you about:
@@ -127,7 +127,7 @@ Taimo is a free app to keep track of your spending without effort: it tells you 
 • Taimo guesses the category, learns from your corrections and avoids duplicates: if the same payment arrives from the wallet and the bank, it counts once.
 
 🍽️ PAY YOUR PART
-Dinner with friends? Snap the receipt and show a QR code. Everyone scans it with their camera, taps what they had and pays you their part by Bizum, PayPal, Revolut or bank transfer. They don't need to install anything. They let you know on WhatsApp and Taimo records who has paid.
+Dinner with friends? Snap the receipt and show a QR code. Everyone scans it with their camera, taps what they had and pays you their part by Bizum, PayPal, Revolut or bank transfer. They don't need to install anything. They let you know on WhatsApp and Taimo records what each person says they paid.
 
 💸 MONEY THAT'S YOURS
 Taimo checks your payments and tells you about:

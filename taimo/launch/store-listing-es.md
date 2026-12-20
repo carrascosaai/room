@@ -54,7 +54,7 @@ Taimo es una app gratuita para llevar tus gastos sin esfuerzo: te dice cuánto t
 • Taimo adivina la categoría, aprende de tus correcciones y evita duplicados.
 
 🍽️ PAGA TU PARTE
-¿Cena con amigos? Haz una foto del ticket y enseña un QR. Cada uno lo escanea con la cámara, toca lo que ha tomado y te paga su parte con Bizum, PayPal, Revolut o transferencia. Ellos no tienen que instalar nada. Te avisan por WhatsApp y Taimo apunta quién ha pagado.
+¿Cena con amigos? Haz una foto del ticket y enseña un QR. Cada uno lo escanea con la cámara, toca lo que ha tomado y te paga su parte con Bizum, PayPal, Revolut o transferencia. Ellos no tienen que instalar nada. Te avisan por WhatsApp y Taimo apunta lo que cada uno dice haber pagado.
 
 💸 DINERO QUE ES TUYO
 Taimo revisa tus pagos y te avisa de:
@@ -129,7 +129,7 @@ Taimo es una app gratuita para llevar tus gastos sin esfuerzo: te dice cuánto t
 • Taimo adivina la categoría, aprende de tus correcciones y evita duplicados: si el mismo pago llega por la cartera y por el banco, cuenta una vez.
 
 🍽️ PAGA TU PARTE
-¿Cena con amigos? Haz una foto del ticket y enseña un QR. Cada uno lo escanea con la cámara, toca lo que ha tomado y te paga su parte con Bizum, PayPal, Revolut o transferencia. Ellos no tienen que instalar nada. Te avisan por WhatsApp y Taimo apunta quién ha pagado.
+¿Cena con amigos? Haz una foto del ticket y enseña un QR. Cada uno lo escanea con la cámara, toca lo que ha tomado y te paga su parte con Bizum, PayPal, Revolut o transferencia. Ellos no tienen que instalar nada. Te avisan por WhatsApp y Taimo apunta lo que cada uno dice haber pagado.
 
 💸 DINERO QUE ES TUYO
 Taimo revisa tus pagos y te avisa de:

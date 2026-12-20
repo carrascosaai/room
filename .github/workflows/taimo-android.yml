@@ -40,6 +40,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npm test
+      - name: Comprobar que las reglas de avisos funcionan en Android (Java)
+        run: java scripts/CheckRules.java modules/taimo-capture/android/src/main/assets/taimo_payment_rules.json
       - run: npx expo prebuild --platform android --no-install
       - name: Compilar APK
         working-directory: taimo/android
@@ -58,6 +60,8 @@ jobs:
           test -n "$manifest" || { echo "::error::Falta TaimoNotificationListener en el manifiesto"; exit 1; }
           echo "Manifiesto: $manifest"
           grep -n -B2 -A8 'TaimoNotificationListener' "$manifest"
+          # Taimo no dibuja sobre otras apps: ese permiso daría mala imagen en la revisión de Google Play.
+          if grep -q 'SYSTEM_ALERT_WINDOW' "$manifest"; then echo "::error::El APK pide SYSTEM_ALERT_WINDOW"; exit 1; fi
           grep -n 'targetSdkVersion\|minSdkVersion' "$manifest" || true
       - name: Nombre del APK
         run: mkdir -p dist && mv android/app/build/outputs/apk/release/app-release.apk "dist/taimo-${{ github.run_number }}.apk"
