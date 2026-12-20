@@ -16,7 +16,8 @@ import { useI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
 import { sameName } from '@/domain/names';
 import { createRemoteGroup, inviteLink, SyncError, syncConfigured, webBase } from '@/sync/api';
-import { Button, Card, Chip, Empty, H2, Input, Muted, Notice, ProgressBar, Row, Screen, IconText } from '@/ui/components';
+import { Button, Card, Chip, Empty, H2, Input, Muted, Notice, ProgressBar, Row, Screen, IconText, CategoryBadge } from '@/ui/components';
+import { Icon } from '@/ui/Icon';
 import { confirm } from '@/ui/confirm';
 import { CurrencyButton, CurrencyPicker, currencyFlag } from '@/ui/CurrencyPicker';
 import { ExpenseRow } from '@/ui/ExpenseRow';
@@ -216,7 +217,9 @@ export default function GroupDetail() {
       {payer ? (
         <Card>
           <Row>
-            <Text style={{ fontSize: 24 }}>👉</Text>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="users" size={20} color={colors.primary} />
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{isMe(payer) ? t('fixa.nextPayerMe') : t('gx.nextPayer', { name: name(payer) })}</Text>
               <Muted>{t('gx.nextPayerHint')}</Muted>
@@ -308,9 +311,10 @@ export default function GroupDetail() {
           <H2>{t('stats.byCategory')}</H2>
           {insights.byCategory.slice(0, 6).map((c) => (
             <Row key={c.category} style={{ justifyContent: 'space-between' }}>
-              <Text style={{ color: colors.text }}>
-                {categoryInfo(c.category).emoji} {t(`cat.${c.category}`)}
-              </Text>
+              <Row style={{ flex: 1 }}>
+                <CategoryBadge id={c.category} size={28} />
+                <Text style={{ color: colors.text, flexShrink: 1 }}>{t(`cat.${c.category}`)}</Text>
+              </Row>
               <Text style={{ color: colors.text, fontWeight: '600' }}>{money(c.total)}</Text>
             </Row>
           ))}

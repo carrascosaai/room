@@ -134,7 +134,7 @@ const BUTTON_ICONS: Record<string, IconName> = {
   '💳': 'card', '💶': 'cash', '📤': 'share', '🤔': 'search', '🚫': 'x', '📷': 'camera',
   '🛡️': 'shield', '🔎': 'search', '🔍': 'search', '🔒': 'lock', '🏦': 'bank', '🐷': 'wallet', '🐜': 'coffee',
   '📉': 'trendDown', '📈': 'trendUp', '📋': 'copy', '➕': 'plus', '🍽️': 'utensils', '🛍️': 'bag', '🎁': 'gift',
-  '🎯': 'target', '🔔': 'bell', '⚠️': 'alert', '🤖': 'phone', '🍏': 'phone', '📅': 'calendar', '🤝': 'users', '✨': 'zap', '⚡': 'zap', '🧾': 'receipt', '👍': 'check', '🧘': 'heart', '⏳': 'info',
+  '🎯': 'target', '🔔': 'bell', '⚠️': 'alert', '🤖': 'phone', '🍏': 'phone', '📅': 'calendar', '🤝': 'users', '✨': 'zap', '⚡': 'zap', '⚙️': 'sliders', '🧾': 'receipt', '👍': 'check', '🧘': 'heart', '⏳': 'info',
 };
 
 /** Separa un emoji conocido al principio del texto («💬 Opinión») para dibujarlo como icono de línea. */
