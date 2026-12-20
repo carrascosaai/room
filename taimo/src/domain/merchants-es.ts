@@ -163,4 +163,6 @@ export const CHAINS_ES: [CategoryId, string[]][] = [
   ['super', ['pan y pasteles', 'vinoteca y licores', 'charcuteria y carniceria', 'fiambres', 'embutidos ibericos', 'jamones', 'jamones y embutidos', 'casa de la carne', 'la casa del jamon', 'mantequerias leonesas', 'la mallorquina tienda', 'foie', 'conservas', 'frutas selectas', 'frutas finas', 'la frutera', 'frutas paco', 'super del barrio', 'colmados', 'supermercado hiber', 'supermercados dialprix', 'supermercados cash ifa', 'proxim supermercats', 'suma supermercados', 'pujol supermercats', 'economato social', 'hipermercados mas']],
   ['casa', ['movistar fibra', 'miwi', 'orange fibra', 'vodafone fibra', 'lyca mobile', 'ortel mobile', 'digi fibra', 'avanza fibra', 'fibracat', 'iberbanda', 'cide hcenergia', 'plenitude', 'eni plenitude', 'esfera energia', 'ignis energia', 'total energies', 'totalenergies clientes']],
   ['suscripciones', ['canal plus', 'lionsgate plus', 'starzplay', 'acontra plus', 'eurosport player', 'fubo', 'nba league pass', 'f1 tv', 'gol play', 'movistar plus lite']],
+  ['comer', ['ensaimadas', 'ensaimada', 'forn', 'forn de llenya', 'molleteria', 'guachinche', 'furancho', 'erretegia', 'espeteria']],
+  ['super', ['mercados de abastos', 'plaza de abastos municipal']],
 ];

@@ -249,3 +249,12 @@ describe('lote 17: «+», bocatas, fibra y casas de comidas', () => {
   ];
   for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
 });
+
+// Lote 18 (diciembre 2026): ensaimadas, forns, guachinches y mercados de abastos.
+describe('lote 18: ensaimadas, forns y guachinches', () => {
+  const cases: [string, string][] = [
+    ['ENSAIMADAS CAN JOAN', 'comer'], ['FORN SANT FRANCESC', 'comer'], ['Guachinche La Higuera', 'comer'], ['Mercados de Abastos', 'super'],
+    ['Fornells Hotel', 'ocio'],
+  ];
+  for (const [m, cat] of cases) it(`${m} → ${cat}`, () => expect(categorize(m)).toBe(cat));
+});

@@ -44,8 +44,15 @@ export function Title({ children }: { children: ReactNode }) {
 }
 
 export function H2({ children }: { children: ReactNode }) {
-  useFontScale();
-  return <Text style={font.h2}>{children}</Text>;
+  const fs = useFontScale();
+  const { icon, text } = splitIcon(children);
+  if (!icon) return <Text style={font.h2}>{children}</Text>;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Icon name={icon} size={fs(20)} color={colors.primary} stroke={2.1} />
+      <Text style={[font.h2, { flexShrink: 1 }]}>{text}</Text>
+    </View>
+  );
 }
 
 export function Muted({ children, style }: { children: ReactNode; style?: object }) {
@@ -65,9 +72,12 @@ export function Button({
   disabled?: boolean;
 }) {
   const fs = useFontScale();
+  const { icon, text } = splitIcon(label);
+  const textColor = disabled ? colors.textFaint : variant === 'primary' ? colors.onPrimary : variant === 'ghost' ? colors.primary : variant === 'danger' ? colors.danger : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={typeof text === 'string' ? text : label}
       accessibilityState={{ disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled}
@@ -82,17 +92,18 @@ export function Button({
         disabled && { backgroundColor: variant === 'ghost' ? 'transparent' : colors.surfaceAlt, borderColor: colors.border, borderWidth: variant === 'ghost' ? 0 : 1, opacity: 0.7 },
       ]}
     >
+      {icon ? <Icon name={icon} size={fs(18)} color={textColor} stroke={2.2} /> : null}
       <Text
         style={[
           st().buttonText,
-          { fontSize: fs(16) },
+          { fontSize: fs(16), flexShrink: 1 },
           variant === 'primary' && { color: colors.onPrimary },
           variant === 'ghost' && { color: colors.primary },
           variant === 'danger' && { color: colors.danger },
           disabled && { color: colors.textFaint },
         ]}
       >
-        {label}
+        {text}
       </Text>
     </Pressable>
   );
@@ -104,7 +115,20 @@ export function Button({
 const BUTTON_ICONS: Record<string, IconName> = {
   '✅': 'check', '✓': 'check', '✋': 'x', '🅿️': 'car', '🏧': 'card', '🏷️': 'folder', '💬': 'message',
   '💳': 'card', '💶': 'cash', '📤': 'share', '🤔': 'search', '🚫': 'x', '📷': 'camera',
+  '🛡️': 'shield', '🔎': 'search', '🔍': 'search', '🔒': 'lock', '🏦': 'bank', '🐷': 'wallet', '🐜': 'coffee',
+  '📉': 'trendDown', '📈': 'trendUp', '📋': 'copy', '➕': 'plus', '🍽️': 'utensils', '🛍️': 'bag', '🎁': 'gift',
+  '🎯': 'target', '🔔': 'bell', '⚠️': 'alert', '🤖': 'phone', '🍏': 'phone', '📅': 'calendar', '🤝': 'users', '✨': 'zap',
 };
+
+/** Separa un emoji conocido al principio del texto («💬 Opinión») para dibujarlo como icono de línea. */
+export function splitIcon(children: ReactNode): { icon?: IconName; text: ReactNode } {
+  const parts = Array.isArray(children) ? children : [children];
+  if (!parts.every((p) => typeof p === 'string' || typeof p === 'number')) return { text: children };
+  const full = parts.join('');
+  const m = /^(\S+)\s+([\s\S]*)$/u.exec(full);
+  if (m && BUTTON_ICONS[m[1]]) return { icon: BUTTON_ICONS[m[1]], text: m[2] };
+  return { text: children };
+}
 
 export function BigButton({ label, emoji, onPress, variant = 'primary' }: { label: string; emoji?: string; onPress: () => void; variant?: 'primary' | 'secondary' }) {
   const primary = variant === 'primary';
@@ -256,6 +280,8 @@ const makeStyles = () => StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: space.xl,
     minHeight: 52,
+    flexDirection: 'row',
+    gap: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
