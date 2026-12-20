@@ -244,11 +244,22 @@ export function Row({ children, style }: { children: ReactNode; style?: ViewStyl
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md }, style]}>{children}</View>;
 }
 
+const EMPTY_ICONS: Record<string, IconName> = {
+  '📭': 'list', '🔍': 'search', '📅': 'calendar', '👥': 'users', '👛': 'wallet', '🐷': 'wallet', '🎉': 'check', '🤷': 'info', '🔗': 'info',
+};
+
 export function Empty({ emoji, text }: { emoji: string; text: string }) {
   const fs = useFontScale();
+  const icon = EMPTY_ICONS[emoji] ?? BUTTON_ICONS[emoji];
   return (
     <View style={{ alignItems: 'center', paddingVertical: space.xl, gap: space.sm }}>
-      <Text style={{ fontSize: fs(36) }}>{emoji}</Text>
+      {icon ? (
+        <View style={{ width: fs(64), height: fs(64), borderRadius: fs(32), backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs }}>
+          <Icon name={icon} size={fs(28)} color={colors.textMuted} />
+        </View>
+      ) : (
+        <Text style={{ fontSize: fs(36) }}>{emoji}</Text>
+      )}
       <Muted style={{ textAlign: 'center' }}>{text}</Muted>
     </View>
   );
