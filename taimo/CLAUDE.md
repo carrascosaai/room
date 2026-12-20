@@ -120,6 +120,13 @@ para pareja, piso, viajes y cenas, pensada para cualquier edad.
 - No prometer de más: nada de «cualquier banco» ni «nada sale del móvil»; en «Paga tu parte» es «dice que ha pagado» (Taimo no puede comprobar un Bizum).
 - CI comprueba las reglas con Java (`scripts/CheckRules.java`) y que el APK no pide `SYSTEM_ALERT_WINDOW`.
 - Antes de la primera build de tienda: `runtimeVersion` a `fingerprint` (hoy `sdkVersion` para no romper Expo Go).
+- Noche del 20-12-2026 (A9–A12 en `LAUNCH_AUDIT.md`):
+  - Guardar: si llegan varios cambios seguidos, solo se escribe el último (`coalescingSaver` en `store/persist.ts`). Prueba de rendimiento con 20.000 pagos: `tests/perf-big-history.test.ts`.
+  - Registro de fallos solo en el móvil y limpio de datos (sin números, comercios, nombres, correos ni enlaces): `src/beta/errorLog.ts`. Se manda solo desde «Danos tu opinión»; «Borrar todos mis datos» lo borra.
+  - Grupos que nadie sincroniza en 24 meses se borran en el servidor (`supabase/migrations/20261019000000_taimo_purge_inactive_groups.sql`, pg_cron). El plazo lo decide Fernando y va en la política.
+  - Importes: solo cuenta el primer número («12,50 € (antes 15,00 €)» = 12,50 €) y más de 999.999.999,99 no se acepta (`parseAmount`).
+  - Días: nunca «un día = 24 horas» (falla con el cambio de hora); usar `addDays`, `daysBetween` y `dayCount` de `src/domain/dates.ts`. Prueba con hora de Madrid: `tests/dst-dates.test.ts`.
+  - Capturas de tienda en `launch/screenshots/` (datos de ejemplo). En App Store la primera dice «con Apple Pay», no lo mismo que en Android.
 
 ## Beta con 300 personas (preparada, diciembre 2026)
 
