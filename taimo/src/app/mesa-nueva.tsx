@@ -12,7 +12,7 @@ import type { Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
 import { webBase } from '@/sync/api';
-import { BigButton, Button, Card, H2, Input, Muted, Notice, Row, Screen } from '@/ui/components';
+import { BigButton, Button, Card, H2, Input, Muted, Notice, Row, Screen, IconText } from '@/ui/components';
 import { tableClaimMessage } from '@/ui/messages';
 import { QrCode } from '@/ui/QrCode';
 import { colors, radius, space } from '@/ui/theme';
@@ -180,10 +180,10 @@ function Setup({ source, onCreate, currency, t, i18n }: {
           {parsed.length === 0 ? (
             <Text style={{ color: colors.text, fontSize: 17 }}>{t('mesa.equal', { count: people, amount: money(Math.round(total / people)) })}</Text>
           ) : sharedPart(bill) > 0 ? (
-            <Text style={{ color: colors.text, fontSize: 17 }}>🤝 {t('mesa.shared', { count: people, amount: money(sharedPart(bill)) })}</Text>
+            <IconText style={{ color: colors.text, fontSize: 17 }}>🤝 {t('mesa.shared', { count: people, amount: money(sharedPart(bill)) })}</IconText>
           ) : null}
           {parsed.length > 0 && total > itemsSum ? (
-            <Text style={{ color: colors.text, fontSize: 17 }}>🧾 {t('fixa.extraLine', { amount: money(total - itemsSum), each: money(Math.round((total - itemsSum) / people)) })}</Text>
+            <IconText style={{ color: colors.text, fontSize: 17 }}>🧾 {t('fixa.extraLine', { amount: money(total - itemsSum), each: money(Math.round((total - itemsSum) / people)) })}</IconText>
           ) : null}
           {itemsSum > total ? <Text style={{ color: colors.danger, fontSize: 16 }}>{t('mesa.itemsOver', { amount: money(itemsSum - total) })}</Text> : null}
         </Card>
@@ -209,7 +209,7 @@ function Setup({ source, onCreate, currency, t, i18n }: {
 
       {!fits ? (
         <Card style={{ borderColor: colors.warning }}>
-          <Text style={{ color: colors.text, fontSize: 17 }}>⚠️ {t('misc.tooManyItems')}</Text>
+          <IconText style={{ color: colors.text, fontSize: 17 }}>⚠️ {t('misc.tooManyItems')}</IconText>
         </Card>
       ) : null}
 
@@ -352,7 +352,7 @@ function TableQr({ groupId }: { groupId: string }) {
           <Button label={`💵 ${t('mesa2.cashTitle')}`} variant="ghost" onPress={openCash} />
         )}
         {note ? <Text style={{ color: colors.text, fontSize: 16, textAlign: 'center' }}>{note}</Text> : null}
-        {warning ? <Text style={{ color: colors.danger, fontSize: 16, textAlign: 'center' }}>⚠️ {warning}</Text> : null}
+        {warning ? <IconText style={{ color: colors.danger, fontSize: 16, textAlign: 'center' }}>⚠️ {warning}</IconText> : null}
       </Card>
       <Button label={t('common.back')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
     </Screen>

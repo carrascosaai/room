@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { BETA_ANDROID_URL, BETA_FORM_URL, BETA_IOS_URL } from '@/beta/links';
 import { trackGuest } from '@/beta/stats';
 import { useI18n } from '@/i18n';
-import { BigButton, Button, Card, H2, Muted, Row, Screen } from '@/ui/components';
+import { BigButton, Button, Card, H2, Muted, Row, Screen, IconText } from '@/ui/components';
 import { colors, space } from '@/ui/theme';
 
 const STEPS = ['beta2.step1', 'beta2.step2', 'beta2.step3', 'beta2.step4'] as const;
@@ -55,7 +55,7 @@ export default function Beta() {
       </View>
 
       <Card>
-        <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>🔒 {t('beta2.privacy')}</Text>
+        <IconText style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>🔒 {t('beta2.privacy')}</IconText>
       </Card>
       <Button label={t('beta2.tryWeb')} variant="ghost" onPress={() => router.replace('/')} />
     </Screen>

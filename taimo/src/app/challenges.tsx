@@ -8,7 +8,7 @@ import type { CategoryId } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
 import { challengeTitle } from '@/ui/challengeTitle';
-import { Button, Card, Chip, H2, Muted, ProgressBar, Row, Screen } from '@/ui/components';
+import { Button, Card, Chip, H2, Muted, ProgressBar, Row, Screen, IconText } from '@/ui/components';
 import { colors, space } from '@/ui/theme';
 
 const CATS: CategoryId[] = ['comer', 'compras', 'ocio', 'transporte', 'suscripciones'];
@@ -93,11 +93,11 @@ export default function Challenges() {
         {running('noCategory', cat) ? <Muted>✓ {t('fixa.challengeRunning')}</Muted> : <Button label={t('ch.start')} onPress={() => start('noCategory')} />}
       </Card>
       <Card>
-        <Text style={{ color: colors.text, fontWeight: '700' }}>📉 {t('ch.lessWeek')}</Text>
+        <IconText style={{ color: colors.text, fontWeight: '700' }}>📉 {t('ch.lessWeek')}</IconText>
         {running('lessThanLastWeek') ? <Muted>✓ {t('fixa.challengeRunning')}</Muted> : <Button label={t('ch.start')} variant="secondary" onPress={() => start('lessThanLastWeek')} />}
       </Card>
       <Card>
-        <Text style={{ color: colors.text, fontWeight: '700' }}>🚫 {t('ch.noSpend')}</Text>
+        <IconText style={{ color: colors.text, fontWeight: '700' }}>🚫 {t('ch.noSpend')}</IconText>
         <Muted>{t('ch.noSpendHint')}</Muted>
         {running('noSpendDays') ? <Muted>✓ {t('fixa.challengeRunning')}</Muted> : <Button label={t('ch.start')} variant="secondary" onPress={() => start('noSpendDays')} />}
       </Card>

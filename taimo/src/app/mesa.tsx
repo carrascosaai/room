@@ -7,7 +7,7 @@ import { claimAmount, claimLink, decodeBill, newDinerId, sharedPart } from '@/do
 import { useI18n } from '@/i18n';
 import { trackGuest } from '@/beta/stats';
 import { webBase } from '@/sync/api';
-import { BigButton, Button, Card, Empty, H2, Input, Muted, Row, Screen } from '@/ui/components';
+import { BigButton, Button, Card, Empty, H2, Input, Muted, Row, Screen, IconText } from '@/ui/components';
 import { PayButtons } from '@/ui/PayButtons';
 import { HomeButton } from '@/ui/HomeButton';
 import { colors, radius, space } from '@/ui/theme';
@@ -147,7 +147,7 @@ export default function Mesa() {
           )}
           {/* Lo que no son platos (servicio, pan, propina), en su propia línea. */}
           {(bill.x ?? 0) > 0 ? (
-            <Text style={{ color: colors.text, fontSize: 17 }}>🧾 {t('fixa.extraLine', { amount: money(bill.x ?? 0), each: money(Math.round((bill.x ?? 0) / bill.n)) })}</Text>
+            <IconText style={{ color: colors.text, fontSize: 17 }}>🧾 {t('fixa.extraLine', { amount: money(bill.x ?? 0), each: money(Math.round((bill.x ?? 0) / bill.n)) })}</IconText>
           ) : null}
           {sharedPart(bill) > 0 ? (
             <Muted style={{ fontSize: 16 }}>

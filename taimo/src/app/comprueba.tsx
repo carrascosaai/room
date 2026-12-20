@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { checklistResult, scamRisk, scamSigns, type ScamSign } from '@/domain/scam';
 import { useI18n, type TKey } from '@/i18n';
 import { useStore } from '@/store/store';
-import { Button, Card, H2, Input, Muted, Row, Screen, useFontScale } from '@/ui/components';
+import { Button, Card, H2, Input, Muted, Row, Screen, useFontScale, IconText } from '@/ui/components';
 import { CallTrusted, TrustedForm } from '@/ui/Trusted';
 import { colors, radius, space } from '@/ui/theme';
 
@@ -82,7 +82,7 @@ export default function Comprueba() {
             </Text>
           ))}
           <CallTrusted />
-          <Text style={{ color: colors.text, fontSize: fs(17), lineHeight: fs(24) }}>🏦 {t('scam.bankHint')}</Text>
+          <IconText style={{ color: colors.text, fontSize: fs(17), lineHeight: fs(24) }}>🏦 {t('scam.bankHint')}</IconText>
         </View>
       ) : result === 'ok' ? (
         <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
@@ -112,7 +112,7 @@ export default function Comprueba() {
         {checked ? (
           checked.length ? (
             <View style={{ gap: space.sm }} accessibilityLiveRegion="polite">
-              <Text style={{ color: colors.danger, fontSize: fs(19), fontWeight: '700' }}>⚠️ {t('scam.signsFound')}</Text>
+              <IconText style={{ color: colors.danger, fontSize: fs(19), fontWeight: '700' }}>⚠️ {t('scam.signsFound')}</IconText>
               {checked.map((s) => (
                 <Text key={s} style={{ color: colors.text, fontSize: fs(18), lineHeight: fs(25) }}>
                   • {t(SIGN_TEXT[s])}

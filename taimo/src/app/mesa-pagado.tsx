@@ -6,7 +6,7 @@ import { Platform, Text } from 'react-native';
 import { decodeClaim, encodeClaim, previewTableClaim } from '@/domain/table';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
-import { BigButton, Button, Card, Empty, Muted, Screen } from '@/ui/components';
+import { BigButton, Button, Card, Empty, Muted, Screen, IconText } from '@/ui/components';
 import { tableClaimMessage } from '@/ui/messages';
 import { HomeButton } from '@/ui/HomeButton';
 import { colors } from '@/ui/theme';
@@ -59,7 +59,7 @@ export default function MesaPagado() {
         </Card>
         {msg?.warning ? (
           <Card style={{ borderColor: colors.warning, borderWidth: 1.5 }}>
-            <Text style={{ color: colors.text, fontSize: 17, lineHeight: 24 }}>⚠️ {msg.warning}</Text>
+            <IconText style={{ color: colors.text, fontSize: 17, lineHeight: 24 }}>⚠️ {msg.warning}</IconText>
           </Card>
         ) : null}
         <BigButton label={t('mesa.seeTable')} onPress={() => router.replace({ pathname: '/mesa-nueva', params: { groupId: group.id } })} />

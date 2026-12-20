@@ -16,7 +16,7 @@ import { useI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
 import { sameName } from '@/domain/names';
 import { createRemoteGroup, inviteLink, SyncError, syncConfigured, webBase } from '@/sync/api';
-import { Button, Card, Chip, Empty, H2, Input, Muted, Notice, ProgressBar, Row, Screen } from '@/ui/components';
+import { Button, Card, Chip, Empty, H2, Input, Muted, Notice, ProgressBar, Row, Screen, IconText } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { CurrencyButton, CurrencyPicker, currencyFlag } from '@/ui/CurrencyPicker';
 import { ExpenseRow } from '@/ui/ExpenseRow';
@@ -458,7 +458,7 @@ function CoupleCard({ group }: { group: Group }) {
         {cell(t('couple.theirPart', { name: partner.name }), ours.shares[partner.id] ?? 0, pct(partner.id))}
       </Row>
       <View style={{ backgroundColor: colors.bg, borderRadius: radius.md, padding: space.md, gap: 2 }}>
-        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>🔒 {t('couple.mine', { amount: money(mine) })}</Text>
+        <IconText style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>🔒 {t('couple.mine', { amount: money(mine) })}</IconText>
         <Muted>{t('couple.private', { name: partner.name })}</Muted>
       </View>
     </Card>

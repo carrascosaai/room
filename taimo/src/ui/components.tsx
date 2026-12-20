@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { category } from '@/domain/categories';
@@ -109,6 +109,23 @@ export function Button({
   );
 }
 
+/** Texto que empieza por un emoji conocido («🔔 Avisos»): el emoji se dibuja como icono de línea del mismo color. */
+export function IconText({ children, style, iconColor }: { children: ReactNode; style?: TextStyle | TextStyle[]; iconColor?: string }) {
+  const f = useFontScale();
+  const { icon, text } = splitIcon(children);
+  if (!icon) return <Text style={style}>{children}</Text>;
+  const flat = StyleSheet.flatten(style) ?? {};
+  const size = Math.round((flat.fontSize ?? f(16)) * 1.1);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+      <View style={{ paddingTop: Math.max(0, ((flat.lineHeight ?? size * 1.3) - size) / 2) }}>
+        <Icon name={icon} size={size} color={iconColor ?? (flat.color as string) ?? colors.text} stroke={2.1} />
+      </View>
+      <Text style={[flat, { flexShrink: 1, textAlign: flat.textAlign === 'center' ? 'left' : flat.textAlign }]}>{text}</Text>
+    </View>
+  );
+}
+
 /** Botón grande y claro para las acciones principales (Inicio). */
 // Los emojis de los botones grandes se ven como iconos de línea, como en el resto de la app.
 // (Los que no están aquí, como el emoji de un grupo, se dejan tal cual.)
@@ -117,7 +134,7 @@ const BUTTON_ICONS: Record<string, IconName> = {
   '💳': 'card', '💶': 'cash', '📤': 'share', '🤔': 'search', '🚫': 'x', '📷': 'camera',
   '🛡️': 'shield', '🔎': 'search', '🔍': 'search', '🔒': 'lock', '🏦': 'bank', '🐷': 'wallet', '🐜': 'coffee',
   '📉': 'trendDown', '📈': 'trendUp', '📋': 'copy', '➕': 'plus', '🍽️': 'utensils', '🛍️': 'bag', '🎁': 'gift',
-  '🎯': 'target', '🔔': 'bell', '⚠️': 'alert', '🤖': 'phone', '🍏': 'phone', '📅': 'calendar', '🤝': 'users', '✨': 'zap',
+  '🎯': 'target', '🔔': 'bell', '⚠️': 'alert', '🤖': 'phone', '🍏': 'phone', '📅': 'calendar', '🤝': 'users', '✨': 'zap', '⚡': 'zap', '🧾': 'receipt', '👍': 'check', '🧘': 'heart', '⏳': 'info',
 };
 
 /** Separa un emoji conocido al principio del texto («💬 Opinión») para dibujarlo como icono de línea. */

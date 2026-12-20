@@ -7,7 +7,7 @@ import { parseAmount } from '@/domain/money';
 import { discreetI18n, useI18n } from '@/i18n';
 import { scheduleWishReminder } from '@/notifications/local';
 import { newId, useStore } from '@/store/store';
-import { Button, Card, Input, Muted, Row, Screen } from '@/ui/components';
+import { Button, Card, Input, Muted, Row, Screen, IconText } from '@/ui/components';
 import { colors, space } from '@/ui/theme';
 import { workCost } from '@/ui/workTime';
 
@@ -35,7 +35,7 @@ export default function Wishlist() {
   return (
     <Screen>
       <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-        <Text style={{ color: colors.text, fontSize: 22, fontWeight: '700' }}>🧘 {t('wish.saved', { amount: money(saved.total) })}</Text>
+        <IconText style={{ color: colors.text, fontSize: 22, fontWeight: '700' }}>🧘 {t('wish.saved', { amount: money(saved.total) })}</IconText>
         <Muted>{t('wish.hint')}</Muted>
       </Card>
 

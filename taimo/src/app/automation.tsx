@@ -22,7 +22,7 @@ import { PAYMENT_APPS, parsePastedPayment } from '@/domain/notifications';
 import { useI18n, type TKey } from '@/i18n';
 import { ensureNotificationPermission } from '@/notifications/local';
 import { useStore } from '@/store/store';
-import { Button, Card, H2, Muted, Row, Screen } from '@/ui/components';
+import { Button, Card, H2, Muted, Row, Screen, IconText } from '@/ui/components';
 import { colors, radius, space } from '@/ui/theme';
 
 const EXAMPLES = 'Google Wallet, Samsung Wallet, PayPal, Revolut, BBVA, Santander, Nubank, Mercado Pago, Chase, Monzo, Paytm, PhonePe, Alipay, M-PESA, SMS';
@@ -255,7 +255,7 @@ function BankNoticeSetup() {
   if (major < 27) {
     return (
       <Card style={{ borderColor: colors.primary }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>🔔 {t('ios27.title')}</Text>
+        <IconText style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>🔔 {t('ios27.title')}</IconText>
         <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22 }}>{t('ios27.update')}</Text>
       </Card>
     );
@@ -263,7 +263,7 @@ function BankNoticeSetup() {
   return (
     <>
       <Card style={{ borderColor: colors.primary, borderWidth: 1.5 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 18 }}>🔔 {t('ios27.title')}</Text>
+        <IconText style={{ color: colors.text, fontWeight: '700', fontSize: 18 }}>🔔 {t('ios27.title')}</IconText>
         <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22 }}>{t('ios27.text')}</Text>
       </Card>
       <Steps steps={['ios27.step1', 'ios27.step2', 'ios27.step3', 'ios27.step4', 'ios27.step5']} />
