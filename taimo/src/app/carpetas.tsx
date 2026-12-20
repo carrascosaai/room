@@ -54,7 +54,7 @@ export default function Carpetas() {
         {own.length ? (
           <ListGroup>
             {own.map((f) => (
-              <ListRow key={f.id} icon={category(f.id).icon} iconColor={f.color} title={f.label} subtitle={sub(f.id)} value={val(f.id)} valueColor={valColor(f.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: f.id } })} />
+              <ListRow key={f.id} icon={category(f.id).icon} iconColor={f.color} title={f.label} subtitle={sub(f.id)} value={val(f.id)} valueColor={valColor(f.id)} titleLines={2} onPress={() => router.push({ pathname: '/carpeta', params: { id: f.id } })} />
             ))}
           </ListGroup>
         ) : (
@@ -65,7 +65,7 @@ export default function Carpetas() {
         <SectionLabel>{t('s2.builtinFolders')}</SectionLabel>
         <ListGroup>
           {CATEGORIES.map((c) => (
-            <ListRow key={c.id} icon={c.icon} iconColor={c.color} title={t(`cat.${c.id}`)} subtitle={sub(c.id)} value={val(c.id)} valueColor={valColor(c.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: c.id } })} />
+            <ListRow key={c.id} icon={c.icon} iconColor={c.color} title={t(`cat.${c.id}`)} subtitle={sub(c.id)} value={val(c.id)} valueColor={valColor(c.id)} titleLines={2} onPress={() => router.push({ pathname: '/carpeta', params: { id: c.id } })} />
           ))}
         </ListGroup>
       </ScrollView>
