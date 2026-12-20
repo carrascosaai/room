@@ -1093,6 +1093,8 @@ const pl: Translation = {
     myFolders: "Moje foldery",
     builtinFolders: "Foldery Taimo",
     noFolders: "Nie utworzono jeszcze żadnego.",
+    folderLeft: "zostało {left} z {budget}",
+    folderOver: "{amount} ponad limit",
     folderCount: {"one": "{count} wydatek", "few": "{count} wydatki", "many": "{count} wydatków", "other": "{count} wydatku"},
     editFolder: "Edytuj folder",
     deleteFolder: "Usuń folder",

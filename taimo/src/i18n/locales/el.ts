@@ -1063,6 +1063,8 @@ const el: Translation = {
     myFolders: "Οι φάκελοί μου",
     builtinFolders: "Φάκελοι του Taimo",
     noFolders: "Δεν έχεις δημιουργήσει ακόμη κανέναν.",
+    folderLeft: "απομένουν {left} από {budget}",
+    folderOver: "{amount} πάνω από το όριο",
     folderCount: {"one": "{count} έξοδο", "other": "{count} έξοδα"},
     editFolder: "Επεξεργασία φακέλου",
     deleteFolder: "Διαγραφή φακέλου",

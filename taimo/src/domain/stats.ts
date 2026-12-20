@@ -162,3 +162,17 @@ export function changePct(total: Cents, previous: Cents | null): number | null {
   if (previous === null || previous === 0) return null;
   return Math.round(((total - previous) / previous) * 100);
 }
+
+/**
+ * El cambio para leerlo de un vistazo: «+12%» o, si el periodo anterior casi no
+ * tenía gastos y el porcentaje se dispara («+1697%»), la diferencia en dinero
+ * («+525,00 €»), que se entiende mejor. Con flechas («▲ +12%», «▼ 8%») si se pide.
+ */
+export function changeText(total: Cents, previous: Cents | null, money: (c: Cents) => string, arrows = false): string | null {
+  const pct = changePct(total, previous);
+  if (pct === null) return null;
+  const up = pct > 0;
+  const value = Math.abs(pct) >= 200 ? money(Math.abs(total - (previous ?? 0))) : `${Math.abs(pct)}%`;
+  if (arrows) return `${up ? '▲ +' : '▼ '}${value}`;
+  return `${up ? '+' : pct < 0 ? '−' : ''}${value}`;
+}

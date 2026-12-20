@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { category } from '@/domain/categories';
 import { monthRecap } from '@/domain/insights';
-import { changePct } from '@/domain/stats';
+import { changePct, changeText } from '@/domain/stats';
 import { isRecapSeason } from '@/domain/yearRecap';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
@@ -38,8 +38,8 @@ export default function Recap() {
             icon: 'activity' as IconName,
             // Mes sin terminar: contra los mismos días del anterior («frente a 1–14 sept»), como en Resumen.
             text: r.partial
-              ? t('ins.vsRange', { change: `${change > 0 ? '+' : ''}${change}%`, range: `${dm(r.previousRange.start)}–${dm(new Date(r.previousRange.end.getTime() - 1))}` })
-              : t('recap.vs', { change: `${change > 0 ? '+' : ''}${change}%` }),
+              ? t('ins.vsRange', { change: changeText(r.spent, r.previous || null, money)!, range: `${dm(r.previousRange.start)}–${dm(new Date(r.previousRange.end.getTime() - 1))}` })
+              : t('recap.vs', { change: changeText(r.spent, r.previous || null, money)! }),
           },
         ]
       : []),

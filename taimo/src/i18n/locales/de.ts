@@ -1063,6 +1063,8 @@ const de: Translation = {
     myFolders: "Meine Ordner",
     builtinFolders: "Taimo-Ordner",
     noFolders: "Du hast noch keinen erstellt.",
+    folderLeft: "noch {left} von {budget}",
+    folderOver: "{amount} über dem Limit",
     folderCount: {"one": "{count} Ausgabe", "other": "{count} Ausgaben"},
     editFolder: "Ordner bearbeiten",
     deleteFolder: "Ordner löschen",

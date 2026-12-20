@@ -1063,6 +1063,8 @@ const fi: Translation = {
     myFolders: "Omat kansiot",
     builtinFolders: "Taimon kansiot",
     noFolders: "Et ole vielä luonut yhtään.",
+    folderLeft: "{left} jäljellä, raja {budget}",
+    folderOver: "{amount} yli rajan",
     folderCount: {"one": "{count} kulu", "other": "{count} kulua"},
     editFolder: "Muokkaa kansiota",
     deleteFolder: "Poista kansio",

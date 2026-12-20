@@ -1063,6 +1063,8 @@ const sv: Translation = {
     myFolders: "Mina mappar",
     builtinFolders: "Taimos mappar",
     noFolders: "Du har inte skapat någon än.",
+    folderLeft: "{left} kvar av {budget}",
+    folderOver: "{amount} över gränsen",
     folderCount: {"one": "{count} utgift", "other": "{count} utgifter"},
     editFolder: "Redigera mapp",
     deleteFolder: "Radera mapp",

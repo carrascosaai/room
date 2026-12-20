@@ -1094,6 +1094,8 @@ const en = {
     myFolders: "My folders",
     builtinFolders: "Taimo folders",
     noFolders: "You haven't created any yet.",
+    folderLeft: "{left} left of {budget}",
+    folderOver: "{amount} over the limit",
     folderCount: {"one": "{count} expense", "other": "{count} expenses"},
     editFolder: "Edit folder",
     deleteFolder: "Delete folder",

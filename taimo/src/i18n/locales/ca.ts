@@ -1063,6 +1063,8 @@ const ca: Translation = {
     myFolders: "Les meves carpetes",
     builtinFolders: "Carpetes de Taimo",
     noFolders: "Encara no n'has creat cap.",
+    folderLeft: "queden {left} de {budget}",
+    folderOver: "{amount} per sobre del límit",
     folderCount: {"one": "{count} despesa", "other": "{count} despeses"},
     editFolder: "Editar carpeta",
     deleteFolder: "Esborrar carpeta",

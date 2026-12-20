@@ -1063,6 +1063,8 @@ const da: Translation = {
     myFolders: "Mine mapper",
     builtinFolders: "Taimos mapper",
     noFolders: "Du har ikke oprettet nogen endnu.",
+    folderLeft: "{left} tilbage af {budget}",
+    folderOver: "{amount} over grænsen",
     folderCount: {"one": "{count} udgift", "other": "{count} udgifter"},
     editFolder: "Rediger mappe",
     deleteFolder: "Slet mappe",

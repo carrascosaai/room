@@ -29,13 +29,19 @@ export default function Carpetas() {
     return m;
   }, [state.expenses, state.groups, month]);
   const own = state.folders ?? [];
-  const sub = (id: string) => t('s2.folderCount', { count: totals.get(id)?.count ?? 0 });
-  const val = (id: string) => {
-    const spent = totals.get(id)?.sum ?? 0;
-    const limit = state.budgets[id as keyof typeof state.budgets] ?? 0;
-    if (limit) return `${money(spent)} / ${money(limit)}`;
-    return spent ? money(spent) : undefined;
+  // A la derecha solo lo gastado este mes (no se corta el nombre); el límite va debajo,
+  // en rojo si te has pasado.
+  const limitOf = (id: string) => state.budgets[id as keyof typeof state.budgets] ?? 0;
+  const spentOf = (id: string) => totals.get(id)?.sum ?? 0;
+  const sub = (id: string) => {
+    const count = t('s2.folderCount', { count: totals.get(id)?.count ?? 0 });
+    const limit = limitOf(id);
+    if (!limit) return count;
+    const spent = spentOf(id);
+    return `${count} · ${spent > limit ? t('s2.folderOver', { amount: money(spent - limit) }) : t('s2.folderLeft', { left: money(limit - spent), budget: money(limit) })}`;
   };
+  const val = (id: string) => (spentOf(id) ? money(spentOf(id)) : undefined);
+  const valColor = (id: string) => (limitOf(id) && spentOf(id) > limitOf(id) ? colors.danger : undefined);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
@@ -48,7 +54,7 @@ export default function Carpetas() {
         {own.length ? (
           <ListGroup>
             {own.map((f) => (
-              <ListRow key={f.id} icon={category(f.id).icon} iconColor={f.color} title={f.label} subtitle={sub(f.id)} value={val(f.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: f.id } })} />
+              <ListRow key={f.id} icon={category(f.id).icon} iconColor={f.color} title={f.label} subtitle={sub(f.id)} value={val(f.id)} valueColor={valColor(f.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: f.id } })} />
             ))}
           </ListGroup>
         ) : (
@@ -59,7 +65,7 @@ export default function Carpetas() {
         <SectionLabel>{t('s2.builtinFolders')}</SectionLabel>
         <ListGroup>
           {CATEGORIES.map((c) => (
-            <ListRow key={c.id} icon={c.icon} iconColor={c.color} title={t(`cat.${c.id}`)} subtitle={sub(c.id)} value={val(c.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: c.id } })} />
+            <ListRow key={c.id} icon={c.icon} iconColor={c.color} title={t(`cat.${c.id}`)} subtitle={sub(c.id)} value={val(c.id)} valueColor={valColor(c.id)} onPress={() => router.push({ pathname: '/carpeta', params: { id: c.id } })} />
           ))}
         </ListGroup>
       </ScrollView>

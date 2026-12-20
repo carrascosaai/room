@@ -1063,6 +1063,8 @@ const fr: Translation = {
     myFolders: "Mes dossiers",
     builtinFolders: "Dossiers Taimo",
     noFolders: "Vous n'en avez encore créé aucun.",
+    folderLeft: "reste {left} sur {budget}",
+    folderOver: "{amount} au-dessus de la limite",
     folderCount: {"one": "{count} dépense", "other": "{count} dépenses"},
     editFolder: "Modifier le dossier",
     deleteFolder: "Supprimer le dossier",

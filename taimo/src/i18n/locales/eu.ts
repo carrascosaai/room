@@ -1063,6 +1063,8 @@ const eu: Translation = {
     myFolders: "Nire karpetak",
     builtinFolders: "Taimoren karpetak",
     noFolders: "Oraindik ez duzu bat ere sortu.",
+    folderLeft: "{left} geratzen dira (muga: {budget})",
+    folderOver: "{amount} mugaren gainetik",
     folderCount: {"one": "Gastu {count}", "other": "{count} gastu"},
     editFolder: "Editatu karpeta",
     deleteFolder: "Ezabatu karpeta",

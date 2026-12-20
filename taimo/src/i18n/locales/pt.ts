@@ -1063,6 +1063,8 @@ const pt: Translation = {
     myFolders: "As minhas pastas",
     builtinFolders: "Pastas do Taimo",
     noFolders: "Ainda não criaste nenhuma.",
+    folderLeft: "restam {left} de {budget}",
+    folderOver: "{amount} acima do limite",
     folderCount: {"one": "{count} despesa", "other": "{count} despesas"},
     editFolder: "Editar pasta",
     deleteFolder: "Apagar pasta",

@@ -1063,6 +1063,8 @@ const gl: Translation = {
     myFolders: "Os meus cartafoles",
     builtinFolders: "Cartafoles de Taimo",
     noFolders: "Aínda non creaches ningún.",
+    folderLeft: "quedan {left} de {budget}",
+    folderOver: "{amount} por riba do límite",
     folderCount: {"one": "{count} gasto", "other": "{count} gastos"},
     editFolder: "Editar cartafol",
     deleteFolder: "Borrar cartafol",

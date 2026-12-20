@@ -1063,6 +1063,8 @@ const nl: Translation = {
     myFolders: "Mijn mappen",
     builtinFolders: "Taimo-mappen",
     noFolders: "Je hebt er nog geen gemaakt.",
+    folderLeft: "nog {left} van {budget}",
+    folderOver: "{amount} boven de limiet",
     folderCount: {"one": "{count} uitgave", "other": "{count} uitgaven"},
     editFolder: "Map bewerken",
     deleteFolder: "Map verwijderen",

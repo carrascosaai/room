@@ -1078,6 +1078,8 @@ const ro: Translation = {
     myFolders: "Dosarele mele",
     builtinFolders: "Dosarele Taimo",
     noFolders: "Încă nu ai creat niciunul.",
+    folderLeft: "rămân {left} din {budget}",
+    folderOver: "{amount} peste limită",
     folderCount: {"one": "{count} cheltuială", "few": "{count} cheltuieli", "other": "{count} de cheltuieli"},
     editFolder: "Editează dosarul",
     deleteFolder: "Șterge dosarul",

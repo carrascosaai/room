@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { changePct, periodStats, rangeOf, shiftAnchor } from '../src/domain/stats';
+import { changePct, changeText, periodStats, rangeOf, shiftAnchor } from '../src/domain/stats';
 import type { Expense } from '../src/domain/types';
 
 const e = (date: Date, amount: number, category: Expense['category'] = 'ocio'): Expense => ({
@@ -84,4 +84,11 @@ describe('estadísticas por periodo', () => {
     expect(shiftAnchor('year', now, -1)).toEqual(new Date(2025, 0, 1));
     expect(shiftAnchor('day', now, -1).getDate()).toBe(13);
   });
+});
+
+describe('changeText', () => {
+  const m = (c: number) => `${(c / 100).toFixed(2)} €`;
+  it('porcentaje normal', () => { expect(changeText(1200, 1000, m)).toBe('+20%'); expect(changeText(800, 1000, m)).toBe('−20%'); expect(changeText(800, 1000, m, true)).toBe('▼ 20%'); });
+  it('si se dispara, en dinero', () => { expect(changeText(59278, 3300, m, true)).toBe('▲ +559.78 €'); expect(changeText(100, 10000, m)).toBe('−99%'); });
+  it('sin anterior, nada', () => expect(changeText(100, 0, m)).toBeNull());
 });

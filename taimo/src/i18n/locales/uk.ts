@@ -1093,6 +1093,8 @@ const uk: Translation = {
     myFolders: "Мої папки",
     builtinFolders: "Папки Taimo",
     noFolders: "Ти ще не створив жодної.",
+    folderLeft: "залишилось {left} з {budget}",
+    folderOver: "{amount} понад ліміт",
     folderCount: {"one": "{count} витрата", "few": "{count} витрати", "many": "{count} витрат", "other": "{count} витрати"},
     editFolder: "Редагувати папку",
     deleteFolder: "Видалити папку",

@@ -1093,6 +1093,8 @@ const cs: Translation = {
     myFolders: "Moje složky",
     builtinFolders: "Složky Taimo",
     noFolders: "Zatím jsi žádnou nevytvořil.",
+    folderLeft: "zbývá {left} z {budget}",
+    folderOver: "{amount} nad limit",
     folderCount: {"one": "{count} výdaj", "few": "{count} výdaje", "many": "{count} výdajů", "other": "{count} výdajů"},
     editFolder: "Upravit složku",
     deleteFolder: "Smazat složku",

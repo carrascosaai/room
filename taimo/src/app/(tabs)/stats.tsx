@@ -6,7 +6,7 @@ import { monthKey } from '@/domain/budget';
 import { category } from '@/domain/categories';
 import { smallHabits } from '@/domain/habits';
 import { detectSubscriptions, nextCharge } from '@/domain/insights';
-import { changePct, periodStats, shiftAnchor, type Bucket, type Period, type Range } from '@/domain/stats';
+import { changePct, changeText, periodStats, shiftAnchor, type Bucket, type Period, type Range } from '@/domain/stats';
 import { useI18n, type I18n, type TKey } from '@/i18n';
 import { workCost } from '@/ui/workTime';
 import { useStore } from '@/store/store';
@@ -233,7 +233,7 @@ export default function Stats() {
           <Text style={{ color: change === null ? colors.textMuted : change > 0 ? colors.warning : colors.success, fontSize: 15 }}>
             {change === null
               ? t('stats.noPrevious')
-              : t('ins.vsRange', { change: `${change > 0 ? '▲ +' : '▼ '}${change}%`, range: rangeLabel(i18n, period, stats.previousRange!, stats.partial) })}
+              : t('ins.vsRange', { change: changeText(stats.total, stats.previousTotal, money, true)!, range: rangeLabel(i18n, period, stats.previousRange!, stats.partial) })}
           </Text>
         ) : null}
         {avg ? <Muted>{avg}</Muted> : null}

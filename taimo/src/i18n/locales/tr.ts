@@ -1063,6 +1063,8 @@ const tr: Translation = {
     myFolders: "Klasörlerim",
     builtinFolders: "Taimo klasörleri",
     noFolders: "Henüz hiç oluşturmadın.",
+    folderLeft: "{budget} limitten {left} kaldı",
+    folderOver: "limitin {amount} üzerinde",
     folderCount: {"one": "{count} harcama", "other": "{count} harcama"},
     editFolder: "Klasörü düzenle",
     deleteFolder: "Klasörü sil",
