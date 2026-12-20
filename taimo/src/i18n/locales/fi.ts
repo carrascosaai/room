@@ -974,6 +974,7 @@ const fi: Translation = {
     infoExpenses: "Menot",
     infoGroups: "Ryhmät",
     infoCapture: "Tunnistus",
+    infoErrors: "Viimeisimmät virheet",
   },
   ios27: {
     title: "Uutta iOS 27:ssä: myös muovikortti",

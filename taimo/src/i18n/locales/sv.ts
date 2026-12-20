@@ -974,6 +974,7 @@ const sv: Translation = {
     infoExpenses: "Utgifter",
     infoGroups: "Grupper",
     infoCapture: "Igenkänning",
+    infoErrors: "Senaste fel",
   },
   ios27: {
     title: "Nytt i iOS 27: även plastkortet",

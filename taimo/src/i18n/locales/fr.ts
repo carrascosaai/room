@@ -974,6 +974,7 @@ const fr: Translation = {
     infoExpenses: "Dépenses",
     infoGroups: "Groupes",
     infoCapture: "Détection",
+    infoErrors: "Erreurs récentes",
   },
   ios27: {
     title: "Nouveau dans iOS 27 : la carte physique aussi",

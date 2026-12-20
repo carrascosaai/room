@@ -1004,6 +1004,7 @@ const pl: Translation = {
     infoExpenses: "Wydatki",
     infoGroups: "Grupy",
     infoCapture: "Wykrywanie",
+    infoErrors: "Ostatnie błędy",
   },
   ios27: {
     title: "Nowość w iOS 27: także plastikowa karta",

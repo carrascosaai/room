@@ -974,6 +974,7 @@ const eu: Translation = {
     infoExpenses: "Gastuak",
     infoGroups: "Taldeak",
     infoCapture: "Detekzioa",
+    infoErrors: "Azken akatsak",
   },
   ios27: {
     title: "Berria iOS 27n: plastikozko txartela ere bai",

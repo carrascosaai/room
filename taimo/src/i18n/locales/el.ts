@@ -974,6 +974,7 @@ const el: Translation = {
     infoExpenses: "Έξοδα",
     infoGroups: "Ομάδες",
     infoCapture: "Ανίχνευση",
+    infoErrors: "Πρόσφατα σφάλματα",
   },
   ios27: {
     title: "Νέο στο iOS 27: και η πλαστική κάρτα",

@@ -974,6 +974,7 @@ const da: Translation = {
     infoExpenses: "Udgifter",
     infoGroups: "Grupper",
     infoCapture: "Genkendelse",
+    infoErrors: "Seneste fejl",
   },
   ios27: {
     title: "Nyt i iOS 27: også plastikkortet",

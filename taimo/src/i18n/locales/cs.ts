@@ -1004,6 +1004,7 @@ const cs: Translation = {
     infoExpenses: "Výdaje",
     infoGroups: "Skupiny",
     infoCapture: "Rozpoznávání",
+    infoErrors: "Nedávné chyby",
   },
   ios27: {
     title: "Novinka v iOS 27: i plastová karta",

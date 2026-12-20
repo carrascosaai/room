@@ -9,6 +9,7 @@
 | Gastos, carpetas, presupuestos, metas, notas | En el móvil (AsyncStorage) | Solo en la copia en la nube (si inicias sesión) y, si están en un grupo compartido, al servidor del grupo. |
 | Lo que ganas al mes, nómina, Bizum y transferencias recibidos, saldos de las cuentas | En el móvil | **No.** Corregido hoy: antes la nómina, los recibidos y los saldos sí iban en la copia en la nube. |
 | Texto de los avisos del banco | Solo en el móvil, mientras se procesa. Con el «modo comprobación» encendido se guardan como mucho 15 avisos no entendidos. | No. Solo si el usuario decide mandarlos desde «Danos tu opinión». |
+| Registro de fallos de la app | Solo en el móvil, los últimos 10, ya limpios (sin números, comercios, nombres, correos ni enlaces). | No. Solo si el usuario lo manda desde «Danos tu opinión». Se borra con «Borrar todos mis datos». |
 | Fotos de tickets | Las elige el usuario. El texto se lee en el móvil (ML Kit o Vision). | No. ⚖️ Google dice que ML Kit puede enviar métricas técnicas anónimas; hay que confirmarlo. |
 | Gastos de un grupo compartido, nombres de los miembros, «cómo te pagan» | Servidor Supabase | Sí. Cualquiera con el código del grupo los ve; es la idea de compartir. |
 | Cuenta (Apple o Google) | Supabase Auth | Sí, si el usuario inicia sesión. |

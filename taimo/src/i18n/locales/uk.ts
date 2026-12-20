@@ -1004,6 +1004,7 @@ const uk: Translation = {
     infoExpenses: "Витрати",
     infoGroups: "Групи",
     infoCapture: "Розпізнавання",
+    infoErrors: "Останні помилки",
   },
   ios27: {
     title: "Нове в iOS 27: і пластикова картка",

@@ -974,6 +974,7 @@ const ca: Translation = {
     infoExpenses: "Despeses",
     infoGroups: "Grups",
     infoCapture: "Detecció",
+    infoErrors: "Errors recents",
   },
   ios27: {
     title: "Nou a iOS 27: també la targeta de plàstic",

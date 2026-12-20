@@ -974,6 +974,7 @@ const nb: Translation = {
     infoExpenses: "Utgifter",
     infoGroups: "Grupper",
     infoCapture: "Gjenkjenning",
+    infoErrors: "Nylige feil",
   },
   ios27: {
     title: "Nytt i iOS 27: også plastkortet",

@@ -1005,6 +1005,7 @@ const en = {
     infoExpenses: "Expenses",
     infoGroups: "Groups",
     infoCapture: "Detection",
+    infoErrors: "Recent errors",
   },
   ios27: {
     title: "New in iOS 27: your plastic card too",

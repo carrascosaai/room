@@ -21,6 +21,8 @@ import { ensureNotificationPermission } from '@/notifications/local';
 import { newId, useStore } from '@/store/store';
 import { canLock, unlock } from '@/auth/lock';
 import { clearMissed, drainPending, setDiagnostics } from 'taimo-capture';
+
+import { clearErrors } from '@/beta/errorLog';
 import { BetaSetting } from '@/beta/BetaAsk';
 import { AuthButtons } from '@/ui/AuthButtons';
 import { Button, Card, CategoryBadge, Chip, H2, Input, Muted, Row, Screen, Title } from '@/ui/components';
@@ -491,6 +493,7 @@ export default function Settings() {
                 // pagos aún sin recoger, avisos del modo comprobación y la sesión iniciada.
                 drainPending();
                 clearMissed();
+                clearErrors();
                 setDiagnostics(false);
                 signOut().catch(() => {});
                 dispatch({ type: 'reset' });

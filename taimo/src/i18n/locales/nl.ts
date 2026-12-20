@@ -974,6 +974,7 @@ const nl: Translation = {
     infoExpenses: "Uitgaven",
     infoGroups: "Groepen",
     infoCapture: "Herkenning",
+    infoErrors: "Recente fouten",
   },
   ios27: {
     title: "Nieuw in iOS 27: ook je plastic pas",

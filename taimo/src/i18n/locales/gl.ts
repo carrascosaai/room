@@ -974,6 +974,7 @@ const gl: Translation = {
     infoExpenses: "Gastos",
     infoGroups: "Grupos",
     infoCapture: "Detección",
+    infoErrors: "Fallos recentes",
   },
   ios27: {
     title: "Novo en iOS 27: tamén a tarxeta de plástico",

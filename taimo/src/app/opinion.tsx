@@ -1,10 +1,11 @@
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, Share, Switch, Text, View } from 'react-native';
 
 import { captureStatus, hasNotificationAccess, nativeCaptureAvailable } from 'taimo-capture';
 
+import { errorSummary, loadErrors } from '@/beta/errorLog';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
 import { BigButton, Card, H2, Input, Muted, Row, Screen } from '@/ui/components';
@@ -29,6 +30,11 @@ export default function Opinion() {
   const [text, setText] = useState('');
   const [withInfo, setWithInfo] = useState(true);
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    loadErrors().then((list) => setErrors(errorSummary(list)), () => {});
+  }, []);
 
   function deviceInfo(): string {
     const status = captureStatus();
@@ -41,6 +47,7 @@ export default function Opinion() {
       const seen = status?.seenAt ? new Date(status.seenAt).toISOString().slice(0, 16).replace('T', ' ') : '—';
       lines.push(`${t('opinion.infoCapture')}: ${hasNotificationAccess() ? '✓' : '✗'} · ${seen}`);
     }
+    if (errors.length) lines.push(`${t('opinion.infoErrors')}:`, ...errors);
     return lines.join('\n');
   }
 

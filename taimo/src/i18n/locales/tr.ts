@@ -974,6 +974,7 @@ const tr: Translation = {
     infoExpenses: "Harcamalar",
     infoGroups: "Gruplar",
     infoCapture: "Algılama",
+    infoErrors: "Son hatalar",
   },
   ios27: {
     title: "iOS 27'de yeni: plastik kart da",

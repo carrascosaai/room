@@ -10,6 +10,7 @@ import { setDiscreet, setIgnoredApps } from 'taimo-capture';
 
 import { unlock } from '@/auth/lock';
 import { useAccountSync } from '@/auth/useAccountSync';
+import { installErrorLog, recordError, scrub, whereFrom } from '@/beta/errorLog';
 import { trackOpen } from '@/beta/stats';
 import { useNativeCaptures } from '@/capture/useNativeCaptures';
 import { dueRecurring } from '@/domain/groupInsights';
@@ -23,6 +24,8 @@ import { StoreProvider, useStore } from '@/store/store';
 import { useGroupSync } from '@/sync/useGroupSync';
 import { applyTheme, colors } from '@/ui/theme';
 import { ToastHost } from '@/ui/Toast';
+
+installErrorLog();
 
 /** Tareas de fondo mientras la app está abierta. */
 function BackgroundWork() {
@@ -253,6 +256,15 @@ function ThemedRoot() {
  * Tus datos no se tocan. Va fuera de los textos traducidos por si el fallo es ahí.
  */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  const logged = useRef<Error | null>(null);
+  if (logged.current !== error) {
+    logged.current = error;
+    try {
+      recordError(error);
+    } catch {
+      // El registro nunca debe romper esta pantalla.
+    }
+  }
   let es = true;
   try {
     es = (getLocales()[0]?.languageCode ?? 'es') === 'es';
@@ -273,7 +285,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        onPress={() => Share.share({ message: `Taimo · ${Platform.OS} ${String(Platform.Version)}\n${error?.name ?? ''}: ${error?.message ?? ''}\n${(error?.stack ?? '').slice(0, 1500)}` }).catch(() => {})}
+        onPress={() => Share.share({ message: `Taimo · ${Platform.OS} ${String(Platform.Version)}\n${scrub(error?.name ?? '', 40)}: ${scrub(error?.message ?? '', 300)}\n${whereFrom(error?.stack)}` }).catch(() => {})}
         style={{ ...btn, alignSelf: 'stretch', borderWidth: 1, borderColor: '#5B8CFF' }}
       >
         <Text style={{ color: '#5B8CFF', fontSize: 17, fontWeight: '700' }}>{msg.send}</Text>

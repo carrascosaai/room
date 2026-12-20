@@ -989,6 +989,7 @@ const ro: Translation = {
     infoExpenses: "Cheltuieli",
     infoGroups: "Grupuri",
     infoCapture: "Detectare",
+    infoErrors: "Erori recente",
   },
   ios27: {
     title: "Nou în iOS 27: și cardul fizic",
