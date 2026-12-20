@@ -1,6 +1,7 @@
 import { homeOf, myShare, type ShareState } from './budget';
 import { CATEGORIES } from './categories';
 import type { CategoryId, Cents, Expense } from './types';
+import { dayCount } from './dates';
 
 export type Period = 'day' | 'week' | 'month' | 'year' | 'all';
 
@@ -140,7 +141,7 @@ export function periodStats(
 
   // Para la media solo cuentan los días que ya han pasado.
   const effectiveEnd = Math.min(range.end.getTime(), now.getTime() + 1);
-  const days = Math.max(1, Math.ceil((effectiveEnd - range.start.getTime()) / DAY));
+  const days = dayCount(range.start, effectiveEnd);
   const months = Math.max(1, Math.round(days / 30.44));
 
   return {

@@ -8,10 +8,13 @@ import type { Cents } from './types';
 export function parseAmount(input: string | number | null | undefined): Cents | null {
   if (input === null || input === undefined) return null;
   if (typeof input === 'number') {
-    return Number.isFinite(input) ? Math.round(Math.abs(input) * 100) : null;
+    return Number.isFinite(input) && Math.abs(input) <= MAX_AMOUNT ? Math.round(Math.abs(input) * 100) : null;
   }
-  const cleaned = input.replace(/[^\d.,]/g, '');
-  if (!/\d/.test(cleaned)) return null;
+  // Solo el primer número: «12,50 € (antes 15,00 €)» son 12,50 €, no 125.015 €.
+  // Un espacio o apóstrofo solo cuenta como separador de miles delante de 3 cifras («1 234,56», «1'234.50»).
+  const first = /(?:[.,](?=\d))?\d+(?:(?:[.,]|[\s\u00a0\u202f'’](?=\d{3}(?!\d)))\d+)*/.exec(input);
+  if (!first) return null;
+  const cleaned = first[0].replace(/[^\d.,]/g, '');
 
   const lastComma = cleaned.lastIndexOf(',');
   const lastDot = cleaned.lastIndexOf('.');
@@ -37,9 +40,12 @@ export function parseAmount(input: string | number | null | undefined): Cents | 
     }
   }
   const value = Number.parseFloat(normalized);
-  if (!Number.isFinite(value)) return null;
+  if (!Number.isFinite(value) || value > MAX_AMOUNT) return null;
   return Math.round(value * 100);
 }
+
+/** Más de 999.999.999,99 no es un gasto: es un error al escribir (y desbordaría las cuentas). */
+export const MAX_AMOUNT = 999_999_999.99;
 
 const formatter = new Intl.NumberFormat('es-ES', {
   style: 'currency',

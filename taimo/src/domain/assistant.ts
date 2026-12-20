@@ -9,6 +9,7 @@ import { findMoney } from './notifications';
 import { parseAmount } from './money';
 import type { AppState, Cents, CategoryId, Expense } from './types';
 import { convert, FALLBACK } from '../fx/fx';
+import { addDays, dayCount } from './dates';
 
 /**
  * Asistente que responde preguntas sobre tus gastos en el propio móvil (sin
@@ -77,7 +78,6 @@ const CAT_WORDS: Partial<Record<CategoryId, string[]>> = {
   estudios: ['estudios', 'universidad', 'libros', 'studies', 'books', 'education', 'etudes', 'studium', 'studio', 'estudos', 'estudis', 'studie'],
 };
 
-const DAY = 86_400_000;
 
 // Saludos: «hola» no es una pregunta sobre gastos.
 const GREETING = RX(['hola', 'buenas', 'buenos dias', 'buenas tardes', 'hello', 'hi', 'hey', 'good morning', 'bonjour', 'salut', 'hallo', 'guten tag', 'ciao', 'buongiorno', 'ola', 'oi', 'bom dia', 'bon dia', 'hoi', 'goedemorgen', 'hej', 'moi', 'czesc', 'ahoj', 'buna', 'merhaba', 'pryvit']);
@@ -88,16 +88,16 @@ function startOfDay(d: Date) {
 
 function periodRange(id: PeriodId, today: Date, month?: Date): Period {
   const t0 = startOfDay(today);
-  const monday = new Date(t0.getTime() - ((t0.getDay() + 6) % 7) * DAY);
+  const monday = addDays(t0, -((t0.getDay() + 6) % 7));
   switch (id) {
     case 'today':
-      return { id, start: t0, end: new Date(t0.getTime() + DAY) };
+      return { id, start: t0, end: addDays(t0, 1) };
     case 'yesterday':
-      return { id, start: new Date(t0.getTime() - DAY), end: t0 };
+      return { id, start: addDays(t0, -1), end: t0 };
     case 'thisWeek':
-      return { id, start: monday, end: new Date(monday.getTime() + 7 * DAY) };
+      return { id, start: monday, end: addDays(monday, 7) };
     case 'lastWeek':
-      return { id, start: new Date(monday.getTime() - 7 * DAY), end: monday };
+      return { id, start: addDays(monday, -7), end: monday };
     case 'lastMonth':
       return { id, start: new Date(t0.getFullYear(), t0.getMonth() - 1, 1), end: new Date(t0.getFullYear(), t0.getMonth(), 1) };
     case 'thisYear':
@@ -288,7 +288,7 @@ export function answer(question: string, { state, i18n, today = new Date() }: As
   }
   const total = filtered.reduce((s, e) => s + share(e), 0);
   if (intent === 'average') {
-    const days = Math.max(1, Math.ceil((Math.min(period.end.getTime(), today.getTime() + 1) - period.start.getTime()) / DAY));
+    const days = dayCount(period.start, Math.min(period.end.getTime(), today.getTime() + 1));
     return [t('asst.average', { period: periodLabel, amount: money(Math.round(total / days)) })];
   }
   if (!filtered.length) return [target ? t('asst.noneFor', { target, period: periodLabel }) : t('asst.none')];

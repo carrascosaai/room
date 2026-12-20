@@ -1,4 +1,5 @@
 import type { Cents } from './types';
+import { addDays } from './dates';
 
 /**
  * Paga para niños: huchas de mentira para aprender a manejar dinero. No hay
@@ -71,7 +72,7 @@ export function paydays(kid: Pick<Kid, 'weekday' | 'start'>, today: Date = new D
 export function nextPayday(kid: Pick<Kid, 'weekday' | 'start'>, today: Date = new Date()): Date {
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const startDay = dayStart(kid.start);
-  const from = startDay > base ? new Date(startDay.getTime() - DAY) : base;
+  const from = startDay > base ? addDays(startDay, -1) : base;
   const diff = (kid.weekday - from.getDay() + 7) % 7 || 7;
   return new Date(from.getFullYear(), from.getMonth(), from.getDate() + diff);
 }
