@@ -157,7 +157,8 @@ export function detectSubscriptions(expenses: Expense[], today: Date = new Date(
     if (days.some((a) => days.some((b) => Math.min(Math.abs(a - b), 31 - Math.abs(a - b)) > 6))) continue;
     const last = list.reduce((a, b) => (a.date > b.date ? a : b));
     if (new Date(last.date).getTime() < recent) continue;
-    found.push({ merchant: last.merchant, monthly: m, category: last.category, lastDate: last.date, months: months.size });
+    // Lo que cuesta ahora es lo del último cobro (si subió de precio, el nuevo), no la media.
+    found.push({ merchant: last.merchant, monthly: last.amount, category: last.category, lastDate: last.date, months: months.size });
   }
   return found.sort((a, b) => b.monthly - a.monthly);
 }

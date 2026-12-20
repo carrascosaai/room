@@ -104,8 +104,14 @@ function RootStack() {
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colors.bg },
+            // Las pantallas con la cabecera del sistema se ven como las nuevas:
+            // mismo fondo, sin raya debajo, título en negrita y flecha sin texto.
             headerStyle: { backgroundColor: colors.bg },
             headerTintColor: colors.text,
+            headerShadowVisible: false,
+            headerTitleStyle: { fontSize: 18, fontWeight: '700', color: colors.text },
+            headerBackButtonDisplayMode: 'minimal',
+            headerTitleAlign: 'left',
           }}
         >
           <Stack.Screen name="(tabs)" />

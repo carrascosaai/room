@@ -82,7 +82,7 @@ describe('suscripciones', () => {
     ];
     const subs = detectSubscriptions(expenses, today);
     expect(subs.map((s) => [s.merchant, s.monthly])).toEqual([
-      ['Netflix.com', 1299],
+      ['Netflix.com', 1399],
       ['Spotify', 1099],
     ]);
   });
@@ -138,5 +138,14 @@ describe('metas de ahorro', () => {
     expect(s.goals![0].saved).toBe(0);
     s = reducer(s, { type: 'deleteGoal', id: 'g' });
     expect(s.goals).toEqual([]);
+  });
+});
+
+describe('suscripción que sube de precio', () => {
+  it('cuenta el precio nuevo (el del último cobro)', () => {
+    const today = new Date(2026, 11, 20, 12);
+    const mk = (id: string, amount: number, m: number): Expense => ({ id, amount, merchant: 'Netflix', category: 'suscripciones', date: new Date(2026, m, 19, 10).toISOString(), source: 'manual' });
+    const subs = detectSubscriptions([mk('a', 1299, 9), mk('b', 1299, 10), mk('c', 1399, 11)], today);
+    expect(subs[0].monthly).toBe(1399);
   });
 });

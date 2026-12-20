@@ -1,9 +1,12 @@
-import { Text, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { chargesWithin, leftAfterCharges, upcomingCharges } from '@/domain/calendar';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
-import { Card, CategoryBadge, Empty, Muted, Row, Screen } from '@/ui/components';
+import { Card, CategoryBadge, Empty, useFontScale } from '@/ui/components';
+import { BigAmount, Header, ListGroup, ListRow } from '@/ui/kit';
 import { colors, space } from '@/ui/theme';
 
 const DAY = 86_400_000;
@@ -16,6 +19,7 @@ const DAY = 86_400_000;
 export default function Calendario() {
   const { state } = useStore();
   const { t, money, date } = useI18n();
+  const fs = useFontScale();
   const today = new Date();
   const charges = upcomingCharges(state, today, 30);
   const total = chargesWithin(charges, today, 30).total;
@@ -31,44 +35,50 @@ export default function Calendario() {
   }
 
   return (
-    <Screen>
-      <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primaryDark }}>
-        <Text style={{ color: colors.textMuted, fontSize: 18 }}>{t('cal.intro')}</Text>
-        <Text style={{ color: colors.text, fontSize: 46, fontWeight: '700' }} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header">
-          {money(total)}
-        </Text>
-        {after !== null && charges.length > 0 ? (
-          <Text style={{ color: after < 0 ? colors.danger : colors.text, fontSize: 18, lineHeight: 25 }}>
-            {after >= 0 ? t('cal.leftAfter', { amount: money(after) }) : t('cal.leftAfterOver', { amount: money(-after) })}
-          </Text>
-        ) : null}
-      </Card>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={{ paddingHorizontal: space.lg }}>
+        <Header back title={t('cal.title')} />
+      </View>
+      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl }}>
+        <View style={{ gap: space.xs }}>
+          <Text style={{ color: colors.textMuted, fontSize: fs(15) }}>{t('cal.intro')}</Text>
+          <BigAmount text={money(total)} size={40} />
+          {after !== null && charges.length > 0 ? (
+            <Text style={{ color: after < 0 ? colors.danger : colors.textMuted, fontSize: fs(15), lineHeight: fs(21) }}>
+              {after >= 0 ? t('cal.leftAfter', { amount: money(after) }) : t('cal.leftAfterOver', { amount: money(-after) })}
+            </Text>
+          ) : null}
+        </View>
 
-      {charges.length === 0 ? (
-        <Card>
-          <Empty emoji="📅" text={t('cal.empty')} />
-        </Card>
-      ) : (
-        <Card>
-          {charges.map((c) => (
-            <Row key={c.id} style={{ paddingVertical: space.xs }}>
-              <View style={{ width: 56, alignItems: 'center' }}>
-                <Text style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>{new Date(c.date).getDate()}</Text>
-                <Text style={{ color: colors.textMuted, fontSize: 14 }}>{date(c.date, { month: 'short' })}</Text>
-              </View>
-              <CategoryBadge id={c.category} size={36} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }} numberOfLines={1}>
-                  {c.name}
-                </Text>
-                <Muted>{`${when(c.date)} · ${c.kind === 'group' ? t('cal.group', { group: c.group ?? '' }) : t('cal.monthly')}`}</Muted>
-              </View>
-              <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>{money(c.amount)}</Text>
-            </Row>
-          ))}
-        </Card>
-      )}
-      <Muted style={{ textAlign: 'center' }}>{t('cal.note')}</Muted>
-    </Screen>
+        {charges.length === 0 ? (
+          <Card>
+            <Empty emoji="📅" text={t('cal.empty')} />
+          </Card>
+        ) : (
+          <ListGroup>
+            {charges.map((c) => (
+              <ListRow
+                key={c.id}
+                leading={
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                    <View style={{ width: 40, alignItems: 'center' }}>
+                      <Text style={{ color: colors.text, fontSize: fs(20), fontWeight: '700' }}>{new Date(c.date).getDate()}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: fs(12.5) }}>{date(c.date, { month: 'short' })}</Text>
+                    </View>
+                    <CategoryBadge id={c.category} size={36} />
+                  </View>
+                }
+                title={c.name}
+                subtitle={`${when(c.date)} · ${c.kind === 'group' ? t('cal.group', { group: c.group ?? '' }) : t('cal.monthly')}`}
+                value={money(c.amount)}
+                valueColor={colors.text}
+              />
+            ))}
+          </ListGroup>
+        )}
+        <Text style={{ color: colors.textFaint, fontSize: fs(13.5), textAlign: 'center', lineHeight: fs(19) }}>{t('cal.note')}</Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
