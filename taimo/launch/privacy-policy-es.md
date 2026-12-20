@@ -146,7 +146,7 @@ Los datos se guardan en servidores dentro del Espacio Económico Europeo [CONFIR
 
 - **En tu móvil:** hasta que los borres o desinstales la app.
 - **Cuenta y copia en la nube:** mientras tengas la cuenta. Si nos pides borrarla, la borramos en un plazo máximo de [30] días (al borrar la cuenta, la copia se borra con ella).
-- **Grupos compartidos:** mientras el grupo exista. Salir de un grupo en tu móvil no lo borra del servidor, porque los demás miembros lo siguen usando. [PLAZO: p. ej. «Borramos los grupos sin actividad durante 24 meses»] y puedes pedirnos que borremos un grupo escribiendo al correo de privacidad con su código.
+- **Grupos compartidos:** mientras el grupo exista. Salir de un grupo en tu móvil no lo borra del servidor, porque los demás miembros lo siguen usando. Borramos automáticamente los grupos que nadie ha usado durante [24] meses, con todos sus gastos. y puedes pedirnos que borremos un grupo escribiendo al correo de privacidad con su código.
 - **Registros técnicos del servidor y del alojamiento:** [PLAZO, p. ej. hasta 30 días], salvo que haga falta más por seguridad o por obligación legal.
 
 ## 8. Menores

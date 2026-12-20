@@ -46,7 +46,7 @@ En la app (`settings.privacyText`) y en la ficha de la tienda hay que usar esa f
 | P1 | El servidor no se ha probado de verdad, así que el RLS y el borrado de cuenta no están comprobados en producción. | Pruebas del punto 2.5 de TEST_PLAN.md antes de abrir los grupos. |
 | P2 | Los datos del móvil no van cifrados aparte; dependen del cifrado del sistema. | Opcional: cifrar con una clave en SecureStore. |
 | P2 | Los grupos compartidos no tienen dueño: quien tenga el código puede borrar o cambiar gastos. Los cambios son visibles y hay historial de borrados, pero no hay roles. | Aceptable para la versión 1. Explicarlo: «comparte el enlace solo con los del grupo». |
-| P2 | No se borran los grupos sin actividad. | Decidir un plazo (por ejemplo 24 meses) y programar el borrado. |
+| P2 | ~~No se borran los grupos sin actividad.~~ Preparado: migración `20261019000000_taimo_purge_inactive_groups.sql` (24 meses por defecto). | Decidir el plazo definitivo, escribirlo en la política y activar pg_cron en Supabase. |
 | P3 | Sin límite de peticiones propio en el servidor. | Vigilar el uso. |
 
 ## 4. Puntos para el abogado ⚖️

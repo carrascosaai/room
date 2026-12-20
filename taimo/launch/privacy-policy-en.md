@@ -146,7 +146,7 @@ Data is stored on servers inside the European Economic Area [CONFIRM region]. So
 
 - **On your phone:** until you delete it or uninstall the app.
 - **Account and cloud backup:** while you have the account. If you ask us to delete it, we do so within [30] days (the backup is deleted with the account).
-- **Shared groups:** while the group exists. Leaving a group on your phone doesn't delete it from the server, because other members still use it. [PERIOD: e.g. "We delete groups with no activity for 24 months"] and you can ask us to delete a group by emailing the privacy address with its code.
+- **Shared groups:** while the group exists. Leaving a group on your phone doesn't delete it from the server, because other members still use it. We automatically delete groups nobody has used for [24] months, with all their expenses. and you can ask us to delete a group by emailing the privacy address with its code.
 - **Server and hosting technical logs:** [PERIOD, e.g. up to 30 days], unless longer is needed for security or legal reasons.
 
 ## 8. Children
