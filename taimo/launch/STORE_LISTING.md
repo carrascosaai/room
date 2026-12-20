@@ -55,7 +55,7 @@ Mientras no haya servidor, solo aplicarían las estadísticas (si se activa Post
 |---|---|
 | Icono | `assets/icon.png` (hay que comprobar que exista la versión de 512×512 sin transparencia que pide Google Play). |
 | Imagen destacada de Google Play (1024×500) | **Falta.** |
-| Capturas de móvil | Se pueden sacar de la versión web con datos de ejemplo. Para la ficha final, mejor de un móvil real. Hacen falta al menos 4 en Google Play y en 6,7″ para la App Store. |
+| Capturas de móvil | **Hechas** (20-12-2026): 6 para Google Play (1080 × 1920) y 6 para App Store de 6,7″ (1290 × 2796) en `launch/screenshots/`, con datos de ejemplo. Mejor repetirlas desde un móvil real con la versión final. |
 | Vídeo corto (opcional) | Recomendado: pagar con el móvil → el gasto aparece solo. |
 
 ## 5. Datos de la ficha que faltan (F)
