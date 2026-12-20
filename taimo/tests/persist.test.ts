@@ -43,3 +43,53 @@ describe('guardar en trozos (Android no lee valores de más de 2 MB)', () => {
     await expect(loadChunked(kv, 'k')).rejects.toThrow();
   });
 });
+
+describe('guardar solo lo último', () => {
+  it('20 cambios seguidos se escriben como mucho 2 veces y gana el último', async () => {
+    const { coalescingSaver } = await import('../src/store/persist');
+    const writes: string[] = [];
+    let release: () => void = () => {};
+    const saver = coalescingSaver(async (json) => {
+      writes.push(json);
+      // La primera escritura tarda (como un móvil lento).
+      if (writes.length === 1) await new Promise<void>((r) => (release = r));
+    });
+    for (let i = 1; i <= 20; i++) saver.save({ n: i });
+    await new Promise((r) => setTimeout(r, 0));
+    release();
+    await saver.flush();
+    expect(writes.length).toBeLessThanOrEqual(2);
+    expect(JSON.parse(writes[writes.length - 1])).toEqual({ n: 20 });
+  });
+
+  it('un cambio que llega durante una escritura se guarda después', async () => {
+    const { coalescingSaver } = await import('../src/store/persist');
+    const writes: string[] = [];
+    let release: () => void = () => {};
+    const saver = coalescingSaver(async (json) => {
+      writes.push(json);
+      if (writes.length === 1) await new Promise<void>((r) => (release = r));
+    });
+    saver.save({ n: 1 });
+    await new Promise((r) => setTimeout(r, 0));
+    saver.save({ n: 2 });
+    release();
+    await saver.flush();
+    expect(writes.map((w) => JSON.parse(w).n)).toEqual([1, 2]);
+  });
+
+  it('si una escritura falla, la siguiente se hace igual', async () => {
+    const { coalescingSaver } = await import('../src/store/persist');
+    const writes: number[] = [];
+    const saver = coalescingSaver(async (json) => {
+      const n = JSON.parse(json).n;
+      writes.push(n);
+      if (n === 1) throw new Error('disco lleno');
+    });
+    saver.save({ n: 1 });
+    await saver.flush();
+    saver.save({ n: 2 });
+    await saver.flush();
+    expect(writes).toEqual([1, 2]);
+  });
+});

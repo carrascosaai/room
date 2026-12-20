@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { loadChunked, saveChunked } from './persist';
+import { coalescingSaver, loadChunked, saveChunked } from './persist';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 
 import { emitBeta } from '@/beta/bus';
@@ -672,7 +672,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const hydrated = useRef(false);
   /** Dónde se guarda: la clave normal, o una de repuesto si la normal no se pudo leer. */
   const saveKey = useRef(STORAGE_KEY);
-  const saving = useRef<Promise<void>>(Promise.resolve());
+  const saver = useRef(coalescingSaver((json) => saveChunked(AsyncStorage, saveKey.current, json)));
 
   useEffect(() => {
     (async () => {
@@ -696,9 +696,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated.current) return;
-    // Se guarda en orden (una escritura tras otra) para que dos guardados seguidos no se mezclen.
-    const json = JSON.stringify(state);
-    saving.current = saving.current.then(() => saveChunked(AsyncStorage, saveKey.current, json)).catch(() => {});
+    // Una escritura tras otra (nunca se mezclan) y, si hay muchos cambios seguidos, solo el último.
+    saver.current.save(state);
   }, [state]);
 
   // Beta: cada acción que importa se cuenta (anónimo y solo con permiso; ver src/beta/stats.ts).

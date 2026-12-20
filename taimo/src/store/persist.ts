@@ -48,3 +48,33 @@ export async function saveChunked(store: KV, key: string, value: string): Promis
   for (let i = 0; i < n; i++) await store.setItem(partKey(key, set, i), value.slice(i * CHUNK, (i + 1) * CHUNK));
   await store.setItem(key, `${MARK}${n}${set}`);
 }
+
+/**
+ * Guarda solo lo último. Si llegan muchos cambios seguidos (p. ej. 20 avisos del
+ * banco al abrir la app), no se escribe el estado entero 20 veces: mientras una
+ * escritura está en marcha, los cambios nuevos se juntan y se escribe una vez más
+ * con el más reciente. Las escrituras nunca se solapan y la última siempre gana.
+ */
+export function coalescingSaver(write: (json: string) => Promise<void>) {
+  let latest: unknown;
+  let queued = false;
+  let chain: Promise<void> = Promise.resolve();
+  return {
+    save(value: unknown): Promise<void> {
+      latest = value;
+      if (queued) return chain;
+      queued = true;
+      chain = chain
+        .then(async () => {
+          queued = false;
+          await write(JSON.stringify(latest));
+        })
+        .catch(() => {});
+      return chain;
+    },
+    /** Espera a que termine lo pendiente. */
+    flush(): Promise<void> {
+      return chain;
+    },
+  };
+}
