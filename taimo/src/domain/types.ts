@@ -250,6 +250,10 @@ export interface AppState {
   incoming?: import('./incoming').IncomingTransfer[];
   /** La última nómina que ha avisado el banco (importe y fecha). */
   salary?: import('./incoming').Salary;
+  /** Recargas a otras cuentas tuyas (Revolut, tarjeta digital…) esperando a que digas si son gasto. */
+  topUps?: import('./topup').PendingTopUp[];
+  /** Lo que respondiste para cada destino: «track» (apunto cada pago, la recarga no cuenta) o «spend» (la recarga es el gasto). */
+  topUpRules?: Record<string, { choice: import('./topup').TopUpChoice; name?: string }>;
   /** Monedero de efectivo: lo sacado del cajero y el último recuento. */
   cash?: import('./cash').CashWallet;
   /**

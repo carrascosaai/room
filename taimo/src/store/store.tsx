@@ -10,6 +10,7 @@ import { rebaseKid, sanitizeKids, type Kid, type KidMove } from '@/domain/allowa
 import { restoredState } from '@/domain/backup';
 import { adjusted, withWithdrawal, type CashWallet } from '@/domain/cash';
 import { addIncoming, MAX_INCOMING, type IncomingTransfer, type Salary } from '@/domain/incoming';
+import { MAX_TOPUPS, topUpExpense, type PendingTopUp, type TopUpChoice } from '@/domain/topup';
 import { findDuplicate, type CapturePayload } from '@/domain/capture';
 import type { Challenge } from '@/domain/challenges';
 import type { Wish } from '@/domain/habits';
@@ -95,6 +96,9 @@ export type Action =
   | { type: 'checkTransfer'; id: string }
   /** Bizum recibido (aviso del banco). */
   | { type: 'addIncoming'; incoming: IncomingTransfer }
+  | { type: 'addTopUp'; topUp: PendingTopUp }
+  | { type: 'answerTopUp'; key: string; choice: TopUpChoice; label: string; name?: string }
+  | { type: 'setTopUpRule'; key: string; choice: TopUpChoice | null }
   | { type: 'setSalary'; salary: Salary }
   | { type: 'setAccountBalance'; account: string; amount: Cents; date: string }
   | { type: 'setTrusted'; trusted?: { name: string; phone: string } }
@@ -201,6 +205,27 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, profile: { ...state.profile, simple: action.on } };
     case 'addIncoming':
       return { ...state, incoming: addIncoming(state.incoming, action.incoming) };
+    case 'addTopUp':
+      if ((state.topUps ?? []).some((x) => x.id === action.topUp.id)) return state;
+      return { ...state, topUps: [...(state.topUps ?? []), action.topUp].slice(-MAX_TOPUPS) };
+    case 'answerTopUp': {
+      // La respuesta vale para todas las recargas pendientes a ese destino.
+      const mine = (state.topUps ?? []).filter((x) => x.key === action.key);
+      const ids = new Set(state.expenses.map((e) => e.id));
+      const added = action.choice === 'spend' ? mine.filter((x) => !ids.has(x.id)).map((x) => topUpExpense(x, action.label)) : [];
+      return {
+        ...state,
+        expenses: added.length ? [...state.expenses, ...added] : state.expenses,
+        topUps: (state.topUps ?? []).filter((x) => x.key !== action.key),
+        topUpRules: { ...state.topUpRules, [action.key]: { choice: action.choice, ...(action.name ? { name: action.name } : {}) } },
+      };
+    }
+    case 'setTopUpRule': {
+      const rules = { ...state.topUpRules };
+      if (action.choice) rules[action.key] = { ...rules[action.key], choice: action.choice };
+      else delete rules[action.key];
+      return { ...state, topUpRules: rules };
+    }
     case 'setAccountBalance': {
       // El último aviso manda (uno viejo que llega tarde no pisa el saldo nuevo).
       const prev = state.accounts?.[action.account];
@@ -555,6 +580,8 @@ export function migrate(saved: Partial<AppState> | null | undefined): AppState {
     kids: sanitizeKids(s.kids),
     salary: s.salary && Number.isInteger(s.salary.amount) && s.salary.amount > 0 && typeof s.salary.date === 'string' && !Number.isNaN(new Date(s.salary.date).getTime()) ? { amount: s.salary.amount, date: s.salary.date } : undefined,
     incoming: Array.isArray(s.incoming) ? s.incoming.filter((x) => x && typeof x.id === 'string' && typeof x.from === 'string' && Number.isInteger(x.amount) && x.amount > 0 && typeof x.date === 'string').slice(-MAX_INCOMING) : undefined,
+    topUps: Array.isArray(s.topUps) ? s.topUps.filter((x) => x && typeof x.id === 'string' && typeof x.key === 'string' && Number.isInteger(x.amount) && x.amount > 0 && typeof x.date === 'string').slice(-MAX_TOPUPS) : undefined,
+    topUpRules: s.topUpRules && typeof s.topUpRules === 'object' && !Array.isArray(s.topUpRules) ? Object.fromEntries(Object.entries(s.topUpRules).filter(([, v]) => v && (v.choice === 'track' || v.choice === 'spend'))) : undefined,
     checkedTransfers: Array.isArray(s.checkedTransfers) ? s.checkedTransfers.filter((x) => typeof x === 'string').slice(-200) : undefined,
     folders,
   };

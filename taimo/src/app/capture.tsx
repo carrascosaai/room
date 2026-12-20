@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { categoryStatus } from '@/domain/budget';
 import { parseCaptureParams, type CapturePayload } from '@/domain/capture';
+import { topUpDecision, topUpLabel } from '@/domain/topup';
 import type { Expense } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { expenseFromCapture, reducer, useStore } from '@/store/store';
@@ -35,10 +36,15 @@ export default function Capture() {
       setError(true);
       return;
     }
-    // Recargar tu Revolut (o similar) no es gastar: se explica y se puede apuntar igualmente.
+    // Recargar tu Revolut (o similar): según lo que respondiste para ese destino (o se pregunta).
     if (payload.topUp) {
-      setTopUp(payload);
-      return;
+      const key = payload.topUpKey ?? 'card';
+      if (topUpDecision(state.topUpRules, key) !== 'spend') {
+        setTopUp(payload);
+        return;
+      }
+      payload.category = 'otros';
+      payload.topUp = undefined;
     }
     let next = state;
     if (payload.balance !== undefined && payload.account) {
@@ -67,6 +73,17 @@ export default function Capture() {
   }
 
   if (topUp) {
+    const key = topUp.topUpKey ?? 'card';
+    const name = key === 'card' ? t('hm.topUpOwnCard') : topUpLabel(key, topUp.merchant);
+    const known = topUpDecision(state.topUpRules, key) === 'track';
+    const answer = (choice: 'track' | 'spend') => {
+      dispatch({ type: 'answerTopUp', key, choice, label: key === 'card' ? t('hm.topUpCardExpense') : name, ...(topUpLabel(key) === key && key !== 'card' ? { name: topUp.merchant } : {}) });
+      if (choice === 'spend') {
+        const { expense, duplicate } = expenseFromCapture(state, { ...topUp, topUp: undefined, category: 'otros', merchant: key === 'card' ? t('hm.topUpCardExpense') : name });
+        if (!duplicate) dispatch({ type: 'addExpense', expense });
+      }
+      router.replace('/');
+    };
     return (
       <Screen>
         <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xl }}>
@@ -74,19 +91,17 @@ export default function Capture() {
             <Icon name="repeat" size={32} color={colors.primary} />
           </View>
           <Text style={{ color: colors.text, fontSize: 44, fontWeight: '700' }}>{money(topUp.amount)}</Text>
-          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{t('capture.topUpTitle', { name: topUp.merchant })}</Text>
-          <Muted style={{ textAlign: 'center' }}>{t('capture.topUpText', { name: topUp.merchant })}</Muted>
+          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{t('capture.topUpTitle', { name })}</Text>
+          <Muted style={{ textAlign: 'center' }}>{known ? `${t('capture.topUpText', { name })} ${t('hm.topUpRemember', { name })}` : t('hm.topUpBody', { name })}</Muted>
         </View>
-        <Button label={t('capture.ok')} onPress={() => router.replace('/')} />
-        <Button
-          label={t('capture.topUpAdd')}
-          variant="secondary"
-          onPress={() => {
-            const { expense, duplicate } = expenseFromCapture(state, { ...topUp, topUp: undefined });
-            if (!duplicate) dispatch({ type: 'addExpense', expense });
-            router.replace('/');
-          }}
-        />
+        {known ? (
+          <Button label={t('capture.ok')} onPress={() => router.replace('/')} />
+        ) : (
+          <>
+            <Button label={t('hm.topUpTrack')} onPress={() => answer('track')} />
+            <Button label={t('hm.topUpSpend')} variant="secondary" onPress={() => answer('spend')} />
+          </>
+        )}
       </Screen>
     );
   }

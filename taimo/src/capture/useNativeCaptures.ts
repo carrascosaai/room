@@ -8,6 +8,7 @@ import { parseCaptureParams, pendingKind, type CapturePayload } from '@/domain/c
 import { budgetCrossings } from '@/domain/insights';
 import { atmFee, parseCashWithdrawal, parseIncoming, parseSalary } from '@/domain/incoming';
 import { parseQuickAdd, quickExpense } from '@/domain/smart';
+import { parseTopUp, topUpDecision, topUpExpense, topUpLabel, type PendingTopUp } from '@/domain/topup';
 import { FALLBACK } from '@/fx/fx';
 import { PAYMENT_APPS, parseBankNotice, parsePaymentNotification, type RawNotification } from '@/domain/notifications';
 import { balanceAfter } from '@/domain/lowBalance';
@@ -60,8 +61,28 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
       bump(bank, `${raw.title ?? ''}\n${raw.text ?? ''}`, -fee, date);
       added++;
     };
+    // Dinero a otra cuenta tuya: según lo que respondiste para ese destino, es gasto, no lo es o se pregunta.
+    const topUp = (t: PendingTopUp) => {
+      const decision = topUpDecision(current.topUpRules, t.key);
+      if (decision === 'track') return;
+      const action =
+        decision === 'spend'
+          ? ({ type: 'addExpense', expense: topUpExpense(t, t.key === 'card' ? i18n.t('hm.topUpCardExpense') : topUpLabel(t.key, t.name)) } as const)
+          : ({ type: 'addTopUp', topUp: t } as const);
+      dispatch(action);
+      current = reducer(current, action);
+      if (decision === 'spend') added++;
+    };
     for (const item of items) {
       const kind = pendingKind(item, Platform.OS);
+      if (kind === 'topup') {
+        const t = parseTopUp(item as { title?: string; text?: string; postedAt?: string }, newId(), current.profile.currency);
+        if (t) {
+          topUp({ ...t, app: item.package });
+          bump(androidBank(item), `${item.title ?? ''}\n${item.text ?? ''}`, -t.amount, t.date);
+        }
+        continue;
+      }
       // Siri: «50 euros en comida» (sobre todo pagos en efectivo).
       if (kind === 'siri') {
         const q = parseQuickAdd(item.text, current);
@@ -126,6 +147,12 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         // iPhone: un aviso que no es un pago puede ser un Bizum recibido o dinero sacado del cajero (igual que en Android).
         if (!payload) {
           const raw = { text: item.text ?? '', postedAt: Number.isNaN(when.getTime()) ? undefined : when.toISOString() };
+          const tu = parseTopUp(raw, newId(), current.profile.currency);
+          if (tu) {
+            topUp({ ...tu, app: item.app ? `ios:${item.app}` : undefined });
+            bump(item.app, raw.text, -tu.amount, tu.date);
+            continue;
+          }
           const pay = parseSalary(raw, current.profile.currency);
           if (pay) {
             const action = { type: 'setSalary', salary: pay } as const;
@@ -159,8 +186,11 @@ export function useNativeCaptures(i18n: I18n, onCaptured?: (count: number) => vo
         const when = item.date ? new Date(item.date) : new Date();
         payload = parseCaptureParams(item, current.learnedCategories, Number.isNaN(when.getTime()) ? new Date() : when, defaultMerchant, current.profile.currency);
       }
-      // Recargar tu Revolut (o similar) desde otro banco no es un gasto.
-      if (payload?.topUp) continue;
+      // Recargar tu Revolut (o similar) desde otro banco: se decide según el destino.
+      if (payload?.topUp) {
+        topUp({ id: newId(), amount: payload.amount, date: payload.date, key: payload.topUpKey ?? 'card', ...(payload.topUpKey && payload.topUpKey !== 'card' && topUpLabel(payload.topUpKey) === payload.topUpKey ? { name: payload.merchant } : {}) });
+        continue;
+      }
       if (!payload) {
         // Para la pantalla «¿Funciona?» (solo se guarda si el modo comprobación está encendido).
         if (kind === 'notification') reportMissed(item);

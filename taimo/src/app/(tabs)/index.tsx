@@ -13,6 +13,7 @@ import { incomingMatch, refundMatch, sinceSalary } from '@/domain/incoming';
 import { tidyMerchant } from '@/domain/notifications';
 import { lowBalances } from '@/domain/lowBalance';
 import { transfersToCheck } from '@/domain/scam';
+import { seesPaymentsFrom, topUpLabel } from '@/domain/topup';
 import type { CategoryId, Expense } from '@/domain/types';
 import { useI18n, discreetI18n } from '@/i18n';
 import { newId, useStore } from '@/store/store';
@@ -194,6 +195,7 @@ export default function Home() {
         {offset === 0 && !folder ? <TransferCheck /> : null}
         {offset === 0 && !folder ? <IncomingCheck /> : null}
         {offset === 0 && !folder ? <RefundCheck /> : null}
+        {offset === 0 && !folder ? <TopUpCheck /> : null}
 
         <AutoStatus on={auto} />
 
@@ -358,6 +360,45 @@ function IncomingCheck() {
           style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
         >
           <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '600' }}>{i18n.t('hm.bizumInNo')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** «Has pasado 50 € a Revolut. ¿Taimo apunta también lo que pagas con Revolut?» (una vez por destino). */
+function TopUpCheck() {
+  const { state, dispatch } = useStore();
+  const i18n = discreetI18n(useI18n(), !!state.profile.hideAmounts);
+  const fs = useFontScale();
+  const pending = state.topUps?.[0];
+  if (!pending) return null;
+  const name = pending.key === 'card' ? i18n.t('hm.topUpOwnCard') : topUpLabel(pending.key, pending.name);
+  const total = (state.topUps ?? []).filter((x) => x.key === pending.key).reduce((s, x) => s + x.amount, 0);
+  const seen = seesPaymentsFrom(state.expenses, pending.key);
+  const answer = (choice: 'track' | 'spend') =>
+    dispatch({ type: 'answerTopUp', key: pending.key, choice, label: pending.key === 'card' ? i18n.t('hm.topUpCardExpense') : name, name: pending.name });
+  const btn = (primary: boolean) => ({ pressed }: { pressed: boolean }) => ({
+    minHeight: 44, paddingHorizontal: space.md, borderRadius: 22, backgroundColor: primary ? colors.accent : colors.surfaceAlt, alignItems: 'center' as const, justifyContent: 'center' as const, opacity: pressed ? 0.75 : 1,
+  });
+  return (
+    <View style={{ padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${colors.accent}55` }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="repeat" size={20} color={colors.onAccent} />
+        </View>
+        <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '700' }}>{i18n.t('hm.topUpTitle', { amount: i18n.money(total), name })}</Text>
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14.5), lineHeight: fs(20) }}>
+        {i18n.t('hm.topUpBody', { name })}
+        {seen ? ` ${i18n.t('hm.topUpSeen', { name })}` : ''}
+      </Text>
+      <View style={{ gap: space.sm }}>
+        <Pressable accessibilityRole="button" onPress={() => answer('track')} style={btn(seen)}>
+          <Text style={{ color: seen ? colors.onAccent : colors.text, fontSize: fs(15), fontWeight: '700' }}>{i18n.t('hm.topUpTrack')}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => answer('spend')} style={btn(false)}>
+          <Text style={{ color: colors.text, fontSize: fs(15), fontWeight: '700' }}>{i18n.t('hm.topUpSpend')}</Text>
         </Pressable>
       </View>
     </View>

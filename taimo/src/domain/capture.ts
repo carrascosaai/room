@@ -2,6 +2,7 @@ import { categorize, normalizeMerchant } from './categorize';
 import { isCategoryId } from './categories';
 import { parseAmount } from './money';
 import { findMoney, parseBankNotice } from './notifications';
+import { parseTopUp, topUpKey, topUpLabel } from './topup';
 import type { CategoryId, Cents, Expense, ExpenseSource } from './types';
 
 /**
@@ -28,6 +29,8 @@ export interface CapturePayload {
   balance?: Cents;
   /** Recarga de tu propia cuenta (Revolut, N26…): dinero que cambia de sitio, no un gasto. */
   topUp?: boolean;
+  /** Destino de la recarga («revolut», «card»…). */
+  topUpKey?: string;
 }
 
 /**
@@ -66,6 +69,9 @@ export function parseCaptureParams(
   if (notice !== undefined && first(params.amount) === undefined) {
     if (notice.length > CAPTURE_MAX_NOTICE) return null;
     const r = parseBankNotice(notice, first(params.app) ?? '', { learned, home, now, defaultMerchant });
+    // «Has recargado 50 € en tu tarjeta», «Compra en REVOLUT»: dinero a otra cuenta tuya.
+    const tu = r ? null : parseTopUp({ text: notice }, '', home);
+    if (tu) return { topUp: true, topUpKey: tu.key, amount: tu.amount, merchant: tu.key === 'card' ? defaultMerchant : topUpLabel(tu.key), category: 'otros', source: 'notificacion', date: now.toISOString(), card: first(params.app)?.trim().slice(0, CAPTURE_MAX_CARD) || undefined };
     if (!r || r.amount <= 0 || r.amount > CAPTURE_MAX_AMOUNT) return null;
     return { amount: r.amount, merchant: r.merchant.slice(0, CAPTURE_MAX_MERCHANT), card: r.card, category: r.category, source: 'notificacion', date: now.toISOString(), currency: r.currency, account: r.account, ...(r.balance !== undefined ? { balance: r.balance } : {}), ...(r.bizum ? { bizum: true } : {}) };
   }
@@ -81,7 +87,7 @@ export function parseCaptureParams(
   const requested = first(params.category);
   const sourceParam = first(params.source);
   return {
-    ...(isOwnTopUp(merchant) ? { topUp: true } : {}),
+    ...(isOwnTopUp(merchant) ? { topUp: true, topUpKey: topUpKey(merchant) ?? merchant.toLowerCase() } : {}),
     amount,
     merchant,
     card: first(params.card)?.trim().slice(0, CAPTURE_MAX_CARD).trim() || undefined,
@@ -101,10 +107,11 @@ export function parseCaptureParams(
  * Ojo: las notificaciones de Android también traen `text`, así que no basta con
  * mirar esa clave; lo que las distingue es `package`.
  */
-export function pendingKind(item: Record<string, unknown>, platform: string): 'notification' | 'siri' | 'wallet' | 'banknotice' | 'incoming' | 'cash' | 'salary' {
+export function pendingKind(item: Record<string, unknown>, platform: string): 'notification' | 'siri' | 'wallet' | 'banknotice' | 'incoming' | 'cash' | 'salary' | 'topup' {
   if (item.kind === 'incoming') return 'incoming';
   if (item.kind === 'salary') return 'salary';
   if (item.kind === 'cash') return 'cash';
+  if (item.kind === 'topup') return 'topup';
   if (typeof item.package === 'string' && item.package !== '') return 'notification';
   if (item.source === 'banknotice' && typeof item.text === 'string') return 'banknotice';
   if (item.source === 'siri' && typeof item.text === 'string') return 'siri';

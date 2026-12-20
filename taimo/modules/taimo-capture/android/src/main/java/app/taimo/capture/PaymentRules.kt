@@ -36,6 +36,8 @@ class PaymentRules private constructor(json: JSONObject) {
   private val atm: Regex? = json.optString("atm", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val salary: Regex? = json.optString("salary", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val salaryNot: Regex? = json.optString("salaryNot", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
+  /** «Has recargado 50 € en tu tarjeta», «Compra en REVOLUT»: dinero que pasas a otra cuenta tuya. */
+  private val topUp: Regex? = json.optString("topUp", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val atmNot: Regex? = json.optString("atmNot", "").takeIf { it.isNotEmpty() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
   private val balanceBefore = Regex("(${json.getString("balance")})[^\\d]{0,25}$", RegexOption.IGNORE_CASE)
   private val money: List<Regex>
@@ -98,6 +100,16 @@ class PaymentRules private constructor(json: JSONObject) {
     if (pkg !in apps && !bankApp.containsMatchIn(pkg)) return null
     val full = "$title\n$text"
     if (!re.containsMatchIn(full) || atmNot?.containsMatchIn(full) == true) return null
+    return findAmount(full)
+  }
+
+  /** Importe pasado a otra cuenta o tarjeta tuya, solo en apps de banco conocidas; si no, null. */
+  fun topUpOut(pkg: String, ignored: Set<String>, title: String, text: String): String? {
+    val re = topUp ?: return null
+    if (pkg in deny || pkg in ignored) return null
+    if (pkg !in apps && !bankApp.containsMatchIn(pkg)) return null
+    val full = "$title\n$text"
+    if (!re.containsMatchIn(full)) return null
     return findAmount(full)
   }
 

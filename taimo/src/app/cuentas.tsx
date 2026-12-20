@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { knownAccounts, ownerTotals } from '@/domain/budget';
+import { topUpLabel } from '@/domain/topup';
 import type { Whose } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStore } from '@/store/store';
@@ -26,6 +27,7 @@ export default function Cuentas() {
   const month = new Date().toISOString().slice(0, 7);
   const totals = useMemo(() => ownerTotals(state.expenses, month), [state.expenses, month]);
   const accounts = useMemo(() => knownAccounts(state), [state.expenses, state.accounts]);
+  const topUps = Object.entries(state.topUpRules ?? {});
   const ownerLabel = (w: Whose | undefined) => t(w === 'half' ? 'wh.half' : w === 'work' ? 'wh.work' : 'wh.mine');
 
   const rows: [string, string, string?][] = [
@@ -103,6 +105,43 @@ export default function Cuentas() {
           )}
           <Text style={{ color: colors.textMuted, fontSize: fs(13.5), lineHeight: 20 }}>{t('wh.accountsHelp')}</Text>
         </View>
+
+        {topUps.length ? (
+          <View style={{ gap: space.md }}>
+            <SectionLabel>{t('hm.topUpRulesTitle')}</SectionLabel>
+            <ListGroup>
+              {topUps.map(([key, rule]) => (
+                <View key={key} style={{ padding: space.lg, gap: space.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="repeat" size={18} color={colors.text} />
+                    </View>
+                    <Text style={{ flex: 1, color: colors.text, fontSize: fs(16), fontWeight: '600' }} numberOfLines={1}>
+                      {key === 'card' ? t('hm.topUpOwnCard').replace(/^\p{Ll}/u, (c) => c.toUpperCase()) : topUpLabel(key, rule.name)}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                    {(['track', 'spend'] as const).map((c) => {
+                      const sel = rule.choice === c;
+                      return (
+                        <Pressable
+                          key={c}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: sel }}
+                          onPress={() => dispatch({ type: 'setTopUpRule', key, choice: c })}
+                          style={({ pressed }) => ({ paddingHorizontal: 14, minHeight: 38, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: sel ? colors.text : colors.surfaceAlt, opacity: pressed ? 0.7 : 1 })}
+                        >
+                          <Text style={{ color: sel ? colors.bg : colors.text, fontSize: fs(14), fontWeight: '600' }}>{t(c === 'track' ? 'hm.topUpTrackShort' : 'hm.topUpSpendShort')}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))}
+            </ListGroup>
+            <Text style={{ color: colors.textMuted, fontSize: fs(13.5), lineHeight: 20 }}>{t('hm.topUpRulesHint')}</Text>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

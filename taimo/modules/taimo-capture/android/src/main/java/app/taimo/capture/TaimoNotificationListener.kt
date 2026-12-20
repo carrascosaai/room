@@ -87,6 +87,14 @@ class TaimoNotificationListener : NotificationListenerService() {
         }
         return
       }
+      // Dinero pasado a otra cuenta o tarjeta tuya (Revolut, tarjeta digital…): la app pregunta si es gasto.
+      if (rules.topUpOut(sbn.packageName, ignored, title, text) != null) {
+        if (PendingStore.firstTime(this, "top|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
+          item.put("kind", "topup")
+          PendingStore.append(this, item)
+        }
+        return
+      }
       // Dinero sacado del cajero: va al monedero de efectivo (si lo usas), no es un gasto.
       if (rules.cashWithdrawal(sbn.packageName, ignored, title, text) != null) {
         if (PendingStore.firstTime(this, "atm|${sbn.packageName}|${sbn.key}|$title|$text", sbn.postTime)) {
